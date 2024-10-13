@@ -164,6 +164,10 @@ class Widgets extends Base
                 'title' => esc_html__('Search Form', 'addons-for-elementor-builder'),
                 'status' => 1
             ],
+            'Tabs' => [
+                'title' => esc_html__('Tabs', 'addons-for-elementor-builder'),
+                'status' => 1
+            ],
             'Testimonial_Carousel' => [
                 'title' => esc_html__('Testimonial Carousel', 'addons-for-elementor-builder'),
                 'status' => 1,

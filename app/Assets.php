@@ -679,6 +679,30 @@ class Assets extends Base
     }
 
     /**
+     * Style of Tabs widget
+     * 
+     * @since 1.1.1
+     */
+    public function tabs_style()
+    {
+        $handle = 'afeb-tabs-style';
+        wp_register_style($handle, $this->assets_url('css/widgets/tabs.min.css'), [], AFEB_VERSION);
+        wp_enqueue_style($handle);
+    }
+
+    /**
+     * Script of Tabs widget
+     * 
+     * @since 1.1.1
+     */
+    public function tabs_script()
+    {
+        $handle = 'afeb-tabs-script';
+        wp_register_script($handle, $this->assets_url('js/tabs.min.js'), ['jquery'], AFEB_VERSION, [], true);
+        wp_enqueue_script($handle);
+    }
+
+    /**
      * Style of Testimonial Carousel widget
      * 
      * @since 1.0.0

@@ -43,7 +43,7 @@
 }
 
 .afeb-iconsvg-posts-grid:before {
-    background-image: url("../../img/widgets/posts-grid.svg");
+    background-image: url("../../img/widgets/posts-grid.svg")
 }
 
 .afeb-iconsvg-price-box::before {
@@ -56,6 +56,11 @@
 
 .afeb-iconsvg-sound-player:before {
     background-image: url("../../img/widgets/sound-player.svg")
+}
+
+.afeb-iconsvg-tabs:before {
+    background-image: url("../../img/widgets/tabs.svg");
+
 }
 
 .afeb-iconsvg-testimonial-carousel:before {

@@ -5,7 +5,7 @@ Tags: elementor, elementor page builder, elementor addons, elementor widget, ele
 Requires at least: 4.0.0
 Requires PHP: 7.0
 Tested up to: 6.6
-Stable tag: 1.1.0
+Stable tag: 1.1.1
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -22,7 +22,7 @@ Vertex Addons For Elementor Builder is designed to enhance your page-building ex
 
 == Key Features ==
 
-*  15 Essential Widgets: A comprehensive collection of versatile and customizable widgets, including News Ticker, Testimonial Carousel, Countdown, and more.
+*  +15 Essential Widgets: A comprehensive collection of versatile and customizable widgets, including News Ticker, Testimonial Carousel, Countdown, and more.
 *  Custom Extensions: Extend Elementor's capabilities with advanced features like Wrapper Link, Scroll to Top, and Custom CSS/JS.
 *  Responsive & User-Friendly: Ensure that your website looks great on all devices with fully responsive designs.
 *  Lightweight & Fast: Built with performance in mind, Vertex Addons ensures your website stays fast without unnecessary bloat.
@@ -50,6 +50,7 @@ Notice Box Widget
 Price Box Widget
 Search Input Widget
 Sound Player Widget
+Tabs Widget
 Testimonial Carousel Widget
 Timeline Widget
 
@@ -103,14 +104,11 @@ Currently, Vertex Addons is designed for Elementor, but we plan to expand to oth
 
 == Changelog ==
 
-= 1.1.0 =
-* Initial version released with lots of features.
+= 1.1.1 =
+* Added tabs widget.
 
-= 1.0.7 =
-= 1.0.6 =
-= 1.0.5 =
-= 1.0.4 =
-= 1.0.3 =
-= 1.0.2 =
-= 1.0.1 =
+= 1.1.0 =
+* Enhanced the speed and security of existing features.
+
 = 1.0.0 =
+* Initial version released with a wide range of features.
