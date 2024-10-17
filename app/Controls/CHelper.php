@@ -128,7 +128,7 @@ class CHelper extends Helper
 		$options = [],
 		$condition = [],
 		$conditions = [],
-		$tab = '',
+		$tab = ''
 	) {
 		$widget->start_controls_section($id, [
 			'label' => $label,
@@ -1064,7 +1064,7 @@ class CHelper extends Helper
 		$conditions = [],
 		$default = '',
 		$label = '',
-		$dynamic = 1,
+		$dynamic = 1
 	) {
 		$this->mda($widget, $id, $conditions, !empty($default) ? $default : ' ', !empty($label) ? $label : __('Audio', 'addons-for-elementor-builder'), $dynamic, ['audio']);
 	}
@@ -2231,7 +2231,7 @@ class CHelper extends Helper
 			$size_units,
 			$allowed_dimensions,
 			0,
-			$conditions,
+			$conditions
 		);
 	}
 

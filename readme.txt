@@ -4,8 +4,8 @@ Donate link: https://webilia.com/
 Tags: elementor, elementor page builder, elementor addons, elementor widget, elementor extensions
 Requires at least: 4.0.0
 Requires PHP: 7.0
-Tested up to: 6.6
-Stable tag: 1.1.1
+Tested up to: 6.6.2
+Stable tag: 1.1.2
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -101,8 +101,13 @@ Currently, Vertex Addons is designed for Elementor, but we plan to expand to oth
 2. Sound Player Widget
 3. Testimonial Carousel Widget
 4. Image Hotspot Widget
+5. Login-Register Widget
+6. Wrapper Link
 
 == Changelog ==
+
+= 1.1.2 =
+* Fixed compatibility with PHP 7.
 
 = 1.1.1 =
 * Added tabs widget.

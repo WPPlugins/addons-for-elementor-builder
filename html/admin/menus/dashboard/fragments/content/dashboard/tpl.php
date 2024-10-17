@@ -55,7 +55,7 @@ $system = new System();
 
                 <div class="afeb-changelog-list-box">
                     <div class="afeb-changelog-date">
-                        <?php esc_html_e('October 14, 2024', 'addons-for-elementor-builder'); ?>
+                        <?php esc_html_e('October 15, 2024', 'addons-for-elementor-builder'); ?>
                         <span class="afeb-changelog-version">
                             <?php
                             /* translators: %1$s is replaced with current Plug-in version */
@@ -65,7 +65,7 @@ $system = new System();
                     </div>
                     <ul class="afeb-changelog-list">
                         <li>
-                            <?php esc_html_e('Added : Added tabs widget.', 'addons-for-elementor-builder'); ?>
+                            <?php esc_html_e('Fixed : Compatibility with PHP 7.', 'addons-for-elementor-builder'); ?>
                         </li>
                     </ul>
                 </div>

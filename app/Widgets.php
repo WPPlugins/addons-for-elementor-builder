@@ -374,7 +374,7 @@ class Widgets extends Base
                 esc_html__('Request a feature', 'addons-for-elementor-builder'),
                 esc_html__('Missing an option, need a new widget, or have a feature idea? Feel free to share it with us.', 'addons-for-elementor-builder'),
                 esc_url(Base::AFEB_URL . '/road-map'),
-                esc_html__('Request New Feature', 'addons-for-elementor-builder'),
+                esc_html__('Request New Feature', 'addons-for-elementor-builder')
             ));
         });
     }
@@ -399,7 +399,7 @@ class Widgets extends Base
                 esc_html__('Report a Bug', 'addons-for-elementor-builder'),
                 esc_html__('Is there an issue? Please report it to us so we can fix it in the next version of the plugin.', 'addons-for-elementor-builder'),
                 esc_url(Base::AFEB_URL . '/support#form'),
-                esc_html__('Report Now', 'addons-for-elementor-builder'),
+                esc_html__('Report Now', 'addons-for-elementor-builder')
             ));
         });
     }
