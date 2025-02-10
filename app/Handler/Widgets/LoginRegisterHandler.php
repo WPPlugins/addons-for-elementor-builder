@@ -86,6 +86,7 @@ class LoginRegisterHandler extends Handler
     {
         $this->user_can_register = get_option('users_can_register');
         $this->actions();
+        $this->filters();
     }
 
     /**
@@ -98,6 +99,18 @@ class LoginRegisterHandler extends Handler
         add_action('init', [$this, 'login_or_register_user']);
         add_action('login_init', [$this, 'redirect_default_login_page']);
         add_action('login_init', [$this, 'redirect_to_reset_password_page']);
+    }
+
+    /**
+     * LoginRegisterHandler Class Filters
+     * 
+     * @since 1.3.0
+     */
+    public function filters()
+    {
+        add_filter('login_url', [$this, 'default_login_page'], 999, 2);
+        add_filter('register_url', [$this, 'default_register_page'], 999, 2);
+        add_filter('lostpassword_url', [$this, 'default_lost_password_page'], 999, 2);
     }
 
     /**
@@ -869,6 +882,72 @@ class LoginRegisterHandler extends Handler
             $page_url
         ));
         exit;
+    }
+
+    /**
+     * Change the default Login URL
+     * 
+     * @since 1.3.0
+     */
+    public function default_login_page($login_url, $redirect)
+    {
+        $settings = get_option('afeb-settings', []);
+        $settings = !empty($settings['widgets']['login_register']) ?
+            $settings['widgets']['login_register'] : [];
+
+        $login = !empty($settings['default_login_page']) ?
+            get_the_permalink(intval($settings['default_login_page'])) : false;
+
+        if ($login !== false) {
+            $login = add_query_arg('afeb-login', 'yes',  $login);
+            $login_url = !empty($redirect) ?
+                add_query_arg('redirect_to', $redirect, $login) : $login;
+        };
+
+        return $login_url;
+    }
+
+    /**
+     * Change the default Register URL
+     * 
+     * @since 1.3.0
+     */
+    public function default_register_page($register_url)
+    {
+        $settings = get_option('afeb-settings', []);
+        $settings = !empty($settings['widgets']['login_register']) ?
+            $settings['widgets']['login_register'] : [];
+
+        $register = !empty($settings['default_register_page']) ?
+            get_the_permalink(intval($settings['default_register_page'])) : false;
+
+        if ($register !== false)
+            $register_url = add_query_arg('afeb-register', 'yes',  $register);
+
+        return $register_url;
+    }
+
+    /**
+     * Change the default Lost Password URL
+     * 
+     * @since 1.3.0
+     */
+    public function default_lost_password_page($lost_pass_url, $redirect)
+    {
+        $settings = get_option('afeb-settings', []);
+        $settings = !empty($settings['widgets']['login_register']) ?
+            $settings['widgets']['login_register'] : [];
+
+        $lost_pass = !empty($settings['default_lostpass_page']) ?
+            get_the_permalink(intval($settings['default_lostpass_page'])) : false;
+
+        if ($lost_pass !== false) {
+            $lost_pass = add_query_arg('afeb-lostpassword', 'yes',  $lost_pass);
+            $lost_pass_url = !empty($redirect) ?
+                add_query_arg('redirect_to', $redirect, $lost_pass) : $lost_pass;
+        };
+
+        return $lost_pass_url;
     }
 
     /**

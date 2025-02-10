@@ -24,10 +24,13 @@ $settings = get_option('afeb-settings', []);
                 <div>
                     <?php esc_html_e('You can set a page as the default login, registration, or lost password page in WordPress', 'addons-for-elementor-builder'); ?>
                 </div>
+                <?php
+                $lr_settings = !empty($settings['widgets']['login_register']) ?
+                    $settings['widgets']['login_register'] : [];
+                $pages = Helper::get_posts_by_type('page', ['def_item' => 'non']);
+                ?>
                 <!-- Start Body Section -->
                 <div class="afeb-box-body-section">
-                    <?php $lr_settings = !empty($settings['widgets']['login_register']) ?
-                        $settings['widgets']['login_register'] : []; ?>
                     <label for="afeb-login">
                         <?php esc_html_e('Login', 'addons-for-elementor-builder'); ?>
                     </label>
@@ -35,10 +38,10 @@ $settings = get_option('afeb-settings', []);
                         <?php
                         $selected = !empty($lr_settings['default_login_page']) ?
                             $lr_settings['default_login_page'] : '';
-                        Form::select([
+                        Form::select_e([
                             'id' => 'afeb-login',
                             'name' => 'afeb_settings[widgets][login_register][default_login_page]'
-                        ], ['values' => Helper::get_posts_by_type('page', 'non'), 'selected' => $selected]);
+                        ], ['values' => $pages, 'selected' => $selected]);
                         ?>
                     </div>
                 </div>
@@ -53,10 +56,10 @@ $settings = get_option('afeb-settings', []);
                         <?php
                         $selected = !empty($lr_settings['default_register_page']) ?
                             $lr_settings['default_register_page'] : '';
-                        Form::select([
+                        Form::select_e([
                             'id' => 'afeb-register',
                             'name' => 'afeb_settings[widgets][login_register][default_register_page]'
-                        ], ['values' => Helper::get_posts_by_type('page', 'non'), 'selected' => $selected]);
+                        ], ['values' => $pages, 'selected' => $selected]);
                         ?>
                     </div>
                 </div>
@@ -71,10 +74,10 @@ $settings = get_option('afeb-settings', []);
                         <?php
                         $selected = !empty($lr_settings['default_lostpass_page']) ?
                             $lr_settings['default_lostpass_page'] : '';
-                        Form::select([
+                        Form::select_e([
                             'id' => 'afeb-lost-password',
                             'name' => 'afeb_settings[widgets][login_register][default_lostpass_page]'
-                        ], ['values' => Helper::get_posts_by_type('page', 'non'), 'selected' => $selected]);
+                        ], ['values' => $pages, 'selected' => $selected]);
                         ?>
                     </div>
                 </div>

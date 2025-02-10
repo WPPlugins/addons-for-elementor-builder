@@ -5,7 +5,7 @@ namespace AFEB\Widgets;
 use AFEB\Assets;
 use AFEB\Controls\CHelper;
 use AFEB\Helper;
-use AFEB\STRS;
+use AFEB\Strs;
 use AFEB\Widgets;
 use Elementor\Icons_Manager;
 use Elementor\Widget_Base;
@@ -114,8 +114,8 @@ class Offcanvas extends Widget_Base
     public function register_controls()
     {
         $this->CHelper->add_cnt_sctn($this, 'cs1', esc_html__('Offcanvas', 'addons-for-elementor-builder'), function ($obj) {
-            $this->CHelper->slct($obj, 'ofcnvs_slct_temp', STRS::lbls('tmplt'), Widgets::get_templates(), '-1');
-            $this->CHelper->raw_html($obj, 'use_dsply_cndtn', STRS::msgs('tmplt_desc'), 'elementor-panel-alert elementor-panel-alert-info');
+            $this->CHelper->slct($obj, 'ofcnvs_slct_temp', Strs::lbls('tmplt'), Widgets::get_templates(), '-1');
+            $this->CHelper->raw_html($obj, 'use_dsply_cndtn', Strs::msgs('tmplt_desc'), 'elementor-panel-alert elementor-panel-alert-info');
         });
         /**
          *

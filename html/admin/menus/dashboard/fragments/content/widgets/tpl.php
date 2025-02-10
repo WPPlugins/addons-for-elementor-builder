@@ -36,7 +36,8 @@ $widgets = new Widgets();
 <form class="afeb-row" action="" method="post">
     <?php
     $count = 0;
-    $widgets_array = array_replace_recursive($widgets->widgets(), get_option('afeb-widgets-status', []));
+    $widgets = array_merge($widgets->widgets(), $widgets->template_builder_widgets());
+    $widgets_array = array_replace_recursive($widgets, get_option('afeb-widgets-status', []));
 
     foreach ($widgets_array as $widget_key => $widget) :
     ?>

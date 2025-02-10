@@ -2,6 +2,10 @@
 
 namespace AFEB\Controls\DynamicSelect;
 
+use AFEB\Documents\Builder;
+use AFEB\Helper;
+use WP_Query;
+
 if (!defined('ABSPATH')) {
 	exit;
 }
@@ -14,6 +18,11 @@ if (!defined('ABSPATH')) {
  */
 class DynamicSelectAPI
 {
+	/**
+	 * Posts Per Page
+	 */
+	const POSTS_PER_PAGE = 15;
+
 	/**
 	 * Initialize "Vertex Addons for Elementor" DynamicSelectAPI
 	 * 
@@ -64,44 +73,110 @@ class DynamicSelectAPI
 		return $this->{$request['action']}($request);
 	}
 
-	/**
-	 * Retrieves an array of the posts
-	 *
-	 * @since 1.0.7
-	 * 
-	 * @param array $request
-	 */
-	public function get_posts_by_post_type($request)
+	public function get_options($options = [])
 	{
-		if (!current_user_can('edit_posts')) return;
+		$output = [];
+		$get_options = $options;
 
-		$post_type = isset($request['query_slug']) ? sanitize_text_field(explode(',', $request['query_slug'])) : '';
-		return ['results' => $post_type];
+		foreach ($get_options as $option_key => $option_value) {
+			$output[] = [
+				'id' => $option_key,
+				'text' => $option_value,
+			];
+		}
+
+		return $output;
+	}
+
+	public function get_posts_by_type($request): array
+	{
+		if (!current_user_can('edit_posts'))
+			return [];
+
+		$slug = isset($request['query_slug']) ?
+			sanitize_text_field($request['query_slug']) : 'none';
+		$args = ['def_item' => 'non'];
+
+		if (isset($request['s']))
+			$args['s'] = sanitize_text_field($request['s']);
+
+		$options = $this->get_options(Helper::get_posts_by_type($slug, $args));
+
+		return ['results' => $options];
+	}
+
+	public function get_terms_by_tax($request): array
+	{
+		if (!current_user_can('edit_posts'))
+			return [];
+
+		$slug = isset($request['query_slug']) ?
+			sanitize_text_field($request['query_slug']) : '';
+		$args = ['def_item' => 'non'];
+
+		if (isset($request['s']))
+			$args['s'] = sanitize_text_field($request['s']);
+
+		$options = $this->get_options(Helper::get_terms_by_tax($slug, $args));
+
+		return ['results' => $options];
+	}
+
+	public function get_post_types($request): array
+	{
+		if (!current_user_can('edit_posts'))
+			return [];
+
+		$exclude = !empty($request['query_slug']) ?
+			explode(',', sanitize_text_field($request['query_slug'])) : [];
+		$exclude = array_combine($exclude, $exclude);
+
+		$args = ['def_item' => 'non'];
+		$options = Helper::get_post_types($exclude, $args);
+
+		if (isset($request['s']))
+			$options = preg_grep("/.*?{$request['s']}.*?/i", $options);
+
+		$options = $this->get_options($options);
+
+		return ['results' => $options];
+	}
+
+	public function get_templates($request): array
+	{
+		if (!current_user_can('edit_posts'))
+			return [];
+
+		$meta_query_value = isset($request['query_slug']) ?
+			sanitize_text_field($request['query_slug']) : '';
+
 		$args = [
-			'post_type' => $post_type,
+			'post_type' => Builder::BUILDER_DOCUMENT,
 			'post_status' => 'publish',
-			'posts_per_page' => 20
+			'posts_per_page' => self::POSTS_PER_PAGE,
+			'meta_key' => '_afeb_document_type',
+			'meta_value' => $meta_query_value,
 		];
 
-		if (isset($request['ids'])) {
-			$request['ids'] = map_deep($request['ids'], 'intval');
-			$ids = explode(',', map_deep($request['ids'], 'intval'));
-			$args['post__in'] = $ids;
-		}
-		if (isset($request['s'])) $args['s'] = sanitize_text_field($request['s']);
-		if ('attachment' === $post_type) $args['post_status'] = 'any';
+		if (isset($request['s']))
+			$args['s'] = sanitize_text_field($request['s']);
 
 		$options = [];
-		$query = new \WP_Query($args);
+		$query = new WP_Query($args);
 
 		if ($query->have_posts()) {
+			$options = $this->get_options(Helper::new_array_items([], 'non'));
 			while ($query->have_posts()) {
 				$query->the_post();
-				$options[] = ['id' => get_the_ID(), 'text' => html_entity_decode(get_the_title())];
+				$options[] = [
+					'id' => get_the_ID(),
+					'text' => html_entity_decode(get_the_title()),
+				];
 			}
 		}
 
 		wp_reset_postdata();
-		return ['results' => $post_type];
+
+		return ['results' => $options];
 	}
 }

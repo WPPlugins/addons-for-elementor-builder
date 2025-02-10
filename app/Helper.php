@@ -195,6 +195,123 @@ class Helper extends Base
     }
 
     /**
+     * Get page title
+     * 
+     * @since 1.3.0
+     * 
+     * @param bool $include_context
+     * 
+     * @return string
+     */
+    public static function get_page_title($include_context = true)
+    {
+        $title = '';
+
+        if (is_singular()) {
+            /* translators: %s: Search term. */
+            $title = get_the_title();
+
+            if ($include_context) {
+                $post_type_obj = get_post_type_object(get_post_type());
+
+                if (isset($post_type_obj->labels->singular_name))
+                    $title = sprintf('%s: %s', $post_type_obj->labels->singular_name, $title);
+            }
+        } elseif (is_search()) {
+            /* translators: %s: Search term. */
+            $title = sprintf(esc_html__('Search Results for: %s', 'addons-for-elementor-builder'), get_search_query());
+
+            if (get_query_var('paged')) {
+                /* translators: %s: Page number. */
+                $title .= sprintf(esc_html__('&nbsp;&ndash; Page %s', 'addons-for-elementor-builder'), get_query_var('paged'));
+            }
+        } elseif (is_category()) {
+            $title = single_cat_title('', false);
+
+            if ($include_context) {
+                /* translators: Category archive title. %s: Category name. */
+                $title = sprintf(esc_html__('Category: %s', 'addons-for-elementor-builder'), $title);
+            }
+        } elseif (is_tag()) {
+            $title = single_tag_title('', false);
+            if ($include_context) {
+                /* translators: Tag archive title. %s: Tag name. */
+                $title = sprintf(esc_html__('Tag: %s', 'addons-for-elementor-builder'), $title);
+            }
+        } elseif (is_author()) {
+            $title = '<span class="vcard">' . get_the_author() . '</span>';
+
+            if ($include_context) {
+                /* translators: Author archive title. %s: Author name. */
+                $title = sprintf(esc_html__('Author: %s', 'addons-for-elementor-builder'), $title);
+            }
+        } elseif (is_year()) {
+            $title = get_the_date(_x('Y', 'yearly archives date format', 'addons-for-elementor-builder'));
+
+            if ($include_context) {
+                /* translators: Yearly archive title. %s: Year. */
+                $title = sprintf(esc_html__('Year: %s', 'addons-for-elementor-builder'), $title);
+            }
+        } elseif (is_month()) {
+            $title = get_the_date(_x('F Y', 'monthly archives date format', 'addons-for-elementor-builder'));
+
+            if ($include_context) {
+                /* translators: Monthly archive title. %s: Month name and a year. */
+                $title = sprintf(esc_html__('Month: %s', 'addons-for-elementor-builder'), $title);
+            }
+        } elseif (is_day()) {
+            $title = get_the_date(_x('F j, Y', 'daily archives date format', 'addons-for-elementor-builder'));
+
+            if ($include_context) {
+                /* translators: Daily archive title. %s: Date. */
+                $title = sprintf(esc_html__('Day: %s', 'addons-for-elementor-builder'), $title);
+            }
+        } elseif (is_tax('post_format')) {
+            if (is_tax('post_format', 'post-format-aside'))
+                $title = _x('Asides', 'post format archive title', 'addons-for-elementor-builder');
+            elseif (is_tax('post_format', 'post-format-gallery'))
+                $title = _x('Galleries', 'post format archive title', 'addons-for-elementor-builder');
+            elseif (is_tax('post_format', 'post-format-image'))
+                $title = _x('Images', 'post format archive title', 'addons-for-elementor-builder');
+            elseif (is_tax('post_format', 'post-format-video'))
+                $title = _x('Videos', 'post format archive title', 'addons-for-elementor-builder');
+            elseif (is_tax('post_format', 'post-format-quote'))
+                $title = _x('Quotes', 'post format archive title', 'addons-for-elementor-builder');
+            elseif (is_tax('post_format', 'post-format-link'))
+                $title = _x('Links', 'post format archive title', 'addons-for-elementor-builder');
+            elseif (is_tax('post_format', 'post-format-status'))
+                $title = _x('Statuses', 'post format archive title', 'addons-for-elementor-builder');
+            elseif (is_tax('post_format', 'post-format-audio'))
+                $title = _x('Audio', 'post format archive title', 'addons-for-elementor-builder');
+            elseif (is_tax('post_format', 'post-format-chat'))
+                $title = _x('Chats', 'post format archive title', 'addons-for-elementor-builder');
+        } elseif (is_post_type_archive()) {
+            $title = post_type_archive_title('', false);
+
+            if ($include_context) {
+                /* translators: Post type archive title. %s: Post type name. */
+                $title = sprintf(esc_html__('Archives: %s', 'addons-for-elementor-builder'), $title);
+            }
+        } elseif (is_tax()) {
+            $title = single_term_title('', false);
+
+            if ($include_context) {
+                $tax = get_taxonomy(get_queried_object()->taxonomy);
+
+                if (isset($tax->labels->singular_name))
+                    /* translators: Taxonomy term archive title. 1: Taxonomy singular name, 2: Current taxonomy term. */
+                    $title = sprintf(esc_html__('%1$s: %2$s', 'addons-for-elementor-builder'), $tax->labels->singular_name, $title);
+            }
+        } elseif (is_archive()) {
+            $title = esc_html__('Archives', 'addons-for-elementor-builder');
+        } elseif (is_404()) {
+            $title = esc_html__('Page Not Found', 'addons-for-elementor-builder');
+        }
+
+        return $title;
+    }
+
+    /**
      * applies the callback to the element of the given array recursively
      * 
      * @since 1.0.0
@@ -285,6 +402,27 @@ class Helper extends Base
     }
 
     /**
+     * Get all users
+     * 
+     * @since 1.3.0
+     * 
+     * @return array
+     */
+    public static function get_users()
+    {
+        $users = [];
+
+        if (is_admin()) {
+            foreach (get_users() as $key => $user)
+                $users[$user->data->ID] = $user->data->user_nicename;
+
+            wp_reset_postdata();
+        }
+
+        return $users;
+    }
+
+    /**
      * Fetch a filtered list of user roles
      * 
      * @since 1.0.5
@@ -359,9 +497,8 @@ class Helper extends Base
 
         if (! $status || $status === 'inherit' || is_page($id)) return '';
 
-        // Elementor
         if (get_post_meta($id, '_elementor_edit_mode', true) && did_action('elementor/loaded'))
-            return \Elementor\Plugin::instance()->frontend->get_builder_content($id, !isset($_GET['elementor-preview']));
+            return Plugin::instance()->frontend->get_builder_content($id, !isset($_GET['elementor-preview']));
 
         return get_post_field('post_content', $id);
     }
@@ -389,15 +526,6 @@ class Helper extends Base
                     case 'non':
                         $output[''] = esc_html__('None', 'addons-for-elementor-builder');
                         break;
-                    case 'spt':
-                        $output[''] = esc_html__('Select Post Type', 'addons-for-elementor-builder');
-                        break;
-                    case 'stg':
-                        $output[''] = esc_html__('Select Tag', 'addons-for-elementor-builder');
-                        break;
-                    case 'sct':
-                        $output[''] = esc_html__('Select Category', 'addons-for-elementor-builder');
-                        break;
                 }
             }
         }
@@ -413,13 +541,28 @@ class Helper extends Base
      * @since 1.2.0
      * 
      * @param array $exclude
+     * @param array $args
      *
      * @return array
      */
-    public static function get_post_types($exclude = []): array
+    public static function get_post_types($exclude = [], $args = []): array
     {
-        $post_types = get_post_types(['public' => true], 'objects');
-        $post_types_output = self::new_array_items([], 'spt');
+        $defaults = [
+            'public' => true
+        ];
+
+        $parsed_args = wp_parse_args($args, $defaults);
+        $def_item = '';
+
+        if (!empty($parsed_args['def_item'])) {
+            $def_item = $parsed_args['def_item'];
+            unset($parsed_args['def_item']);
+        }
+
+        $post_types = get_post_types($parsed_args, 'objects');
+        $post_types_output = (!empty($post_types) &&
+            !empty($def_item)) ?
+            self::new_array_items([], $def_item) : [];
 
         if (empty($post_types))
             return $post_types_output;
@@ -431,63 +574,16 @@ class Helper extends Base
     }
 
     /**
-     * Returns all custom taxonomies
-     * 
-     * @since 1.2.0
-     *
-     * @return array
-     */
-    public static function get_taxonomies(): array
-    {
-        $taxonomies = get_taxonomies([
-            'public'   => true,
-            '_builtin' => false
-        ], 'objects');
-
-        $taxonomies_output = [];
-
-        if (empty($taxonomies))
-            return $taxonomies_output;
-
-        foreach ($taxonomies as $slug => $tax)
-            $taxonomies_output[$slug] = $tax->label;
-
-        return $taxonomies_output;
-    }
-
-    /**
-     * Get taxonomies by post type
-     * 
-     * @since 1.2.0
-     * 
-     * @param boolean $post_type
-     *
-     * @return array
-     */
-    public static function get_taxonomies_by_post_type($post_type = false): array
-    {
-        $taxonomies = get_object_taxonomies($post_type, 'objects');
-
-        $post_type_taxonomies = wp_filter_object_list($taxonomies, [
-            'public'            => true,
-            'show_in_nav_menus' => true,
-        ]);
-
-        return $post_type_taxonomies;
-    }
-
-    /**
      * Get posts by type
      * 
      * @since 1.2.0
      * 
      * @param string $type
-     * @param array|string $prepend
      * @param array $args
      *
      * @return array
      */
-    public static function get_posts_by_type($type, $prepend = 'all', $args = []): array
+    public static function get_posts_by_type($type, $args = []): array
     {
         $defaults = [
             'post_type' => $type,
@@ -499,12 +595,12 @@ class Helper extends Base
 
         $parsed_args = wp_parse_args($args, $defaults);
         $posts = get_posts($parsed_args);
-        $posts_output = self::new_array_items([], $prepend);
+        $posts_output = (!empty($posts) &&
+            !empty($parsed_args['def_item'])) ?
+            self::new_array_items([], $parsed_args['def_item']) : [];
 
-        if (!empty($posts)) {
-            foreach ($posts as $post)
-                $posts_output[$post->ID] = $post->post_title;
-        }
+        foreach ($posts as $post)
+            $posts_output[$post->ID] = $post->post_title;
 
         return $posts_output;
     }
@@ -515,26 +611,25 @@ class Helper extends Base
      * @since 1.2.0
      * 
      * @param string $tax
-     * @param string $query
-     * @param array $ids
+     * @param array $args
      * 
      * @return array
      */
-    public static function get_terms_by_tax($tax, $query = '', $ids = []): array
+    public static function get_terms_by_tax($tax, $args = []): array
     {
-        $terms = get_terms([
+        $defaults = [
             'taxonomy' => $tax,
-            'hide_empty' => false,
-            'name__like' => $query,
-            'include' => $ids
-        ]);
-        $prpnd = ($tax == 'category') ? 'sct' : ($tax == 'post_tag' ? 'stg' : '');
-        $terms_output = self::new_array_items([], $prpnd);
+            'hide_empty' => false
+        ];
 
-        if (!empty($terms)) {
-            foreach ($terms as $term)
-                $terms_output[$term->term_id] = $term->name;
-        }
+        $parsed_args = wp_parse_args($args, $defaults);
+        $terms = get_terms($parsed_args);
+        $terms_output = (!empty($terms) &&
+            !empty($parsed_args['def_item'])) ?
+            self::new_array_items([], $parsed_args['def_item']) : [];
+
+        foreach ($terms as $term)
+            $terms_output[$term->term_id] = $term->name;
 
         return $terms_output;
     }
@@ -571,9 +666,9 @@ class Helper extends Base
      * 
      * @return string
      */
-    public function limit_words($string = '', $length = 12, $read_more = null)
+    public static function limit_words($string = '', $length = 12, $read_more = null)
     {
-        $read_more_link = $this->get_string_between($string, '<a', '</a>', true);
+        $read_more_link = self::get_string_between($string, '<a', '</a>', true);
         if (isset($read_more_link[0])):
             $read_more_link = $read_more_link[0];
             $string = str_replace($read_more_link, '', $string);
@@ -603,7 +698,7 @@ class Helper extends Base
      * 
      * @return string
      */
-    public function get_string_between($string = '', $start = '', $end = '', $match = false)
+    public static function get_string_between($string = '', $start = '', $end = '', $match = false)
     {
         if ($string):
             if ($match):
@@ -618,25 +713,6 @@ class Helper extends Base
                 return $array[0];
             endif;
         endif;
-    }
-
-    /**
-     * Get All Users
-     * 
-     * @since 1.0.7
-     * 
-     * @return array
-     */
-    public static function get_users()
-    {
-        $users = [];
-
-        if (!current_user_can('edit_posts')) return $users;
-        foreach (get_users() as $key => $user) $users[$user->data->ID] = $user->data->user_nicename;
-
-        wp_reset_postdata();
-
-        return $users;
     }
 
     /**
@@ -713,7 +789,7 @@ class Helper extends Base
     /**
      * Returns all navigation menu list
      * 
-     * @since 1.0.7
+     * @since 1.3.0
      * 
      * @return array
      */
@@ -724,20 +800,5 @@ class Helper extends Base
         foreach ($menus as $menu) $items[$menu->slug] = $menu->name;
 
         return $items;
-    }
-
-    /**
-     * Returns all navigation menu list
-     * 
-     * @since 1.0.7
-     *
-     * @param string $string
-     * @param boolean $remove_breaks
-     * 
-     * @return string
-     */
-    public static function strip_all_tag($string = '', $remove_breaks = false)
-    {
-        return wp_strip_all_tags($string, $remove_breaks);
     }
 }

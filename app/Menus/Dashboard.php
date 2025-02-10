@@ -156,7 +156,7 @@ class Dashboard extends Menus
             Helper::admin_notice(esc_html__('Security token did not match.', 'addons-for-elementor-builder'), 'error', true);
 
         $this->widgets = new Widgets();
-        $widgets = $this->widgets->widgets();
+        $widgets = array_merge($this->widgets->widgets(), $this->widgets->template_builder_widgets());
         $post_widgets = isset($_POST['afeb_active_widgets']) && is_array($_POST['afeb_active_widgets']) ? map_deep($_POST['afeb_active_widgets'], 'intval') : [];
         $filter_val = [];
         foreach ($post_widgets as $widget_key => $widget_value) {

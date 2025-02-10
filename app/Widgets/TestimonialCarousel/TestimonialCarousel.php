@@ -6,7 +6,7 @@ use AFEB\Assets;
 use AFEB\Base;
 use AFEB\Controls\CHelper;
 use AFEB\Helper;
-use AFEB\STRS;
+use AFEB\Strs;
 use Elementor\Repeater;
 use Elementor\Widget_Base;
 
@@ -293,7 +293,7 @@ class TestimonialCarousel extends Widget_Base
         <div <?php $this->render_attrs($settings, $wid); ?>>
             <?php
             if (!Helper::hpv($settings['slds_per_view'])):
-                echo wp_kses(Helper::front_notice(sprintf(STRS::msgs('no_itm'), Helper::pro_badge()), 'error'), Helper::allowed_tags(['div', 'a', 'span']));
+                echo wp_kses(Helper::front_notice(sprintf(Strs::msgs('no_itm'), Helper::pro_badge()), 'error'), Helper::allowed_tags(['div', 'a', 'span']));
             else: ?>
                 <div class="swiper afeb-testimonial-carousel-<?php echo esc_attr($wid); ?>">
                     <div class="swiper-wrapper">

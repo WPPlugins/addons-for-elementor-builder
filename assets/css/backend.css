@@ -191,7 +191,7 @@
 
 .afeb-box-section .afeb-box-header>h2 {
   color: #202327;
-  font-size: 22px;
+  font-size: 18px;
   font-weight: 600;
   line-height: 48px;
   margin: 10px 0
@@ -566,7 +566,7 @@
 
 .afeb-element-section .afeb-box-header>h2 {
   display: inline-block;
-  margin-left: 20px !important;
+  margin-left: 12px !important;
   position: relative;
   top: -22px;
   z-index: 1

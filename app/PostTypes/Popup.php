@@ -141,10 +141,12 @@ class Popup extends PostTypes
     public function output($template)
     {
         $is_singular = is_singular(self::POPUP_POST_TYPE);
-        $el_type = Helper::get_elementor_template_type(get_the_ID());
+        $elementor_template_type = Helper::get_elementor_template_type(get_the_ID());
 
-        if ($is_singular && $el_type == self::POPUP_POST_TYPE && Helper::is_edit_mode())
-            $template = AFEB_ABSPATH . '/html/admin/menus/popup/editor/tpl.php';
+        if (
+            $is_singular &&
+            $elementor_template_type == self::POPUP_POST_TYPE
+        ) $template = AFEB_ABSPATH . '/html/admin/menus/popup/editor/tpl.php';
 
         return $template;
     }

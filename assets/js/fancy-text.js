@@ -1,127 +1,123 @@
 (function ($, elementor) {
     'use strict';
     let afeb_widgetFancyText = function ($scope, $) {
-        let type_string = function (target, str, cursor, delay, call_back) {
-            target.html(function (_, html) {
-                return html + str[cursor];
+
+        let typing_character = function (parent_item, characters, cursor_pos, delay, call_back) {
+            parent_item.html(function (_, html) {
+                return html + characters[cursor_pos];
             });
 
-            if (cursor < str.length - 1) {
+            if (cursor_pos < characters.length - 1) {
                 setTimeout(function () {
-                    type_string(target, str, cursor + 1, delay, call_back);
+                    typing_character(parent_item, characters, cursor_pos + 1, delay, call_back);
                 }, delay);
             } else {
                 call_back();
             }
         }
 
-        let delete_string = function (target, delay, call_back) {
+        let clearing_character = function (parent_item, delay, call_back) {
             let length;
-            target.html(function (_, html) {
+            parent_item.html(function (_, html) {
                 length = html.length;
                 return html.substr(0, length - 1);
             });
             if (length > 1) {
                 setTimeout(function () {
-                    delete_string(target, delay, call_back);
+                    clearing_character(parent_item, delay, call_back);
                 }, delay);
             } else {
                 call_back();
             }
         }
 
-        let type_output = function (opts) {
-            let defaults = { target: null, type_delay: 100, clear_delay: 20, pause: 1500, items: [] };
+        let show_typing_character = function (opts) {
+            let defaults = { parent_item: null, type_delay: 100, clear_delay: 20, pause: 1500, items: [] };
             let settings = $.extend(defaults, opts);
 
-            let loop = function (target, idx) {
-                type_string(target, settings.items[idx], 0, settings.type_delay, function () {
+            let typing_loop = function (parent_item, i) {
+                typing_character(parent_item, settings.items[i], 0, settings.type_delay, function () {
                     setTimeout(function () {
-                        delete_string(target, settings.clear_delay, function () { loop(target, (idx + 1) % settings.items.length) });
+                        clearing_character(parent_item, settings.clear_delay, function () {
+                            typing_loop(parent_item, (i + 1) % settings.items.length)
+                        });
                     }, settings.pause);
                 });
             };
 
-            settings.target.html('');
-            loop(settings.target, 0);
+            settings.parent_item.html('');
+            typing_loop(settings.parent_item, 0);
         }
 
-        let hide_visible = function (target) {
-            let items = target.find('>b');
-            if (items.length > 1) target.find('.is-visible').removeClass('is-visible').addClass('is-hidden').siblings().addClass('is-visible').removeClass('is-hidden');
-        }
+        let show_characters = function (character, current_item, options, bool) {
+            character.addClass('afeb-anim-text-in').removeClass('afeb-anim-text-out');
 
-        let hide_visible_interval = function (delay, target) {
-            let hv_interval = setInterval(function () {
-                hide_visible(target)
-            }, delay);
-
-            return hv_interval;
-        }
-
-        let falling_effect = function (opts) {
-            let defaults = { target: null, top_offset: -35, delay: 40, pause: 2000, anim: 'swing' };
-            let settings = $.extend(defaults, opts);
-            let items = settings.target.find('b.is-visible').text().split('').map(str => $('<span>' + str + '</span>'));
-            let animation = false;
-
-            settings.target.find('b.is-visible').html(items);
-            items.forEach(function (elm, i) {
-                elm.css({ top: settings.top_offset, opacity: 0 })
-                    .delay(settings.delay * i)
-                    .animate({ top: 0, opacity: 1 }, 500, settings.anim, function (e) {
-                        if (animation == false) {
-                            setTimeout(function () {
-                                hide_visible(settings.target);
-                                falling_effect({
-                                    target: settings.target,
-                                    top_offset: settings.top_offset,
-                                    delay: settings.delay,
-                                    pause: settings.pause,
-                                    anim: settings.anim
-                                })
-                            }, settings.pause + (items.length * settings.delay))
-                            animation = true;
-                        }
-                    });
-            });
-        }
-
-        let init = function ($scope, $) {
-            let fancytextwrapper = $scope.find('.afeb-fancy-text-element');
-            if (!fancytextwrapper.length) return;
-
-            let settings = fancytextwrapper.data('settings');
-            let fancytext = fancytextwrapper.find('.afeb-fancy-text');
-            let options = {
-                crsr: settings.crsr ? settings.crsr : '_',
-                crsr_spd: settings.crsr_spd ? settings.crsr_spd : 200,
-                typ_spd: settings.typ_spd ? settings.typ_spd : 100,
-                clr_spd: settings.clr_spd ? settings.clr_spd : 20,
-                intrupt_tim: settings.intrupt_tim ? settings.intrupt_tim : 1500,
-                rtt_1_intrupt: settings.rtt_1_intrupt ? settings.rtt_1_intrupt : 3000,
-                flng_ofst: settings.flng_ofst ? settings.flng_ofst : -35,
-                flng_spd: settings.flng_spd ? settings.flng_spd : 40,
-                flng_intrupt_tim: settings.flng_intrupt_tim ? settings.flng_intrupt_tim : 1500,
-            };
-
-            if (fancytextwrapper.hasClass('type')) {
-                let items = fancytext.find('b').toArray().map(elem => elem.innerHTML);
-                type_output({ target: fancytext, items: items, type_delay: options.typ_spd, clear_delay: options.clr_spd, pause: options.intrupt_tim });
-                fancytext.after('<span class="afeb-fancy-text-cursor"></span>');
-                type_output({ target: fancytextwrapper.find('.afeb-fancy-text-cursor'), items: [options.crsr, ' '], delay: 0, pause: options.crsr_spd });
-            } else if (fancytextwrapper.hasClass('rotate-1')) {
-                hide_visible_interval(settings.rtt_1_intrupt, fancytext);
-            } else if (fancytextwrapper.hasClass('falling')) {
-                falling_effect({ target: fancytext, top_offset: options.flng_ofst, delay: options.flng_spd, pause: options.flng_intrupt_tim });
+            if (!character.is(':last-child')) {
+                setTimeout(function () {
+                    show_characters(character.next(), current_item, options, bool);
+                }, options.duration);
+            } else {
+                if (!bool) {
+                    setTimeout(function () {
+                        hide_item(current_item);
+                    }, options.delay)
+                }
             }
         }
 
-        init($scope, $);
-    };
+        let get_next_item = function (current_item) {
+            return (!current_item.is(':last-child')) ?
+                current_item.next() : current_item.parent().children().eq(0);
+        }
 
-    jQuery(window).on('elementor/frontend/init', function () {
-        elementorFrontend.hooks.addAction('frontend/element_ready/afeb_fancy_text.default', afeb_widgetFancyText);
-    });
+        let switch_item = function (current_item, next_item) {
+            current_item.removeClass('afeb-anim-text-visible').addClass('afeb-anim-text-hidden');
+            next_item.removeClass('afeb-anim-text-hidden').addClass('afeb-anim-text-visible');
+        }
+
+        let hide_item = function (current_item, options) {
+            let next_item = get_next_item(current_item);
+            let anim_text = current_item.parents('.afeb-fancy-anim-text');
+            let anim_text_inner = anim_text.find('.afeb-fancy-anim-text-inner');
+
+            if (anim_text.hasClass('afeb-anim-text-type-clip')) {
+                anim_text_inner.animate({
+                    width: '2px'
+                }, options.duration, function () {
+                    switch_item(current_item, next_item);
+                    show_next_clip_item(next_item, options);
+                });
+            }
+        }
+    }
+
+    let init = function ($scope, $) {
+        let fancytext = $scope.find('.afeb-fancy-text');
+        if (!fancytext.length) return;
+
+        let settings = fancytext.data('settings');
+        let anim_text = fancytext.find('.afeb-fancy-anim-text');
+        let anim_text_inner = anim_text.find('.afeb-fancy-anim-text-inner');
+        let options = {
+            duration: parseFloat(settings.dur, 10) * 1000,
+            delay: parseFloat(settings.dly, 10) * 1000,
+            animTextLength: anim_text_inner.find('b').length,
+            showAnimTextCount: 0
+        };
+
+        anim_text_inner.find('b').first().addClass('afeb-anim-text-visible');
+
+        setTimeout(function () {
+            let current_item = anim_text.find('.afeb-anim-text-visible').eq(0);
+            hide_item(current_item, options);
+        }, options.delay);
+    }
+
+    init($scope, $);
+};
+
+jQuery(window).on('elementor/frontend/init', function () {
+    elementorFrontend.hooks.addAction('frontend/element_ready/afeb_fancy_text.default', afeb_widgetFancyText);
+});
 
 }(jQuery, window.elementorFrontend));

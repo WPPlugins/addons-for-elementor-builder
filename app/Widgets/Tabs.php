@@ -5,7 +5,7 @@ namespace AFEB\Widgets;
 use AFEB\Assets;
 use AFEB\Controls\CHelper;
 use AFEB\Helper;
-use AFEB\STRS;
+use AFEB\Strs;
 use Elementor\Icons_Manager;
 use Elementor\Group_Control_Image_Size;
 use Elementor\Repeater;
@@ -145,7 +145,7 @@ class Tabs extends Widget_Base
             $this->CHelper->hddn($obj, 'tb_itm_ic_dsply', '', '');
             $this->CHelper->hddn($obj, 'tb_itm_ic_pos', '', '');
             $slctr = '{{WRAPPER}} .afeb-tab-a';
-            $this->CHelper->res_talmnt($obj, 'tb_itm_almnt', $slctr);
+            $this->CHelper->res_talmnt($obj, 'tb_itm_almnt', $slctr, '', '', ['tb_itms_pos' => ['left', 'right']]);
             $slctr = ['.afeb-tabs-is-v .afeb-tabs-nav' => 'width: {{SIZE}}%', '.afeb-tabs-is-v .afeb-tabs-content' => 'width: calc(100% - {{SIZE}}%)'];
             $range = ['px' => ['min' => 15, 'max'  => 40, 'step' => 1]];
             $this->CHelper->sldr($obj, 'tb_itms_wdt', esc_html__('Nav Width', 'addons-for-elementor-builder'), $slctr, $range, ['px'], ['tb_itms_pos' => ['right', 'left']]);
@@ -302,7 +302,6 @@ class Tabs extends Widget_Base
         $classes[] = $settings['tb_itms_pos'] == 'right' ? 'afeb-tabs-is-v afeb-tabs-vr' : '';
         $classes[] = $settings['tb_itms_pos'] == 'bottom' ? 'afeb-tabs-nav-after' : '';
         $classes[] = $settings['tb_itms_pos'] == 'left' ? 'afeb-tabs-is-v afeb-tabs-vl' : '';
-        $classes[] = $settings['tb_itms_almnt'] ? 'afeb-tabs-' . $settings['tb_itms_almnt']  : '';
         $def_itm_num = $settings['def_itm_num'];
         $this->add_render_attribute(
             [
@@ -315,7 +314,7 @@ class Tabs extends Widget_Base
             ]
         );
 
-        echo wp_kses_post($this->get_render_attribute_string('tabs'));
+        echo $this->get_render_attribute_string('tabs');
     }
 
     /**
@@ -339,7 +338,7 @@ class Tabs extends Widget_Base
             }
             $item['tb_ttl'] = $item['tb_ttl'] ? '<span class="afeb-tab-title">' . $item['tb_ttl'] . '</span>' : '';
             $content = Helper::hpv($item['tb_cnt']) ?  $item['tb_cnt'] :
-                wp_kses(Helper::front_notice(sprintf(STRS::msgs('use_pro'), Helper::pro_badge()), 'error'), Helper::allowed_tags(['div']));
+                wp_kses(Helper::front_notice(sprintf(Strs::msgs('use_pro'), Helper::pro_badge()), 'error'), Helper::allowed_tags(['div']));
 
             $br = ($settings['tb_itm_ic_dsply'] == 'block' ? '<br>' : '');
             $children .= '<a class="afeb-tab-a afeb-d-none elementor-repeater-item-' . esc_attr($item['_id']) . '" data-tab="' . esc_attr($item['_id']) . '">' .

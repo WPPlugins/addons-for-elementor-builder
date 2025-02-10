@@ -3,6 +3,7 @@
 namespace AFEB;
 
 use AFEB\Controls\CHelper;
+use AFEB\PostTypes\Builder;
 use AFEB\PostTypes\Popup;
 
 if (!defined('ABSPATH')) {
@@ -60,6 +61,7 @@ class Documents extends Base
      */
     public function register_document_type($documents_manager)
     {
+        $documents_manager->register_document_type(Builder::BUILDER_POST_TYPE, new \AFEB\Documents\Builder());
         $documents_manager->register_document_type(Popup::POPUP_POST_TYPE, new \AFEB\Documents\Popup());
     }
 

@@ -3,9 +3,9 @@ Contributors: webilia
 Donate link: https://webilia.com/
 Tags: elementor, elementor page builder, elementor addons, elementor widget, elementor extensions
 Requires at least: 4.0.0
-Requires PHP: 7.0
+Requires PHP: 7.2
 Tested up to: 6.7
-Stable tag: 1.2.0
+Stable tag: 1.3.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -22,7 +22,7 @@ Vertex Addons For Elementor Builder is designed to enhance your page-building ex
 
 == Key Features ==
 
-*  +15 Essential Widgets: A comprehensive collection of versatile and customizable widgets, including News Ticker, Testimonial Carousel, Countdown, and more.
+*  +37 Essential Free Widgets: A comprehensive collection of versatile and customizable widgets, including News Ticker, Testimonial Carousel, Countdown, and more.
 *  Custom Extensions: Extend Elementor's capabilities with advanced features like Wrapper Link, Scroll to Top, and Custom CSS/JS.
 *  Responsive & User-Friendly: Ensure that your website looks great on all devices with fully responsive designs.
 *  Lightweight & Fast: Built with performance in mind, Vertex Addons ensures your website stays fast without unnecessary bloat.
@@ -35,14 +35,20 @@ Vertex Addons For Elementor Builder is designed to enhance your page-building ex
 *  Search Input Widget: Enhance navigation with a custom search bar.
 *  Login, Register Widget: Create amazing and attractive login or registration forms.
 
-== Widgets ==
+== Free Widgets ==
 
 Accordion Widget
 Advanced DataTable Widget
+Advanced Menus Widget
 Advanced Map Widget (Google Maps and OpenStreetMap)
 Alert Box Widget
+Archive Title Widget
+Author Box Widget
 Breadcrumb Widget
+Comments Form Widget
 Countdown Widget
+Dynamic Archive Posts Widget
+Dynamic Grid/Carousel Widget
 Fancy Text Widget
 Hotspot Widget
 Login, Register Widget
@@ -51,22 +57,36 @@ Information Box Widget
 News Ticker Widget
 Notice Box Widget
 Offcanvas Menu Widget (Sidebar Menu)
+Page Title Widget
+Post Comments Widget
+Post Content Widget
+Post Date Widget
+Post Excerpt Widget
+Post Featured Image Widget
+Post Terms Widget
+Post Time Widget
+Post Title Widget
 Price Box Widget
 Search Input Widget
+Site Logo Widget
+Site Title Widget
 Sound Player Widget
 Tabs Widget
+Template Widget
 Testimonial Carousel Widget
 Timeline Widget
 
-== Extensions ==
+== Free Extensions ==
 
 *  Custom CSS/JS: Easily add custom CSS or JavaScript to extend functionality.
 *  Wrapper Link: Wrap entire sections or widgets in clickable links.
 *  Scroll to Top: Add a smooth scroll-to-top button to improve user experience.
 
-== Other Features ==
+== Free Other Features ==
 
+*  Dynamic Tags (Post Title, Post Excerpt, Post Content, Post Date, etc)
 *  Advanced Popup Builder
+*  Advanced Template Builder (Header, Footer, Archive, Dynamic loop Item And Single Template)
 
 == What's Needed? ==
 1.  Elementor Free Version: You'll need the free version of Elementor to use this plugin.

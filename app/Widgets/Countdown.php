@@ -5,7 +5,7 @@ namespace AFEB\Widgets;
 use AFEB\Assets;
 use AFEB\Controls\CHelper;
 use AFEB\Helper;
-use AFEB\STRS;
+use AFEB\Strs;
 use Elementor\Widget_Base;
 
 if (!defined('ABSPATH')) {
@@ -255,7 +255,7 @@ class Countdown extends Widget_Base
 <?php
         } else {
             echo wp_kses(
-                Helper::front_notice(STRS::msgs('use_pro'), 'error'),
+                Helper::front_notice(Strs::msgs('use_pro'), 'error'),
                 Helper::allowed_tags(['div'])
             );
         }

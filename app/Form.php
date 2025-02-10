@@ -110,7 +110,20 @@ class Form extends Base
         $select = str_replace('#data#', $data, $select);
         $select = str_replace('#options#', $options_render, $select);
 
-        echo $select;
+        return $select;
+    }
+
+    /**
+     * The select form field
+     * 
+     * @since 1.3.0
+     * 
+     * @param array $atts
+     * @param array $options
+     */
+    public static function select_e($atts = [], $options = [])
+    {
+        echo self::select($atts, $options);
     }
 
     /**
@@ -128,7 +141,7 @@ class Form extends Base
         $cin = 'afeb-iconpicker';
         return self::select(
             ['id' => !empty($args['id']) ? $args['id'] : $cin, 'class' => !empty($args['class']) ? $args['class'] : $cin, 'name' => !empty($args['name']) ? $args['name'] : $cin,],
-            ['values' => STRS::get_font_icons(), 'selected' => !empty($args['value']) ? $args['value'] : '']
+            ['values' => Strs::get_font_icons(), 'selected' => !empty($args['value']) ? $args['value'] : '']
         );
     }
 

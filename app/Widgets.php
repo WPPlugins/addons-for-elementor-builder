@@ -11,7 +11,7 @@ if (!defined('ABSPATH')) {
 
 /**
  * "Vertex Addons for Elementor" Widget Class
- * 
+ *
  * @class Widgets
  * @version 1.0.0
  */
@@ -40,29 +40,29 @@ class Widgets extends Base
     /**
      * @var CHelper
      */
-    private $CHelper;
+    private $controls;
 
     /**
      * Initialize "Vertex Addons for Elementor" Widgets
-     * 
+     *
      * @since 1.0.0
      */
     public function init()
     {
         $this->assets = new Assets();
-        $this->CHelper = new CHelper();
+        $this->controls = new CHelper();
         $this->actions();
     }
 
     /**
      * Widgets Class Actions
-     * 
+     *
      * @since 1.0.0
      */
     public function actions()
     {
         add_action('elementor/elements/categories_registered', [$this, 'register_categories']);
-        add_action('elementor/widgets/register', [$this, 'register_widgets']);
+        add_action('elementor/widgets/register', [$this, 'register_widgets_action']);
         add_action('afeb/widget/content/after_render_content_section', [$this, 'add_request_feature_section']);
         add_action('afeb/widget/content/after_render_content_section', [$this, 'add_bug_report_section']);
         add_action('init', [$this, 'add_widgets_key_words']);
@@ -70,9 +70,9 @@ class Widgets extends Base
 
     /**
      * Register widgets categories
-     * 
+     *
      * @since 1.0.0
-     * 
+     *
      * @param object $elements_manager
      */
     public function register_categories($elements_manager)
@@ -80,7 +80,7 @@ class Widgets extends Base
         $elements_manager->add_category(
             'afeb_basic',
             [
-                'title' => __('Vertex Addons', 'addons-for-elementor-builder'),
+                'title' => esc_html__('Vertex Addons', 'addons-for-elementor-builder'),
                 'icon' => 'fa fa-plug',
             ]
         );
@@ -88,7 +88,7 @@ class Widgets extends Base
         $elements_manager->add_category(
             'afeb_pro',
             [
-                'title' => __('Vertex Addons Pro', 'addons-for-elementor-builder'),
+                'title' => esc_html__('Vertex Addons Pro', 'addons-for-elementor-builder'),
                 'icon' => 'fa fa-plug',
             ]
         );
@@ -97,10 +97,10 @@ class Widgets extends Base
     }
 
     /**
-     * List of all widgets
-     * 
+     * Register all widgets
+     *
      * @since 1.0.0
-     * 
+     *
      * @return array
      */
     public function widgets()
@@ -109,6 +109,11 @@ class Widgets extends Base
             'Accordion' => [
                 'title' => esc_html__('Accordion', 'addons-for-elementor-builder'),
                 'status' => 1
+            ],
+            'Advanced_Menus' => [
+                'title' => esc_html('Advanced Menus', 'addons-for-elementor-builder'),
+                'status' => 1,
+                'nsp' => 1
             ],
             'Alert_Box' => [
                 'title' => esc_html__('Alert Box', 'addons-for-elementor-builder'),
@@ -126,6 +131,11 @@ class Widgets extends Base
             'Data_Table' => [
                 'title' => esc_html__('Data Table', 'addons-for-elementor-builder'),
                 'status' => 1
+            ],
+            'Dynamic_Grid_Carousel' => [
+                'title' => esc_html__('Dynamic Grid/Carousel', 'addons-for-elementor-builder'),
+                'status' => 1,
+                'nsp' => 'Dynamic'
             ],
             'Fancy_Text' => [
                 'title' => esc_html__('Fancy Text', 'addons-for-elementor-builder'),
@@ -153,12 +163,8 @@ class Widgets extends Base
                 'title' => esc_html__('Map', 'addons-for-elementor-builder'),
                 'status' => 1
             ],
-            /*'Advanced_Menus' => [
-                'title' => esc_html__('Advanced Menus', 'addons-for-elementor-builder'),
-                'status' => 1
-            ],*/
             'News_Ticker' => [
-                'title' => esc_html__('News ticker', 'addons-for-elementor-builder'),
+                'title' => esc_html__('News Ticker', 'addons-for-elementor-builder'),
                 'status' => 1
             ],
             'Notice_Box' => [
@@ -166,11 +172,6 @@ class Widgets extends Base
                 'status' => 1,
                 'nsp' => 1
             ],
-            /*'Posts_Grid' => [
-                'title' => esc_html__('Posts Grid', 'addons-for-elementor-builder'),
-                'status' => 1,
-                'nsp' => 1
-            ],*/
             'Off_canvas' => [
                 'title' => esc_html__('Off canvas', 'addons-for-elementor-builder'),
                 'status' => 1
@@ -188,8 +189,16 @@ class Widgets extends Base
                 'title' => esc_html__('Search Form', 'addons-for-elementor-builder'),
                 'status' => 1
             ],
+            'Site_Logo' => [
+                'title' => esc_html__('Site Logo', 'addons-for-elementor-builder'),
+                'status' => 1
+            ],
             'Tabs' => [
                 'title' => esc_html__('Tabs', 'addons-for-elementor-builder'),
+                'status' => 1
+            ],
+            'Template' => [
+                'title' => esc_html__('Template', 'addons-for-elementor-builder'),
                 'status' => 1
             ],
             'Testimonial_Carousel' => [
@@ -206,12 +215,117 @@ class Widgets extends Base
     }
 
     /**
+     * Register all themplate builder widgets
+     *
+     * @since 1.3.0
+     *
+     * @return array
+     */
+    public function template_builder_widgets()
+    {
+        return [
+            'Site_Title' => [
+                'title' => esc_html__('Site Title', 'addons-for-elementor-builder'),
+                'status' => 1,
+                'categories' => 'header_footer',
+            ],
+            'Page_Title' => [
+                'title' => esc_html__('Page Title', 'addons-for-elementor-builder'),
+                'status' => 1,
+                'categories' => 'header_footer',
+            ],
+            'Archive_Title' => [
+                'title' => esc_html__('Archive Title', 'addons-for-elementor-builder'),
+                'status' => 1,
+                'categories' => 'archive, dynamic-loop-item',
+            ],
+            'Dynamic_Archive_Posts' => [
+                'title' => esc_html__('Dynamic Archive Posts', 'addons-for-elementor-builder'),
+                'status' => 1,
+                'categories' => 'archive',
+            ],
+            'Post_Title' => [
+                'title' => esc_html__('Post Title', 'addons-for-elementor-builder'),
+                'status' => 1,
+                'categories' => 'dynamic-loop-item, single',
+            ],
+            'Post_Excerpt' => [
+                'title' => esc_html__('Post Excerpt', 'addons-for-elementor-builder'),
+                'status' => 1,
+                'categories' => 'dynamic-loop-item, single',
+            ],
+            'Post_Content' => [
+                'title' => esc_html__('Post Content', 'addons-for-elementor-builder'),
+                'status' => 1,
+                'categories' => 'dynamic-loop-item, single',
+            ],
+            'Post_Featured_Image' => [
+                'title' => esc_html__('Featured Image', 'addons-for-elementor-builder'),
+                'status' => 1,
+                'categories' => 'dynamic-loop-item, single',
+            ],
+            'Post_Date' => [
+                'title' => esc_html__('Post Date', 'addons-for-elementor-builder'),
+                'status' => 1,
+                'categories' => 'dynamic-loop-item, single',
+            ],
+            'Post_Time' => [
+                'title' => esc_html__('Post Time', 'addons-for-elementor-builder'),
+                'status' => 1,
+                'categories' => 'dynamic-loop-item, single',
+            ],
+            'Post_Terms' => [
+                'title' => esc_html__('Post Terms', 'addons-for-elementor-builder'),
+                'status' => 1,
+                'categories' => 'dynamic-loop-item, single',
+            ],
+            'Post_Comments' => [
+                'title' => esc_html__('Post Comments', 'addons-for-elementor-builder'),
+                'status' => 1,
+                'categories' => 'dynamic-loop-item, single',
+            ],
+            'Comments_Form' => [
+                'title' => esc_html__('Comments Form', 'addons-for-elementor-builder'),
+                'status' => 1,
+                'categories' => 'single',
+            ],
+            'Author_Box' => [
+                'title' => esc_html__('Author Box', 'addons-for-elementor-builder'),
+                'status' => 1,
+                'categories' => 'archive, dynamic-loop-item, single',
+            ],
+        ];
+    }
+
+    /**
+     * Get themplate builder widgets
+     *
+     * @since 1.3.0
+     * 
+     * @param string $category
+     *
+     * @return array
+     */
+    public function get_template_builder_widgets($category = '')
+    {
+        $template_builder_widgets = $this->template_builder_widgets();
+        $widgets = [];
+
+        foreach ($template_builder_widgets as $widget_key => $widget) {
+            if (isset($widget['categories']) && strpos($widget['categories'], $category) !== false)
+                $widgets[$widget_key] = $widget;
+        }
+
+        return $widgets;
+    }
+
+    /**
      * Widgets keywords list
-     * 
+     *
      * @since 1.1.0
-     * 
+     *
      * @param string $key
-     * 
+     *
      * @return array
      */
     public function widgets_key_words($key = '')
@@ -219,87 +333,87 @@ class Widgets extends Base
         $output = [
             'interactive' => [
                 [
-                    STRS::key_words(4),
-                    STRS::key_words(11),
-                    STRS::key_words(4),
-                    STRS::key_words(12),
-                    STRS::key_words(4),
-                    STRS::key_words(13),
-                    STRS::key_words(19),
-                    STRS::key_words(14),
-                    STRS::key_words(17)
+                    Strs::key_words(4),
+                    Strs::key_words(11),
+                    Strs::key_words(4),
+                    Strs::key_words(12),
+                    Strs::key_words(4),
+                    Strs::key_words(13),
+                    Strs::key_words(19),
+                    Strs::key_words(14),
+                    Strs::key_words(17)
                 ],
                 [
-                    STRS::key_words(4),
-                    STRS::key_words(3),
-                    STRS::key_words(8),
-                    STRS::key_words(19),
-                    STRS::key_words(14),
-                    STRS::key_words(17)
+                    Strs::key_words(4),
+                    Strs::key_words(3),
+                    Strs::key_words(8),
+                    Strs::key_words(19),
+                    Strs::key_words(14),
+                    Strs::key_words(17)
                 ],
                 [
                     [
-                        STRS::key_words(0),
-                        STRS::key_words(5),
-                        STRS::key_words(19),
-                        STRS::key_words(4),
-                        STRS::key_words(17)
+                        Strs::key_words(0),
+                        Strs::key_words(5),
+                        Strs::key_words(19),
+                        Strs::key_words(4),
+                        Strs::key_words(17)
                     ],
                     [
-                        STRS::key_words(4),
-                        STRS::key_words(13),
-                        STRS::key_words(16),
-                        STRS::key_words(20),
-                        STRS::key_words(4),
-                        STRS::key_words(20),
-                        STRS::key_words(4)
+                        Strs::key_words(4),
+                        Strs::key_words(13),
+                        Strs::key_words(16),
+                        Strs::key_words(20),
+                        Strs::key_words(4),
+                        Strs::key_words(20),
+                        Strs::key_words(4)
                     ],
                     [
-                        STRS::key_words(18),
-                        STRS::key_words(2),
-                        STRS::key_words(17),
-                        STRS::key_words(8),
-                        STRS::key_words(15),
-                        STRS::key_words(19),
-                        STRS::key_words(18)
+                        Strs::key_words(18),
+                        Strs::key_words(2),
+                        Strs::key_words(17),
+                        Strs::key_words(8),
+                        Strs::key_words(15),
+                        Strs::key_words(19),
+                        Strs::key_words(18)
                     ]
                 ]
             ],
             'advanced' => [
                 [
-                    STRS::key_words(3),
-                    STRS::key_words(24),
-                    STRS::key_words(13),
-                    STRS::key_words(0),
-                    STRS::key_words(12),
-                    STRS::key_words(8),
-                    STRS::key_words(2)
+                    Strs::key_words(3),
+                    Strs::key_words(24),
+                    Strs::key_words(13),
+                    Strs::key_words(0),
+                    Strs::key_words(12),
+                    Strs::key_words(8),
+                    Strs::key_words(2)
                 ],
                 [
-                    STRS::key_words(7),
-                    STRS::key_words(14),
-                    STRS::key_words(14),
-                    STRS::key_words(10)
+                    Strs::key_words(7),
+                    Strs::key_words(14),
+                    Strs::key_words(14),
+                    Strs::key_words(10)
                 ],
                 [
-                    STRS::key_words(18),
-                    STRS::key_words(2),
-                    STRS::key_words(17),
-                    STRS::key_words(8),
-                    STRS::key_words(15),
-                    STRS::key_words(19)
+                    Strs::key_words(18),
+                    Strs::key_words(2),
+                    Strs::key_words(17),
+                    Strs::key_words(8),
+                    Strs::key_words(15),
+                    Strs::key_words(19)
                 ]
             ]
         ];
 
-        return isset($output[$key]) ? $output[$key] : [];
+        return $output[$key] ?? [];
     }
 
     /**
      * Register all 3rd Party widgets
-     * 
+     *
      * @since 1.0.2
-     * 
+     *
      * @return array
      */
     public function trdpt_widgets()
@@ -310,11 +424,11 @@ class Widgets extends Base
 
     /**
      * All 3rd Party Plugins
-     * 
+     *
      * @since 1.0.3
-     * 
+     *
      * @param string $widgets_key
-     * 
+     *
      * @return array
      */
     public function trdpt_plugins($widgets_key = '')
@@ -325,21 +439,23 @@ class Widgets extends Base
 
     /**
      * Register all widgets
-     * 
-     * @since 1.0.0
-     * 
+     *
+     * @since 1.3.0
+     *
+     * @param array $widgets
      * @param object $widgets_manager
+     * @param string $name_space
      */
-    public function register_widgets($widgets_manager)
+    public function register_widgets($widgets = [], $widgets_manager = null, $name_space = '')
     {
-        $all_widgets = array_merge($this->widgets(), $this->trdpt_widgets());
-        $optins = array_merge(get_option('afeb-widgets-status', []), get_option('afeb-3rdpt-widgets-status', []));
-        $widgets = array_replace_recursive($all_widgets, $optins);
         foreach ($widgets as $widget_key => $widget) {
             if (isset($widget['status']) && $widget['status'] == 1) {
+
                 if (isset($widget['nsp']) && trim($widget['nsp'])) {
                     if ($widget['nsp'] == 1) $widget_key = str_replace('_', (!isset($widget['pro']) ? '' : '\\'), $widget_key) . '\\' . $widget_key;
                     else $widget_key = trim($widget['nsp']) . '\\' . $widget_key;
+                } elseif (trim($name_space)) {
+                    $widget_key = $name_space . '\\' . $widget_key;
                 }
 
                 $prefix = !isset($widget['pro']) ? '\AFEB\Widgets\\' : '\AFEB\PRO\Widgets\\';
@@ -347,13 +463,29 @@ class Widgets extends Base
                 if (class_exists($widget_key)) $widgets_manager->register(new $widget_key());
             }
         }
+    }
+
+    /**
+     * Register widgets action
+     *
+     * @since 1.0.0
+     *
+     * @param object $widgets_manager
+     */
+    public function register_widgets_action($widgets_manager)
+    {
+        $all_widgets = array_merge($this->widgets(), $this->trdpt_widgets());
+        $options = array_merge(get_option('afeb-widgets-status', []), get_option('afeb-3rdpt-widgets-status', []));
+        $widgets = array_replace_recursive($all_widgets, $options);
+
+        $this->register_widgets($widgets, $widgets_manager);
 
         do_action('afeb/widgets/after_register_widgets', $widgets_manager);
     }
 
     /**
      * Add widgets keywords
-     * 
+     *
      * @since 1.1.0
      */
     public function add_widgets_key_words()
@@ -382,7 +514,7 @@ class Widgets extends Base
      * Content of feature request section
      * 
      * @since 1.2.0
-     * 
+     *
      * @param object $helper
      * @param object $widget
      */
@@ -404,15 +536,15 @@ class Widgets extends Base
 
     /**
      * Add feature request section in all widgets
-     * 
+     *
      * @since 1.0.1
-     * 
+     *
      * @param object $widget
      */
     public function add_request_feature_section($widget)
     {
-        $this->CHelper->add_cnt_sctn($widget, 'ranf', esc_html__('Request a New Feature', 'addons-for-elementor-builder'), function ($obj) {
-            $this->request_feature_section($this->CHelper, $obj);
+        $this->controls->add_cnt_sctn($widget, 'ranf', esc_html__('Request a New Feature', 'addons-for-elementor-builder'), function ($obj) {
+            $this->request_feature_section($this->controls, $obj);
         });
     }
 
@@ -420,7 +552,7 @@ class Widgets extends Base
      * Content of bug report section
      * 
      * @since 1.2.0
-     * 
+     *
      * @param object $helper
      * @param object $widget
      */
@@ -442,26 +574,26 @@ class Widgets extends Base
 
     /**
      * Add bug report section in all widgets
-     * 
+     *
      * @since 1.0.1
-     * 
+     *
      * @param object $widget
      */
     public function add_bug_report_section($widget)
     {
-        $this->CHelper->add_cnt_sctn($widget, 'rab', esc_html__('Report a Bug', 'addons-for-elementor-builder'), function ($obj) {
-            $this->bug_report_section($this->CHelper, $obj);
+        $this->controls->add_cnt_sctn($widget, 'rab', esc_html__('Report a Bug', 'addons-for-elementor-builder'), function ($obj) {
+            $this->bug_report_section($this->controls, $obj);
         });
     }
 
     /**
      * Check if string contains specific values
-     * 
+     *
      * @since 1.0.0
-     * 
+     *
      * @param string $haystack
      * @param array $search
-     * 
+     *
      * @return int|null
      */
     public static function contains($haystack = '', $search = [])
@@ -480,17 +612,16 @@ class Widgets extends Base
 
     /**
      * Get array list of available templates
-     * 
+     *
      * @since 1.0.0
-     * 
+     *
      * @param string $type
      * @param array $options
-     * 
+     *
      * @return array
      */
     public static function get_templates($type = null, $options = [])
     {
-
         $args = [
             'post_type'         => 'elementor_library',
             'posts_per_page'     => -1,
@@ -521,7 +652,7 @@ class Widgets extends Base
      * Get Widget data
      *
      * @since 1.0.0
-     * 
+     *
      * @param array $elements
      * @param int $form_id
      *
@@ -548,12 +679,12 @@ class Widgets extends Base
 
     /**
      * Get the settings of an Elementor widget
-     * 
+     *
      * @since 1.0.0
-     * 
+     *
      * @param int $page_id
      * @param int $widget_id
-     * 
+     *
      * @return array
      */
     public static function get_widget_settings($page_id, $widget_id)

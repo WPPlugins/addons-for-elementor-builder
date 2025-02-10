@@ -22,7 +22,7 @@ final class Vertex_Addons_For_Elementor
      *
      * @var string
      */
-    public $version = '1.2.0';
+    public $version = '1.3.0';
 
     /**
      * The single instance of the class
@@ -128,12 +128,13 @@ final class Vertex_Addons_For_Elementor
         (new Documents())->init();
         (new Widgets())->init();
         (new Extensions())->init();
+        (new Modules())->init();
         (new Handler())->init();
         (new PostTypes())->init();
-        // (new AdvancedMenu())->init();
 
         if (is_admin()) {
             (new Menus())->init();
+            (new NavMenus())->init();
         }
 
         (new RewriteRules())->flush();

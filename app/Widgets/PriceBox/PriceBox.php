@@ -107,8 +107,7 @@ class PriceBox extends Widget_Base
      */
     public function register_controls()
     {
-        $this->controls->add_cnt_sctn($this, 'cs1', esc_html__('Title', 'addons-for-elementor-builder'), function ($obj)
-        {
+        $this->controls->add_cnt_sctn($this, 'cs1', esc_html__('Title', 'addons-for-elementor-builder'), function ($obj) {
             $this->controls->txt($obj, 'ttl', esc_html__('Title', 'addons-for-elementor-builder'), esc_html__('Monthly account', 'addons-for-elementor-builder'), esc_html__('e.g. Monthly account', 'addons-for-elementor-builder'));
         });
         /**
@@ -116,8 +115,7 @@ class PriceBox extends Widget_Base
          * Price Box Content
          *
          */
-        $this->controls->add_cnt_sctn($this, 'cs2', esc_html__('Price', 'addons-for-elementor-builder'), function ($obj)
-        {
+        $this->controls->add_cnt_sctn($this, 'cs2', esc_html__('Price', 'addons-for-elementor-builder'), function ($obj) {
             $this->controls->txt($obj, 'tprc', esc_html__('Price', 'addons-for-elementor-builder'), esc_html__('150.000', 'addons-for-elementor-builder'), esc_html__('e.g. 150.000', 'addons-for-elementor-builder'));
             $this->controls->txt($obj, 'tp_crncy', __('Currency', 'addons-for-elementor-builder'), esc_html__('$', 'addons-for-elementor-builder'), esc_html__('e.g. $', 'addons-for-elementor-builder'));
             $this->controls->sh_swtchr($obj, 'tp_spcl', esc_html__('Special Sales', 'addons-for-elementor-builder'), 1);
@@ -128,8 +126,7 @@ class PriceBox extends Widget_Base
          * Features Box Content
          *
          */
-        $this->controls->add_cnt_sctn($this, 'cs3', esc_html__('Features', 'addons-for-elementor-builder'), function ($obj)
-        {
+        $this->controls->add_cnt_sctn($this, 'cs3', esc_html__('Features', 'addons-for-elementor-builder'), function ($obj) {
             $items = new Repeater();
             $this->controls->txt($items, 'itm_ttl', esc_html__('Title', 'addons-for-elementor-builder'), esc_html__('Lorem Ipsum', 'addons-for-elementor-builder'), '', 'lblk');
             $this->controls->rptr($obj, 'prcbx', $items->get_controls(), [
@@ -144,8 +141,7 @@ class PriceBox extends Widget_Base
          * Table Button
          *
          */
-        $this->controls->add_cnt_sctn($this, 'cs4', esc_html__('Button', 'addons-for-elementor-builder'), function ($obj)
-        {
+        $this->controls->add_cnt_sctn($this, 'cs4', esc_html__('Button', 'addons-for-elementor-builder'), function ($obj) {
             $this->controls->sh_swtchr($obj, 'btn_sh', __('Button Show', 'addons-for-elementor-builder'), 1);
             $this->controls->txt($obj, 'tbtn_ttl', esc_html__('Title', 'addons-for-elementor-builder'), esc_html__('Order Account', 'addons-for-elementor-builder'), '', '', ['btn_sh' => 'yes']);
             $this->controls->url($obj, 'tbtn_lnk', 1, Base::AFEB_URL, ['btn_sh' => 'yes']);
@@ -157,8 +153,7 @@ class PriceBox extends Widget_Base
          *
          */
         $pr_box_slctr = '{{WRAPPER}} .afeb-price-box';
-        $this->controls->add_stl_sctn($this, 'ss6', esc_html__('Box', 'addons-for-elementor-builder'), function ($obj, $opt)
-        {
+        $this->controls->add_stl_sctn($this, 'ss6', esc_html__('Box', 'addons-for-elementor-builder'), function ($obj, $opt) {
             $this->controls->bg_grp_ctrl($obj, 'prc_itms_bg', $opt[0] . ' .afeb-content');
             $this->controls->brdr_rdus($obj, 'prc_bx_rdus', [$opt[0] => CHelper::FILL_BR_RADIUS], CHelper::BDSU);
             $this->controls->bx_shdo($obj, 'prc_cntnt_bx_shdo', $opt[0]);
@@ -169,8 +164,7 @@ class PriceBox extends Widget_Base
          *
          */
         $title_slctr = $pr_box_slctr . ' .afeb-title';
-        $this->controls->add_stl_sctn($this, 'ss1', esc_html__('Title', 'addons-for-elementor-builder'), function ($obj, $opt)
-        {
+        $this->controls->add_stl_sctn($this, 'ss1', esc_html__('Title', 'addons-for-elementor-builder'), function ($obj, $opt) {
             $this->controls->talmnt($obj, 'tp_ttl_almnt', $opt[0]);
             $this->controls->bg_grp_ctrl($obj, 'tp_ttl_bg', $opt[0]);
             $this->controls->clr($obj, 'txt_clr', $opt[0]);
@@ -185,9 +179,8 @@ class PriceBox extends Widget_Base
          * Table Price Value Box Style
          *
          */
-        $pr_box_slctr = $pr_box_slctr . ' .afeb-price';
-        $this->controls->add_stl_sctn($this, 'ss2', esc_html__('Price', 'addons-for-elementor-builder'), function ($obj, $opt)
-        {
+        $pr_slctr = $pr_box_slctr . ' .afeb-price';
+        $this->controls->add_stl_sctn($this, 'ss2', esc_html__('Price', 'addons-for-elementor-builder'), function ($obj, $opt) {
             $this->controls->bg_grp_ctrl($obj, 'prc_bg', $opt[0]);
             $this->controls->clr($obj, 'prc_txt_clr', $opt[0] . ' div', esc_html__('Text Color', 'addons-for-elementor-builder'));
             $this->controls->clr($obj, 'rglr_prc_txt_clr', $opt[0] . ' .afeb-discount', __('Regular Price Color', 'addons-for-elementor-builder'), ['tp_spcl' => 'yes']);
@@ -199,15 +192,14 @@ class PriceBox extends Widget_Base
             $this->controls->pad($obj, 'prc_pad', $opt[0]);
             $this->controls->brdr_rdus($obj, 'prc_rdis', $opt[0], CHelper::BDSU);
             $this->controls->bx_shdo($obj, 'prc_bx_shdo', $opt[0]);
-        }, [$pr_box_slctr]);
+        }, [$pr_slctr]);
         /**
          *
          * Items Style
          *
          */
         $fitem_slctr = $pr_box_slctr . ' .afeb-features .afeb-item';
-        $this->controls->add_stl_sctn($this, 'ss4', esc_html__('Features', 'addons-for-elementor-builder'), function ($obj, $opt)
-        {
+        $this->controls->add_stl_sctn($this, 'ss4', esc_html__('Features', 'addons-for-elementor-builder'), function ($obj, $opt) {
             $this->controls->bg_grp_ctrl($obj, 'prc_itms_itm_bg', $opt[0]);
             $this->controls->clr($obj, 'prc_fturs_itm_clr', $opt[0], esc_html__('Text Color', 'addons-for-elementor-builder'));
             $this->controls->typo($obj, 'prc_fturs_itm_typo', $opt[0]);
@@ -223,8 +215,7 @@ class PriceBox extends Widget_Base
          *
          */
         $btns_slctr = $pr_box_slctr . ' .afeb-buttons';
-        $this->controls->add_stl_sctn($this, 'ss5', esc_html__('Button', 'addons-for-elementor-builder'), function ($obj, $opt)
-        {
+        $this->controls->add_stl_sctn($this, 'ss5', esc_html__('Button', 'addons-for-elementor-builder'), function ($obj, $opt) {
             $opt[1] = $opt[0] . ' a';
             $this->controls->bg_grp_ctrl($obj, 'prc_btn_bg', $opt[1]);
             $this->controls->clr($obj, 'prc_btn_clr', $opt[1], esc_html__('Text Color', 'addons-for-elementor-builder'));
@@ -263,7 +254,7 @@ class PriceBox extends Widget_Base
     {
         $settings = $this->get_settings_for_display();
         $items = $settings['prcbx'];
-        ?>
+?>
         <div class="afeb-price-box afeb-price-box">
             <div class="afeb-head">
                 <?php if (!empty($settings['ttl'])) : ?>
@@ -302,6 +293,6 @@ class PriceBox extends Widget_Base
                 <?php endif; ?>
             </div>
         </div>
-        <?php
+<?php
     }
 }

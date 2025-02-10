@@ -1125,17 +1125,20 @@ class CHelper extends Helper
 	 * @param array $conditions
 	 * @param array $exclude
 	 * @param string $default
+	 * @param string $separator
 	 */
 	public function img_sze(
 		$widget,
 		$id = '',
 		$conditions = [],
 		$exclude = [],
-		$default = 'full'
+		$default = 'full',
+		$separator = ''
 	) {
 		$args = [];
 		$args['name'] = $id;
 		$args['default'] = $default;
+		if (trim($separator)) $args['separator'] = $separator;
 
 		$args['exclude'] = is_array($exclude) && count($exclude) > 0 ? $exclude : ['custom'];
 		$widget->add_group_control(Group_Control_Image_Size::get_type(), $this->set_conditions($args, $conditions));
@@ -1250,7 +1253,7 @@ class CHelper extends Helper
 		if (!empty($selector)) {
 			$selectors[$selector] = 'justify-content: {{VALUE}}';
 		}
-		$label = !empty($label) ? $label : __('Alignment', 'addons-for-elementor-builder');
+		$label = !empty($label) ? $label : esc_html__('Alignment', 'addons-for-elementor-builder');
 		if ($responsive == 0) {
 			$this->chse(
 				$widget,
@@ -1884,7 +1887,7 @@ class CHelper extends Helper
 	 * @param string $label
 	 * @param array $options
 	 * @param string $query_slug
-	 * @param int $label_block
+	 * @param string $ad_conditions
 	 * @param int $multiple
 	 * @param array $conditions
 	 */
@@ -1894,25 +1897,25 @@ class CHelper extends Helper
 		$label = '',
 		$options = '',
 		$query_slug = '',
-		$label_block = 1,
-		$multiple = 1,
-		$conditions = []
+		$ad_conditions = 'lbc',
+		$conditions = [],
+		$multiple = 0
 	) {
 		$args = [];
 		$args['label'] = $label;
 		$args['type'] = 'afeb_dynamic_select';
-		if (!empty($options)) {
+		if (!empty($options))
 			$args['options'] = $options;
-		}
-		if (!empty($query_slug)) {
+
+		if (!empty($query_slug))
 			$args['query_slug'] = esc_attr($query_slug);
-		}
-		if ($label_block == 1) {
+
+		if (strpos($ad_conditions, 'lbc') !== false)
 			$args['label_block'] = true;
-		}
-		if ($multiple == 1) {
+
+		if ($multiple == 1)
 			$args['multiple'] = true;
-		}
+
 		$widget->add_control($id, $this->set_conditions($args, $conditions));
 	}
 

@@ -1,3 +1,8 @@
+.afeb-tab,
+.afeb-tabs-is-v .afeb-clr {
+    width: 100%
+}
+
 .afeb-tab-a,
 .afeb-tabs {
     position: relative
@@ -5,12 +10,11 @@
 
 .afeb-tab {
     display: none;
-    margin: 30px 0 0;
-    width: 100%
+    margin: 30px 0 0
 }
 
 .afeb-tabs-nav {
-    display: flex;
+    display: flex
 }
 
 .afeb-tabs-nav-after .afeb-tabs-nav {
@@ -78,6 +82,7 @@
     float: none
 }
 
+.afeb-tabs-is-v.right .afeb-tabs-nav,
 .afeb-tabs-vr .afeb-tabs-content,
 .afeb-tabs-vr .afeb-tabs-nav {
     float: right
@@ -86,10 +91,6 @@
 .afeb-tabs-is-v .afeb-tabs-nav {
     float: left;
     width: 30%
-}
-
-.afeb-tabs-is-v.right .afeb-tabs-nav {
-    float: right;
 }
 
 .afeb-tabs-is-v .afeb-tabs-content {

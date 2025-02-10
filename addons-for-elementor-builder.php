@@ -4,7 +4,7 @@
  * Plugin Name: Vertex Addons for Elementor
  * Plugin URI: https://vertexaddons.com/
  * Description: Just one plugin instead of a lot!
- * Version: 1.2.0
+ * Version: 1.3.0
  * Author: Webilia
  * Author URI: https://webilia.com/
  * License: GPL v2 or later
@@ -15,14 +15,14 @@
  * 
  * Requires at least: 6.0
  * Tested up to: 6.7
- * Elementor tested up to: 3.25
+ * Elementor tested up to: 3.27
  */
 
 if (!defined('ABSPATH')) {
     exit;
 }
 
-const AFEB_PHP_MIN_VERSION = '7.0';
+const AFEB_PHP_MIN_VERSION = '7.2';
 const AFEB_WP_MIN_VERSION = '5.0';
 
 if (!is_php_version_compatible(AFEB_PHP_MIN_VERSION)) {

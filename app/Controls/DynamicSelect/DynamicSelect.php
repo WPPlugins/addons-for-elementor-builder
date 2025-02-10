@@ -74,7 +74,7 @@ class DynamicSelect extends Base_Data_Control
 		</div>
 		<# if ( data.description ) { #>
 			<div class="elementor-control-field-description">{{{ data.description }}}</div>
-			<# } #>
+		<# } #>
 		<?php
 	}
 }

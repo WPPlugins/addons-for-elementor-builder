@@ -5,7 +5,7 @@ namespace AFEB\Documents;
 use AFEB\Assets;
 use AFEB\Controls\CHelper;
 use AFEB\Helper;
-use AFEB\STRS;
+use AFEB\Strs;
 use Elementor\Core\Base\Document;
 
 if (!defined('ABSPATH')) {
@@ -20,6 +20,11 @@ if (!defined('ABSPATH')) {
  */
 class Popup extends Document
 {
+    /**
+     * Popup Document Key
+     */
+    const POPUP_DOCUMENT = 'afeb-popup';
+
     /**
      * @var Assets
      */
@@ -57,7 +62,7 @@ class Popup extends Document
      */
     public function get_name()
     {
-        return 'afeb-popup';
+        return self::POPUP_DOCUMENT;
     }
 
     /**
@@ -69,7 +74,7 @@ class Popup extends Document
      */
     public static function get_type()
     {
-        return 'afeb-popup';
+        return self::POPUP_DOCUMENT;
     }
 
     /**
@@ -171,6 +176,7 @@ class Popup extends Document
          */
         $this->CHelper->add_set_sctn($this, 'sts2', esc_html__('Display Settings', 'addons-for-elementor-builder'), function ($obj) {
             $cndtn = ['ppup_opn_evnt!' => ''];
+            $this->CHelper->raw_html($obj, 'use_dsply_cndtn', Strs::msgs('use_dsply_cndtn'), 'elementor-panel-alert elementor-panel-alert-info', $cndtn);
             $this->CHelper->slct($obj, 'ppup_opn_evnt', esc_html__('Open Event', 'addons-for-elementor-builder'), Helper::get_array([
                 '' => esc_html__('Not Selected', 'addons-for-elementor-builder'),
                 'load' => esc_html__('On Page Load(s)', 'addons-for-elementor-builder'),

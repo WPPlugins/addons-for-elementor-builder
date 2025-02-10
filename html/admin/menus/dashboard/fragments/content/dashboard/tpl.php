@@ -55,7 +55,7 @@ $system = new System();
 
                 <div class="afeb-changelog-list-box">
                     <div class="afeb-changelog-date">
-                        <?php esc_html_e('December 8, 2024', 'addons-for-elementor-builder'); ?>
+                        <?php esc_html_e('February 11, 2025', 'addons-for-elementor-builder'); ?>
                         <span class="afeb-changelog-version">
                             <?php
                             /* translators: %1$s is replaced with current Plug-in version */
@@ -65,28 +65,22 @@ $system = new System();
                     </div>
                     <ul class="afeb-changelog-list">
                         <li>
-                            <?php esc_html_e('Added : Popup Builder', 'addons-for-elementor-builder'); ?>
+                            <?php esc_html_e('Added : Conditional display for Popup Builder', 'addons-for-elementor-builder'); ?>
                         </li>
                         <li>
-                            <?php esc_html_e('Added : Advanced DataTable Widget', 'addons-for-elementor-builder'); ?>
+                            <?php esc_html_e('Added : Dynamic Tags (Post Title, Post Excerpt, Post Content, Post Date, etc)', 'addons-for-elementor-builder'); ?>
                         </li>
                         <li>
-                            <?php esc_html_e('Added : Off-Canvas Widget', 'addons-for-elementor-builder'); ?>
+                            <?php esc_html_e('Added : Template Builder (Header, Footer, Archive, Dynamic loop Item And Single Template)', 'addons-for-elementor-builder'); ?>
                         </li>
                         <li>
-                            <?php esc_html_e('Added : Advanced Map Widget (Google Maps and OpenStreetMap)', 'addons-for-elementor-builder'); ?>
+                            <?php esc_html_e('Added : Template Builder Widgets (Post Title, Post Excerpt, Comments Form, Author Box, etc)', 'addons-for-elementor-builder'); ?>
                         </li>
                         <li>
-                            <?php esc_html_e('Added : Lottie Widget', 'addons-for-elementor-builder'); ?>
+                            <?php esc_html_e('Improved : News Ticker Widget', 'addons-for-elementor-builder'); ?>
                         </li>
                         <li>
-                            <?php esc_html_e('Added : Settings Tab', 'addons-for-elementor-builder'); ?>
-                        </li>
-                        <li>
-                            <?php esc_html_e('Fixed : Fixing responsive display issues in the audio player widget', 'addons-for-elementor-builder'); ?>
-                        </li>
-                        <li>
-                            <?php esc_html_e('Fixed : Icon display problem in the scroll-to-top extension', 'addons-for-elementor-builder'); ?>
+                            <?php esc_html_e('Improved : Fancy Text Widget', 'addons-for-elementor-builder'); ?>
                         </li>
                     </ul>
                 </div>

@@ -1,5 +1,6 @@
 <?php
 
+use AFEB\Modules\DisplayConditions\DisplayConditions;
 use AFEB\PostTypes\Popup;
 use \Elementor\Plugin;
 
@@ -8,10 +9,12 @@ if (!defined('ABSPATH')) {
 }
 
 $elementor = Plugin::instance();
+$cdnts_match = (new DisplayConditions())->find_matched_results();
 $popups = get_posts([
 	'numberposts' => -1,
+	'include' => !empty($cdnts_match) ? $cdnts_match : [-1],
 	'post_type' => Popup::POPUP_POST_TYPE,
-	'post_status' => 'publish'
+	'post_status' => 'publish',
 ]);
 
 foreach ($popups as $popup):

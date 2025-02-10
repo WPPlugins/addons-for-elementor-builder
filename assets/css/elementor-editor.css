@@ -17,18 +17,18 @@ i[class^=afebp-icon]:after {
 
 i[class^=afeb-icon]:after,
 i[class^=afebp-icon]:after {
-    background-color: #92003b;
-    border-radius: 2px;
-    color: #fff;
-    content: "VA";
-    font-family: "Open Sans", Roboto, Helvetica, Arial, sans-serif;
-    font-size: 12px;
+    background-image: url('../img/afeb-menu-icon.svg');
+    background-repeat: no-repeat;
+    background-size: 18px;
+    background-position: center;
+    border-radius: 50px;
+    content: '';
     -moz-osx-font-smoothing: grayscale;
-    padding: 2px;
+    height: 22px;
     position: absolute;
     right: 6px;
-    text-transform: none;
     top: 6px;
+    width: 22px;
     z-index: -1
 }
 
@@ -68,20 +68,21 @@ i[class^=afebp-icon]:after {
 [class*=afeb-ext]:before,
 [class*=afebp-ext]:before,
 [class^=afeb-ext]:before,
-[class^=afebp-ext]:before {
-    background-color: #92003b;
+[class^=afebp-ext]:before,
+[id*=afeb_basic]:before {
+    background-image: url('../img/afeb-section-logo.svg');
     border-radius: 50px;
-    color: #fff;
-    content: 'VA';
-    font-size: x-small;
+    content: '';
     height: 24px;
-    line-height: 24px;
     margin: 0 auto;
     position: absolute;
     right: 12px;
-    text-align: center;
     top: 13px;
     width: 24px
+}
+
+[id*=theme-elements] .elementor-panel-heading-promotion>a {
+    display: none !important
 }
 
 #elementor-panel-page-menu [class*=afeb_]:before,
@@ -112,14 +113,9 @@ i[class^=afebp-icon]:after {
     width: 30%
 }
 
-.afeb-metro_type .elementor-image-selector-label {
-    height: 38px;
-    width: 38px
-}
-
-.afeb-list_type .elementor-image-selector-label {
-    height: 50px;
-    width: 50px
+.afeb-dgrd_lyt .elementor-image-selector-label {
+    height: 60px;
+    width: 60px
 }
 
 .elementor-control-image-selector-wrapper input:checked+.elementor-image-selector-label {
@@ -185,10 +181,14 @@ i[class^=afebp-icon]:after {
 
 .elementor-control-afeb_gup_sh,
 .elementor-control-content .elementor-control-position,
+.elementor-control-dgrd_sldr_arr_nxt_ic .elementor-control-icons--inline__svg,
+.elementor-control-dgrd_sldr_arr_prv_ic .elementor-control-icons--inline__svg,
 .elementor-control-lgn_itms_rpt .elementor-button-wrapper,
 .elementor-control-lgn_itms_rpt .elementor-control-lgn_itms,
 .elementor-control-lgn_itms_rpt .elementor-repeater-tool-duplicate,
 .elementor-control-lgn_itms_rpt .elementor-repeater-tool-remove,
+.elementor-control-nt_arr_nxt_ic .elementor-control-icons--inline__svg,
+.elementor-control-nt_arr_prv_ic .elementor-control-icons--inline__svg,
 .elementor-control-psitn {
     display: none !important;
     position: fixed !important;
@@ -307,4 +307,19 @@ div[class*=afeb_icn_tb_cntrl] .elementor-control-content .elementor-panel-tab-he
 
 .elementor-control-cstm_cssjs_js_tab::before {
     content: "\e811"
+}
+
+.afeb-update-preview {
+    display: -webkit-box;
+    display: -ms-flexbox;
+    display: flex;
+    justify-content: space-between;
+    margin: 0;
+    -webkit-box-pack: justify;
+    -ms-flex-pack: justify
+}
+
+.afeb-update-preview button {
+    font-size: 13px;
+    padding: 5px 10px
 }

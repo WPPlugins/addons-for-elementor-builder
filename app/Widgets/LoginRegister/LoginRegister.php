@@ -319,11 +319,11 @@ class LoginRegister extends Widget_Base
      */
     public function register_controls()
     {
-        $this->CHelper->add_cnt_sctn($this, 'cs1', __('General', 'addons-for-elementor-builder'), function ($obj) {
-            $this->CHelper->slct($obj, 'frm_typ', __('Form Type', 'addons-for-elementor-builder'), [
-                'login' => __('Login', 'addons-for-elementor-builder'),
-                'register' => __('Registration', 'addons-for-elementor-builder'),
-                'lostpassword' => __('Lost Password', 'addons-for-elementor-builder'),
+        $this->CHelper->add_cnt_sctn($this, 'cs1', esc_html__('General', 'addons-for-elementor-builder'), function ($obj) {
+            $this->CHelper->slct($obj, 'frm_typ', esc_html__('Form Type', 'addons-for-elementor-builder'), [
+                'login' => esc_html__('Login', 'addons-for-elementor-builder'),
+                'register' => esc_html__('Registration', 'addons-for-elementor-builder'),
+                'lostpassword' => esc_html__('Lost Password', 'addons-for-elementor-builder'),
             ], 'login');
             if (!$this->user_can_register) {
                 $this->CHelper->raw_html(
@@ -341,12 +341,12 @@ class LoginRegister extends Widget_Base
          * Login Form Controls
          *
          */
-        $this->CHelper->add_cnt_sctn($this, 'cs2', __('Login Form Fields', 'addons-for-elementor-builder'), function ($obj) {
+        $this->CHelper->add_cnt_sctn($this, 'cs2', esc_html__('Login Form Fields', 'addons-for-elementor-builder'), function ($obj) {
             $conditions = ['reg_itm_sh_sgnin_lnk' => 'yes', 'reg_itm_sgnin_act_lbc' => 'signin_form'];
             $this->CHelper->yn_swtchr($obj, 'lgn_frm_prev', esc_html__('Preview Form In Editor', 'addons-for-elementor-builder'), 0, $conditions);
 
             $items = new Repeater();
-            $this->CHelper->chse($items, 'lgn_itms', __('Field Type', 'addons-for-elementor-builder'), [
+            $this->CHelper->chse($items, 'lgn_itms', esc_html__('Field Type', 'addons-for-elementor-builder'), [
                 'UserName' => [
                     'title' => esc_html__('User Name', 'addons-for-elementor-builder'),
                     'icon'  => 'fas fa-user-edit'
@@ -357,15 +357,15 @@ class LoginRegister extends Widget_Base
                 ]
             ], [], 1, 'UserName');
             $this->CHelper->icn($items, 'lgn_itm_ic', '', '', '', 1);
-            $this->CHelper->txt($items, 'lgn_itm_lbl', __('Label', 'addons-for-elementor-builder'), '', esc_html__('e.g User Name', 'addons-for-elementor-builder'));
-            $this->CHelper->txt($items, 'lgn_itm_plc_hldr', __('Placeholder', 'addons-for-elementor-builder'), '', esc_html__('e.g User Name', 'addons-for-elementor-builder'));
-            $this->CHelper->yn_swtchr($items, 'lgn_itm_sh_rqurd', __('Show Required Mark', 'addons-for-elementor-builder'));
-            $this->CHelper->yn_swtchr($items, 'lgn_itm_hlp_desc', __('Enable Help Description', 'addons-for-elementor-builder'));
-            $this->CHelper->txt_area($items, 'lgn_itm_hlp_desc_txt', __('Help Description Text', 'addons-for-elementor-builder'), '', '', '', ['lgn_itm_hlp_desc' => 'yes']);
-            $this->CHelper->yn_swtchr($items, 'lgn_itm_pv_ic', __('Password Visibility Icon', 'addons-for-elementor-builder'), '', ['lgn_itms' => 'Password']);
+            $this->CHelper->txt($items, 'lgn_itm_lbl', esc_html__('Label', 'addons-for-elementor-builder'), '', esc_html__('e.g User Name', 'addons-for-elementor-builder'));
+            $this->CHelper->txt($items, 'lgn_itm_plc_hldr', esc_html__('Placeholder', 'addons-for-elementor-builder'), '', esc_html__('e.g User Name', 'addons-for-elementor-builder'));
+            $this->CHelper->yn_swtchr($items, 'lgn_itm_sh_rqurd', esc_html__('Show Required Mark', 'addons-for-elementor-builder'));
+            $this->CHelper->yn_swtchr($items, 'lgn_itm_hlp_desc', esc_html__('Enable Help Description', 'addons-for-elementor-builder'));
+            $this->CHelper->txt_area($items, 'lgn_itm_hlp_desc_txt', esc_html__('Help Description Text', 'addons-for-elementor-builder'), '', '', '', ['lgn_itm_hlp_desc' => 'yes']);
+            $this->CHelper->yn_swtchr($items, 'lgn_itm_pv_ic', esc_html__('Password Visibility Icon', 'addons-for-elementor-builder'), '', ['lgn_itms' => 'Password']);
             $slctr = ['{{WRAPPER}} {{CURRENT_ITEM}}' => 'width: {{SIZE}}{{UNIT}}'];
             $range = ['px' => ['min'  => 0, 'max'  => 1000, 'step' => 5]];
-            $this->CHelper->res_sldr($items, 'lgn_itm_wdt', __('Field Width', 'addons-for-elementor-builder'), $slctr, $range, CHelper::BDSU);
+            $this->CHelper->res_sldr($items, 'lgn_itm_wdt', esc_html__('Field Width', 'addons-for-elementor-builder'), $slctr, $range, CHelper::BDSU);
             $this->CHelper->rptr($obj, 'lgn_itms_rpt', $items->get_controls(), [
                 [
                     'lgn_itms' => 'UserName',
@@ -387,26 +387,26 @@ class LoginRegister extends Widget_Base
                 ]
             ], '{{{ elementor.helpers.renderIcon( this, lgn_itm_ic, {}, "i", "panel" ) || \'<i class="{{ lgn_itm_ic }}" aria-hidden="true"></i>\' }}}{{lgn_itms}}', '');
             $this->CHelper->dvdr($obj, 'div_1');
-            $this->CHelper->hed($obj, 'lgn_itm_rm_hed', __('Remember Me', 'addons-for-elementor-builder'));
-            $this->CHelper->yn_swtchr($obj, 'lgn_itm_sh_rm', __('Show Remember Me', 'addons-for-elementor-builder'), 1);
+            $this->CHelper->hed($obj, 'lgn_itm_rm_hed', esc_html__('Remember Me', 'addons-for-elementor-builder'));
+            $this->CHelper->yn_swtchr($obj, 'lgn_itm_sh_rm', esc_html__('Show Remember Me', 'addons-for-elementor-builder'), 1);
             $conditions = ['lgn_itm_sh_rm' => 'yes'];
-            $this->CHelper->yn_swtchr($obj, 'lgn_itm_rm_chkd', __('Checked By Default', 'addons-for-elementor-builder'), [], $conditions);
+            $this->CHelper->yn_swtchr($obj, 'lgn_itm_rm_chkd', esc_html__('Checked By Default', 'addons-for-elementor-builder'), [], $conditions);
             $conditions = ['lgn_itm_sh_rm' => 'yes'];
-            $this->CHelper->txt($obj, 'lgn_itm_rm_txt', __('Remember Me Text', 'addons-for-elementor-builder'), __('Remember Me', 'addons-for-elementor-builder'), '', 'lblk,dnmc,dai', $conditions);
+            $this->CHelper->txt($obj, 'lgn_itm_rm_txt', esc_html__('Remember Me Text', 'addons-for-elementor-builder'), esc_html__('Remember Me', 'addons-for-elementor-builder'), '', 'lblk,dnmc,dai', $conditions);
             $this->CHelper->dvdr($obj, 'div_2');
-            $this->CHelper->hed($obj, 'lgn_itm_btn_hed', __('Login Button', 'addons-for-elementor-builder'));
+            $this->CHelper->hed($obj, 'lgn_itm_btn_hed', esc_html__('Login Button', 'addons-for-elementor-builder'));
             $txt = esc_html__('Log In', 'addons-for-elementor-builder');
             $this->CHelper->txt($obj, 'login_itm_btn_txt', esc_html__('Button Text', 'addons-for-elementor-builder'), $txt, $txt, 'lblk,dnmc,dai');
             if ($this->user_can_register) {
                 $this->CHelper->dvdr($obj, 'div_3');
-                $this->CHelper->hed($obj, 'lgn_itm_sgnup_hed', __('Sign Up', 'addons-for-elementor-builder'));
+                $this->CHelper->hed($obj, 'lgn_itm_sgnup_hed', esc_html__('Sign Up', 'addons-for-elementor-builder'));
                 $this->CHelper->yn_swtchr($obj, 'lgn_itm_sh_sgnup_lnk', esc_html__('Show Sign Up Link', 'addons-for-elementor-builder'), 1);
                 $txt = esc_html__('Sign up', 'addons-for-elementor-builder');
-                $this->CHelper->txt($obj, 'lgn_itm_sgnup_txt', __('Sign Up Text', 'addons-for-elementor-builder'), $txt, $txt, 'lblk,dnmc,dai', ['lgn_itm_sh_sgnup_lnk' => 'yes']);
-                $this->CHelper->slct($obj, 'lgn_itm_sgnup_act_lbc', __('Sign Up Action', 'addons-for-elementor-builder'), [
-                    '' => __('WP Registration Page', 'addons-for-elementor-builder'),
-                    'custom_url' => __('Custom URL', 'addons-for-elementor-builder'),
-                    'signup_form' => __('Show Sign Up Form', 'addons-for-elementor-builder')
+                $this->CHelper->txt($obj, 'lgn_itm_sgnup_txt', esc_html__('Sign Up Text', 'addons-for-elementor-builder'), $txt, $txt, 'lblk,dnmc,dai', ['lgn_itm_sh_sgnup_lnk' => 'yes']);
+                $this->CHelper->slct($obj, 'lgn_itm_sgnup_act_lbc', esc_html__('Sign Up Action', 'addons-for-elementor-builder'), [
+                    '' => esc_html__('WP Registration Page', 'addons-for-elementor-builder'),
+                    'custom_url' => esc_html__('Custom URL', 'addons-for-elementor-builder'),
+                    'signup_form' => esc_html__('Show Sign Up Form', 'addons-for-elementor-builder')
                 ], 'signup_form', ['lgn_itm_sh_sgnup_lnk' => 'yes']);
                 $conditions = ['lgn_itm_sh_sgnup_lnk' => 'yes', 'lgn_itm_sgnup_act_lbc' => 'custom_url'];
                 $this->CHelper->url($obj, 'lgn_itm_sgnup_cstm_url', 1, Base::AFEB_URL, $conditions, 0, 1);
@@ -416,14 +416,14 @@ class LoginRegister extends Widget_Base
                 $this->CHelper->hddn($obj, 'lgn_itm_sh_sgnup_lnk', esc_html__('Show Sign Up Link', 'addons-for-elementor-builder'), 'no');
             }
             $this->CHelper->dvdr($obj, 'div_5');
-            $this->CHelper->hed($obj, 'lp_itm_hed', __('Lost Password', 'addons-for-elementor-builder'));
-            $this->CHelper->yn_swtchr($obj, 'lp_itm_sh_lnk', __('Lost Password Link', 'addons-for-elementor-builder'), 1);
+            $this->CHelper->hed($obj, 'lp_itm_hed', esc_html__('Lost Password', 'addons-for-elementor-builder'));
+            $this->CHelper->yn_swtchr($obj, 'lp_itm_sh_lnk', esc_html__('Lost Password Link', 'addons-for-elementor-builder'), 1);
             $txt = esc_html__('Lost Password?', 'addons-for-elementor-builder');
-            $this->CHelper->txt($obj, 'lp_itm_txt', __('Lost Password Text', 'addons-for-elementor-builder'), $txt, $txt, 'lblk,dnmc,dai', ['lp_itm_sh_lnk' => 'yes']);
-            $this->CHelper->slct($obj, 'lp_itm_act_lbc', __('Lost Password Action', 'addons-for-elementor-builder'), [
-                '' => __('WP Default Page', 'addons-for-elementor-builder'),
-                'custom_url' => __('Custom URL', 'addons-for-elementor-builder'),
-                'lp_form' => __('Show Lost Password Form', 'addons-for-elementor-builder')
+            $this->CHelper->txt($obj, 'lp_itm_txt', esc_html__('Lost Password Text', 'addons-for-elementor-builder'), $txt, $txt, 'lblk,dnmc,dai', ['lp_itm_sh_lnk' => 'yes']);
+            $this->CHelper->slct($obj, 'lp_itm_act_lbc', esc_html__('Lost Password Action', 'addons-for-elementor-builder'), [
+                '' => esc_html__('WP Default Page', 'addons-for-elementor-builder'),
+                'custom_url' => esc_html__('Custom URL', 'addons-for-elementor-builder'),
+                'lp_form' => esc_html__('Show Lost Password Form', 'addons-for-elementor-builder')
             ], 'lp_form', ['lp_itm_sh_lnk' => 'yes']);
             $conditions = ['lp_itm_sh_lnk' => 'yes', 'lp_itm_act_lbc' => 'custom_url'];
             $this->CHelper->url($obj, 'lp_itm_cstm_url', 1, Base::AFEB_URL, $conditions, 0, 1);
@@ -435,7 +435,7 @@ class LoginRegister extends Widget_Base
          * After Logged In
          *
          */
-        $this->CHelper->add_cnt_sctn($this, 'cs3', __('After Logged In', 'addons-for-elementor-builder'), function ($obj) {
+        $this->CHelper->add_cnt_sctn($this, 'cs3', esc_html__('After Logged In', 'addons-for-elementor-builder'), function ($obj) {
             $this->CHelper->yn_swtchr($obj, 'lgnin_frm_prev', esc_html__('Preview Form In Editor', 'addons-for-elementor-builder'), 0);
             $this->CHelper->hddn($obj, 'lgnin_act_lbc', '', 'default');
             $this->CHelper->slct($obj, 'lgnin_slct_temp_lbc', esc_html__('Select Template', 'addons-for-elementor-builder'), Widgets::get_templates(), '', ['lgnin_act_lbc' => 'custom_template']);
@@ -443,19 +443,19 @@ class LoginRegister extends Widget_Base
             $def = '<strong>' . esc_html__('Hi [username] 👋', 'addons-for-elementor-builder') . "</strong>\r\n\r\n";
             $def .= '<strong>' . esc_html__('Welcome to [sitetitle]', 'addons-for-elementor-builder') . "</strong>\r\n\r\n";
             $plc_hldr = esc_html__('Eg.', 'addons-for-elementor-builder') . ' ' . $def;
-            $this->CHelper->wysiwyg($obj, 'def_lgnin_msg', __('Message', 'addons-for-elementor-builder'), $def, $plc_hldr, '', $cndtn);
+            $this->CHelper->wysiwyg($obj, 'def_lgnin_msg', esc_html__('Message', 'addons-for-elementor-builder'), $def, $plc_hldr, '', $cndtn);
         }, [], [], $this->signin_cndtn);
         /**
          *
          * Register Form Controls
          *
          */
-        $this->CHelper->add_cnt_sctn($this, 'cs4', __('Register Form Fields', 'addons-for-elementor-builder'), function ($obj) {
+        $this->CHelper->add_cnt_sctn($this, 'cs4', esc_html__('Register Form Fields', 'addons-for-elementor-builder'), function ($obj) {
             $conditions = ['lgn_itm_sh_sgnup_lnk' => 'yes', 'lgn_itm_sgnup_act_lbc' => 'signup_form', 'frm_typ!' => 'register'];
             $this->CHelper->yn_swtchr($obj, 'reg_frm_prev', esc_html__('Preview Form In Editor', 'addons-for-elementor-builder'), 0, $conditions);
 
             $items = new Repeater();
-            $this->CHelper->slct($items, 'reg_itms', __('Field Type', 'addons-for-elementor-builder'), [
+            $this->CHelper->slct($items, 'reg_itms', esc_html__('Field Type', 'addons-for-elementor-builder'), [
                 'UserName' => [
                     'title' => esc_html__('User Name', 'addons-for-elementor-builder'),
                     'icon'  => 'fas fa-user-edit'
@@ -490,14 +490,14 @@ class LoginRegister extends Widget_Base
                 ]
             ], 'UserName');
             $this->CHelper->icn($items, 'reg_itm_ic', '', '', '', 1);
-            $this->CHelper->txt($items, 'reg_itm_lbl', __('Label', 'addons-for-elementor-builder'), '', esc_html__('e.g User Name', 'addons-for-elementor-builder'));
-            $this->CHelper->txt($items, 'reg_itm_plc_hldr', __('Label', 'addons-for-elementor-builder'), '', esc_html__('e.g User Name', 'addons-for-elementor-builder'));
+            $this->CHelper->txt($items, 'reg_itm_lbl', esc_html__('Label', 'addons-for-elementor-builder'), '', esc_html__('e.g User Name', 'addons-for-elementor-builder'));
+            $this->CHelper->txt($items, 'reg_itm_plc_hldr', esc_html__('Placeholder', 'addons-for-elementor-builder'), '', esc_html__('e.g User Name', 'addons-for-elementor-builder'));
             $conditions = ['reg_itms!' => ['ConfirmEmail', 'ConfirmPassword']];
-            $this->CHelper->num($items, 'reg_itm_min_lnt', __('Min Limit Fields Length', 'addons-for-elementor-builder'), null, null, null, '', '', '', $conditions);
-            $this->CHelper->num($items, 'reg_itm_max_lnt', __('Max Limit Fields Length', 'addons-for-elementor-builder'), null, null, null, '', '', '', $conditions);
+            $this->CHelper->num($items, 'reg_itm_min_lnt', esc_html__('Min Limit Fields Length', 'addons-for-elementor-builder'), null, null, null, '', '', '', $conditions);
+            $this->CHelper->num($items, 'reg_itm_max_lnt', esc_html__('Max Limit Fields Length', 'addons-for-elementor-builder'), null, null, null, '', '', '', $conditions);
             $conditions = ['reg_itms!' => ['UserName', 'Email', 'ConfirmEmail', 'ConfirmPassword']];
-            $this->CHelper->yn_swtchr($items, 'reg_itm_rqurd', __('Required', 'addons-for-elementor-builder'), 0, $conditions);
-            $this->CHelper->yn_swtchr($items, 'reg_itm_sh_rqurd', __('Show Required Mark', 'addons-for-elementor-builder'), 0, [], [
+            $this->CHelper->yn_swtchr($items, 'reg_itm_rqurd', esc_html__('Required', 'addons-for-elementor-builder'), 0, $conditions);
+            $this->CHelper->yn_swtchr($items, 'reg_itm_sh_rqurd', esc_html__('Show Required Mark', 'addons-for-elementor-builder'), 0, [], [
                 'relation' => 'or',
                 'terms' => [
                     [
@@ -519,13 +519,13 @@ class LoginRegister extends Widget_Base
                     ]
                 ]
             ]);
-            $this->CHelper->yn_swtchr($items, 'reg_itm_hlp_desc', __('Enable Help Description', 'addons-for-elementor-builder'));
-            $this->CHelper->txt_area($items, 'reg_itm_hlp_desc_txt', __('Help Description Text', 'addons-for-elementor-builder'), '', '', 0, ['reg_itm_hlp_desc' => 'yes']);
+            $this->CHelper->yn_swtchr($items, 'reg_itm_hlp_desc', esc_html__('Enable Help Description', 'addons-for-elementor-builder'));
+            $this->CHelper->txt_area($items, 'reg_itm_hlp_desc_txt', esc_html__('Help Description Text', 'addons-for-elementor-builder'), '', '', 0, ['reg_itm_hlp_desc' => 'yes']);
             $conditions = ['reg_itms' => 'Password'];
-            $this->CHelper->yn_swtchr($items, 'reg_itm_pv_ic', __('Password Visibility Icon', 'addons-for-elementor-builder'), 0, $conditions);
+            $this->CHelper->yn_swtchr($items, 'reg_itm_pv_ic', esc_html__('Password Visibility Icon', 'addons-for-elementor-builder'), 0, $conditions);
             $slctr = ['{{WRAPPER}} {{CURRENT_ITEM}}' => 'width: {{SIZE}}{{UNIT}}'];
             $range = ['px' => ['min'  => 0, 'max'  => 1000, 'step' => 5]];
-            $this->CHelper->res_sldr($items, 'reg_itm_wdt', __('Field Width', 'addons-for-elementor-builder'), $slctr, $range, CHelper::BDSU);
+            $this->CHelper->res_sldr($items, 'reg_itm_wdt', esc_html__('Field Width', 'addons-for-elementor-builder'), $slctr, $range, CHelper::BDSU);
             $this->CHelper->rptr($obj, 'reg_itms_rpt', $items->get_controls(), [
                 [
                     'reg_itms' => 'UserName',
@@ -556,17 +556,17 @@ class LoginRegister extends Widget_Base
                 ]
             ], '{{{ elementor.helpers.renderIcon( this, reg_itm_ic, {}, "i", "panel" ) || \'<i class="{{ reg_itm_ic }}" aria-hidden="true"></i>\' }}}{{reg_itms}}', '');
             $this->CHelper->dvdr($obj, 'div_6');
-            $this->CHelper->hed($obj, 'reg_itm_btn_hed', __('Register Button', 'addons-for-elementor-builder'));
+            $this->CHelper->hed($obj, 'reg_itm_btn_hed', esc_html__('Register Button', 'addons-for-elementor-builder'));
             $txt = esc_html__('Register', 'addons-for-elementor-builder');
             $this->CHelper->txt($obj, 'register_itm_btn_txt', esc_html__('Button Text', 'addons-for-elementor-builder'), $txt, $txt, 'dnmc,dai');
             $this->CHelper->dvdr($obj, 'div_12');
             $this->CHelper->hed($obj, 'reg_itm_sgnin_hed', esc_html__('Sign in', 'addons-for-elementor-builder'));
-            $this->CHelper->yn_swtchr($obj, 'reg_itm_sh_sgnin_lnk', __('Show Sign In Link', 'addons-for-elementor-builder'), 1);
-            $this->CHelper->txt($obj, 'reg_itm_sgnin_txt', __('Sign In Text', 'addons-for-elementor-builder'), esc_html__('Sign in', 'addons-for-elementor-builder'), esc_html__('Sign in', 'addons-for-elementor-builder'), 'lblk,dnmc,dai', ['reg_itm_sh_sgnin_lnk' => 'yes']);
-            $this->CHelper->slct($obj, 'reg_itm_sgnin_act_lbc', __('Sign In Action', 'addons-for-elementor-builder'), [
-                '' => __('WP Login Page', 'addons-for-elementor-builder'),
-                'custom_url' => __('Custom URL', 'addons-for-elementor-builder'),
-                'signin_form' => __('Show Sign In Form', 'addons-for-elementor-builder')
+            $this->CHelper->yn_swtchr($obj, 'reg_itm_sh_sgnin_lnk', esc_html__('Show Sign In Link', 'addons-for-elementor-builder'), 1);
+            $this->CHelper->txt($obj, 'reg_itm_sgnin_txt', esc_html__('Sign In Text', 'addons-for-elementor-builder'), esc_html__('Sign in', 'addons-for-elementor-builder'), esc_html__('Sign in', 'addons-for-elementor-builder'), 'lblk,dnmc,dai', ['reg_itm_sh_sgnin_lnk' => 'yes']);
+            $this->CHelper->slct($obj, 'reg_itm_sgnin_act_lbc', esc_html__('Sign In Action', 'addons-for-elementor-builder'), [
+                '' => esc_html__('WP Login Page', 'addons-for-elementor-builder'),
+                'custom_url' => esc_html__('Custom URL', 'addons-for-elementor-builder'),
+                'signin_form' => esc_html__('Show Sign In Form', 'addons-for-elementor-builder')
             ], 'signin_form', ['reg_itm_sh_sgnin_lnk' => 'yes']);
             $conditions = ['reg_itm_sh_sgnin_lnk' => 'yes', 'reg_itm_sgnin_act_lbc' => 'custom_url'];
             $this->CHelper->url($obj, 'reg_itm_sgnin_cstm_url', 1, Base::AFEB_URL, $conditions, 0, 1);
@@ -578,65 +578,65 @@ class LoginRegister extends Widget_Base
          * Register Email Options
          *
          */
-        $this->CHelper->add_cnt_sctn($this, 'cs5', __('Register Email Options', 'addons-for-elementor-builder'), function ($obj) {
+        $this->CHelper->add_cnt_sctn($this, 'cs5', esc_html__('Register Email Options', 'addons-for-elementor-builder'), function ($obj) {
             $obj->start_controls_tabs('afeb_icn_tb_cntrl');
             /**
              * New User Email
              */
-            $this->CHelper->add_tb($obj, 'reo_new_usr_eml_tab', __('New User Email', 'addons-for-elementor-builder'), function ($obj) {
-                $this->CHelper->slct($obj, 'reg_usr_eml_typ', __('Email Type', 'addons-for-elementor-builder'), [
-                    'none' => __('None', 'addons-for-elementor-builder'),
-                    'default' => __('WordPress Default', 'addons-for-elementor-builder'),
-                    'custom'  => __('Custom', 'addons-for-elementor-builder')
+            $this->CHelper->add_tb($obj, 'reo_new_usr_eml_tab', esc_html__('New User Email', 'addons-for-elementor-builder'), function ($obj) {
+                $this->CHelper->slct($obj, 'reg_usr_eml_typ', esc_html__('Email Type', 'addons-for-elementor-builder'), [
+                    'none' => esc_html__('None', 'addons-for-elementor-builder'),
+                    'default' => esc_html__('WordPress Default', 'addons-for-elementor-builder'),
+                    'custom'  => esc_html__('Custom', 'addons-for-elementor-builder')
                 ], 'none');
 
                 /* translators: %s: Site Name */
                 $def = sprintf(__('Thank you for registering on "%s"!', 'addons-for-elementor-builder'), get_option('blogname'));
-                $plc_hldr = __('Eg.', 'addons-for-elementor-builder') . ' ' . $def;
+                $plc_hldr = esc_html__('Eg.', 'addons-for-elementor-builder') . ' ' . $def;
                 $cndtn = ['reg_usr_eml_typ' => 'custom'];
-                $this->CHelper->txt_area($obj, 'reg_usr_eml_sbjct', __('Email Subject', 'addons-for-elementor-builder'), $def, $plc_hldr, 'lblk,dai', $cndtn);
+                $this->CHelper->txt_area($obj, 'reg_usr_eml_sbjct', esc_html__('Email Subject', 'addons-for-elementor-builder'), $def, $plc_hldr, 'lblk,dai', $cndtn);
 
                 $def = $def . "\r\n\r\n";
-                $def .= __('Username: [username]', 'addons-for-elementor-builder') . "\r\n\r\n";
-                $def .= __('Password: [password]', 'addons-for-elementor-builder') . "\r\n\r\n";
-                $def .= __('To reset your password, visit the following address:', 'addons-for-elementor-builder') . "\r\n\r\n";
+                $def .= esc_html__('Username: [username]', 'addons-for-elementor-builder') . "\r\n\r\n";
+                $def .= esc_html__('Password: [password]', 'addons-for-elementor-builder') . "\r\n\r\n";
+                $def .= esc_html__('To reset your password, visit the following address:', 'addons-for-elementor-builder') . "\r\n\r\n";
                 $def .= "[password_reset_link]\r\n\r\n";
-                $def .= __('Please click the following address to login to your account:', 'addons-for-elementor-builder') . "\r\n\r\n";
+                $def .= esc_html__('Please click the following address to login to your account:', 'addons-for-elementor-builder') . "\r\n\r\n";
                 $def .= wp_login_url() . "\r\n";
-                $plc_hldr = __('Eg.', 'addons-for-elementor-builder') . ' ' . $def;
-                $this->CHelper->wysiwyg($obj, 'reg_usr_eml_msg', __('Email Message', 'addons-for-elementor-builder'), $def, $plc_hldr, '', $cndtn);
+                $plc_hldr = esc_html__('Eg.', 'addons-for-elementor-builder') . ' ' . $def;
+                $this->CHelper->wysiwyg($obj, 'reg_usr_eml_msg', esc_html__('Email Message', 'addons-for-elementor-builder'), $def, $plc_hldr, '', $cndtn);
                 $this->CHelper->raw_html($obj, 'reg_usr_eml_cnt_not', $this->message, 'elementor-panel-alert elementor-panel-alert-info', $cndtn);
-                $this->CHelper->slct($obj, 'reg_usr_eml_cnt_typ', __('Email Content Type', 'addons-for-elementor-builder'), [
-                    'html'  => __('HTML', 'addons-for-elementor-builder'),
-                    'plain' => __('Plain', 'addons-for-elementor-builder')
+                $this->CHelper->slct($obj, 'reg_usr_eml_cnt_typ', esc_html__('Email Content Type', 'addons-for-elementor-builder'), [
+                    'html'  => esc_html__('HTML', 'addons-for-elementor-builder'),
+                    'plain' => esc_html__('Plain', 'addons-for-elementor-builder')
                 ], 'html', $cndtn);
             });
             /**
              * New User Admin Email
              */
-            $this->CHelper->add_tb($obj, 'reo_new_usr_eml_admn_tab', __('New User Admin Email', 'addons-for-elementor-builder'), function ($obj) {
-                $this->CHelper->slct($obj, 'reg_usr_admn_eml_typ', __('Email Type', 'addons-for-elementor-builder'), [
-                    'none' => __('None', 'addons-for-elementor-builder'),
-                    'default' => __('WordPress Default', 'addons-for-elementor-builder'),
-                    'custom'  => __('Custom', 'addons-for-elementor-builder')
+            $this->CHelper->add_tb($obj, 'reo_new_usr_eml_admn_tab', esc_html__('New User Admin Email', 'addons-for-elementor-builder'), function ($obj) {
+                $this->CHelper->slct($obj, 'reg_usr_admn_eml_typ', esc_html__('Email Type', 'addons-for-elementor-builder'), [
+                    'none' => esc_html__('None', 'addons-for-elementor-builder'),
+                    'default' => esc_html__('WordPress Default', 'addons-for-elementor-builder'),
+                    'custom'  => esc_html__('Custom', 'addons-for-elementor-builder')
                 ], 'none');
 
                 /* translators: %s: Site Name */
                 $def = sprintf(__('["%s"] New User Registration', 'addons-for-elementor-builder'), get_option('blogname'));
                 $plc_hldr = esc_html__('Eg.', 'addons-for-elementor-builder') . ' ' . $def;
                 $cndtn = ['reg_usr_admn_eml_typ' => 'custom'];
-                $this->CHelper->txt_area($obj, 'reg_usr_admn_eml_sbjct', __('Email Subject', 'addons-for-elementor-builder'), $def, $plc_hldr, 'lblk,dai', $cndtn);
+                $this->CHelper->txt_area($obj, 'reg_usr_admn_eml_sbjct', esc_html__('Email Subject', 'addons-for-elementor-builder'), $def, $plc_hldr, 'lblk,dai', $cndtn);
 
                 /* translators: %s is replaced with "Blog Name" */
                 $def = sprintf(__("New user registration on your site %s", 'addons-for-elementor-builder'), get_option('blogname')) . "\r\n\r\n";
-                $def .= __('Username: [username]', 'addons-for-elementor-builder') . "\r\n\r\n";
-                $def .= __('Email: [email]', 'addons-for-elementor-builder') . "\r\n\r\n";
-                $plc_hldr = __('Eg.', 'addons-for-elementor-builder') . ' ' . $def;
-                $this->CHelper->wysiwyg($obj, 'reg_usr_admn_eml_msg', __('Email Message', 'addons-for-elementor-builder'), $def, $plc_hldr, '', $cndtn);
+                $def .= esc_html__('Username: [username]', 'addons-for-elementor-builder') . "\r\n\r\n";
+                $def .= esc_html__('Email: [email]', 'addons-for-elementor-builder') . "\r\n\r\n";
+                $plc_hldr = esc_html__('Eg.', 'addons-for-elementor-builder') . ' ' . $def;
+                $this->CHelper->wysiwyg($obj, 'reg_usr_admn_eml_msg', esc_html__('Email Message', 'addons-for-elementor-builder'), $def, $plc_hldr, '', $cndtn);
                 $this->CHelper->raw_html($obj, 'reg_usr_admn_eml_cnt_not', $this->message, 'elementor-panel-alert elementor-panel-alert-info', $cndtn);
-                $this->CHelper->slct($obj, 'reg_usr_admn_eml_cnt_typ', __('Email Content Type', 'addons-for-elementor-builder'), [
-                    'html'  => __('HTML', 'addons-for-elementor-builder'),
-                    'plain' => __('Plain', 'addons-for-elementor-builder')
+                $this->CHelper->slct($obj, 'reg_usr_admn_eml_cnt_typ', esc_html__('Email Content Type', 'addons-for-elementor-builder'), [
+                    'html'  => esc_html__('HTML', 'addons-for-elementor-builder'),
+                    'plain' => esc_html__('Plain', 'addons-for-elementor-builder')
                 ], 'html', $cndtn);
             });
             $obj->end_controls_tabs();
@@ -646,28 +646,28 @@ class LoginRegister extends Widget_Base
          * Lost Password Form Controls
          *
          */
-        $this->CHelper->add_cnt_sctn($this, 'cs6', __('Lost Password Form Fields', 'addons-for-elementor-builder'), function ($obj) {
+        $this->CHelper->add_cnt_sctn($this, 'cs6', esc_html__('Lost Password Form Fields', 'addons-for-elementor-builder'), function ($obj) {
             $conditions = ['lp_itm_sh_lnk' => 'yes', 'lp_itm_act_lbc' => 'lp_form'];
             $this->CHelper->yn_swtchr($obj, 'lp_frm_prev', esc_html__('Preview Form In Editor', 'addons-for-elementor-builder'), 0, $conditions);
             $this->CHelper->icn($obj, 'lp_itm_ic', 'far fa-envelope', 'fa-solid', ' ', 1);
             $txt = esc_html__('Username or Email Address', 'addons-for-elementor-builder');
-            $this->CHelper->txt($obj, 'lp_itm_lbl', __('Label', 'addons-for-elementor-builder'), $txt, $txt, 'lblk,dai');
-            $this->CHelper->txt($obj, 'lp_itm_plc_hldr', __('Placeholder', 'addons-for-elementor-builder'), $txt, $txt, 'lblk,dai');
-            $this->CHelper->yn_swtchr($obj, 'lp_itm_sh_requrd', __('Show Required Mark', 'addons-for-elementor-builder'));
-            $this->CHelper->yn_swtchr($obj, 'lp_itm_hlp_desc', __('Enable Help Description', 'addons-for-elementor-builder'));
-            $this->CHelper->txt_area($obj, 'lp_itm_hlp_desc_txt', __('Help Description Text', 'addons-for-elementor-builder'), '', '', 0, ['lp_itm_hlp_desc' => 'yes']);
+            $this->CHelper->txt($obj, 'lp_itm_lbl', esc_html__('Label', 'addons-for-elementor-builder'), $txt, $txt, 'lblk,dai');
+            $this->CHelper->txt($obj, 'lp_itm_plc_hldr', esc_html__('Placeholder', 'addons-for-elementor-builder'), $txt, $txt, 'lblk,dai');
+            $this->CHelper->yn_swtchr($obj, 'lp_itm_sh_requrd', esc_html__('Show Required Mark', 'addons-for-elementor-builder'));
+            $this->CHelper->yn_swtchr($obj, 'lp_itm_hlp_desc', esc_html__('Enable Help Description', 'addons-for-elementor-builder'));
+            $this->CHelper->txt_area($obj, 'lp_itm_hlp_desc_txt', esc_html__('Help Description Text', 'addons-for-elementor-builder'), '', '', 0, ['lp_itm_hlp_desc' => 'yes']);
             $this->CHelper->dvdr($obj, 'div_7');
-            $this->CHelper->hed($obj, 'lp_itm_btn_hed', __('Lost Password Button', 'addons-for-elementor-builder'));
+            $this->CHelper->hed($obj, 'lp_itm_btn_hed', esc_html__('Lost Password Button', 'addons-for-elementor-builder'));
             $txt = esc_html__('Reset Password', 'addons-for-elementor-builder');
             $this->CHelper->txt($obj, 'lostpassword_itm_btn_txt', esc_html__('Button Text', 'addons-for-elementor-builder'), $txt, $txt, 'lblk,dnmc,dai');
             $this->CHelper->dvdr($obj, 'div_13');
             $this->CHelper->hed($obj, 'lp_itm_sgnin_hed', esc_html__('Sign in', 'addons-for-elementor-builder'));
-            $this->CHelper->yn_swtchr($obj, 'lp_itm_sh_sgnin_lnk', __('Show Sign In Link', 'addons-for-elementor-builder'), 1);
-            $this->CHelper->txt($obj, 'lp_itm_sgnin_txt', __('Sign In Text', 'addons-for-elementor-builder'), esc_html__('Sign in', 'addons-for-elementor-builder'), esc_html__('Sign in', 'addons-for-elementor-builder'), 'lblk,dnmc,dai', ['lp_itm_sh_sgnin_lnk' => 'yes']);
-            $this->CHelper->slct($obj, 'lp_itm_sgnin_act_lbc', __('Sign In Action', 'addons-for-elementor-builder'), [
-                '' => __('WP Login Page', 'addons-for-elementor-builder'),
-                'custom_url' => __('Custom URL', 'addons-for-elementor-builder'),
-                'signin_form' => __('Show Sign In Form', 'addons-for-elementor-builder')
+            $this->CHelper->yn_swtchr($obj, 'lp_itm_sh_sgnin_lnk', esc_html__('Show Sign In Link', 'addons-for-elementor-builder'), 1);
+            $this->CHelper->txt($obj, 'lp_itm_sgnin_txt', esc_html__('Sign In Text', 'addons-for-elementor-builder'), esc_html__('Sign in', 'addons-for-elementor-builder'), esc_html__('Sign in', 'addons-for-elementor-builder'), 'lblk,dnmc,dai', ['lp_itm_sh_sgnin_lnk' => 'yes']);
+            $this->CHelper->slct($obj, 'lp_itm_sgnin_act_lbc', esc_html__('Sign In Action', 'addons-for-elementor-builder'), [
+                '' => esc_html__('WP Login Page', 'addons-for-elementor-builder'),
+                'custom_url' => esc_html__('Custom URL', 'addons-for-elementor-builder'),
+                'signin_form' => esc_html__('Show Sign In Form', 'addons-for-elementor-builder')
             ], 'signin_form', ['lp_itm_sh_sgnin_lnk' => 'yes']);
             $conditions = ['lp_itm_sh_sgnin_lnk' => 'yes', 'lp_itm_sgnin_act_lbc' => 'custom_url'];
             $this->CHelper->url($obj, 'lp_itm_sgnin_cstm_url', 1, Base::AFEB_URL, $conditions, 0, 1);
@@ -676,17 +676,17 @@ class LoginRegister extends Widget_Base
             $this->CHelper->dvdr($obj, 'div_14');
             $slctr = ['{{WRAPPER}} .afeb-lostpassword-form .afeb-lr-form-group' => 'width: {{SIZE}}{{UNIT}}'];
             $range = ['px' => ['min'  => 0, 'max'  => 1000, 'step' => 5]];
-            $this->CHelper->res_sldr($obj, 'lp_itm_wdt', __('Field Width', 'addons-for-elementor-builder'), $slctr, $range, CHelper::BDSU);
+            $this->CHelper->res_sldr($obj, 'lp_itm_wdt', esc_html__('Field Width', 'addons-for-elementor-builder'), $slctr, $range, CHelper::BDSU);
         }, [], [], $this->lp_form_cndtn);
         /**
          *
          * Lost Password Email Options
          *
          */
-        $this->CHelper->add_cnt_sctn($this, 'cs7', __('Lost Password Email Options', 'addons-for-elementor-builder'), function ($obj) {
+        $this->CHelper->add_cnt_sctn($this, 'cs7', esc_html__('Lost Password Email Options', 'addons-for-elementor-builder'), function ($obj) {
             $def = esc_html__('Password Reset Confirmation', 'addons-for-elementor-builder');
             $plc_hldr = esc_html__('Eg.', 'addons-for-elementor-builder') . ' ' . $def;
-            $this->CHelper->txt($obj, 'lp_eml_sbjct', __('Email Subject', 'addons-for-elementor-builder'), $def, $plc_hldr, 'lblk,dai');
+            $this->CHelper->txt($obj, 'lp_eml_sbjct', esc_html__('Email Subject', 'addons-for-elementor-builder'), $def, $plc_hldr, 'lblk,dai');
 
             $def = esc_html__('Someone has requested a password reset for the following account:', 'addons-for-elementor-builder') . "\r\n\r\n";
             $def .= esc_html__('Sitename: [sitetitle]', 'addons-for-elementor-builder') . "\r\n\r\n";
@@ -697,15 +697,15 @@ class LoginRegister extends Widget_Base
             $def .= esc_html__('Thanks!', 'addons-for-elementor-builder');
             $plc_hldr = esc_html__('Eg.', 'addons-for-elementor-builder') . ' ' . $def;
 
-            $this->CHelper->wysiwyg($obj, 'lp_eml_msg', __('Email Message', 'addons-for-elementor-builder'), $def, $plc_hldr);
+            $this->CHelper->wysiwyg($obj, 'lp_eml_msg', esc_html__('Email Message', 'addons-for-elementor-builder'), $def, $plc_hldr);
             $this->CHelper->raw_html($obj, 'lp_eml_cnt_not', $this->message, 'elementor-panel-alert elementor-panel-alert-info');
 
             $def = esc_html__('Click here to reset your password', 'addons-for-elementor-builder');
             $plc_hldr = esc_html__('Eg.', 'addons-for-elementor-builder') . ' ' . $def;
-            $this->CHelper->txt_area($obj, 'lp_eml_msg_rst_lnk_txt', __('Reset Link Text', 'addons-for-elementor-builder'), $def, $plc_hldr, 'dai');
-            $this->CHelper->slct($obj, 'lp_eml_cnt_typ', __('Email Content Type', 'addons-for-elementor-builder'), [
-                'html'  => __('HTML', 'addons-for-elementor-builder'),
-                'plain' => __('Plain', 'addons-for-elementor-builder')
+            $this->CHelper->txt_area($obj, 'lp_eml_msg_rst_lnk_txt', esc_html__('Reset Link Text', 'addons-for-elementor-builder'), $def, $plc_hldr, 'dai');
+            $this->CHelper->slct($obj, 'lp_eml_cnt_typ', esc_html__('Email Content Type', 'addons-for-elementor-builder'), [
+                'html'  => esc_html__('HTML', 'addons-for-elementor-builder'),
+                'plain' => esc_html__('Plain', 'addons-for-elementor-builder')
             ], 'html');
         }, [], [], $this->lp_form_cndtn);
         /**
@@ -713,8 +713,8 @@ class LoginRegister extends Widget_Base
          * Custom Reset Password Form
          *
          */
-        $this->CHelper->add_cnt_sctn($this, 'cs8', __('Custom Reset Password Form', 'addons-for-elementor-builder'), function ($obj) {
-            $this->CHelper->yn_swtchr($obj, 'cstm_rst_pass_frm', __('Custom Reset Password Form', 'addons-for-elementor-builder'), 0, [], [
+        $this->CHelper->add_cnt_sctn($this, 'cs8', esc_html__('Custom Reset Password Form', 'addons-for-elementor-builder'), function ($obj) {
+            $this->CHelper->yn_swtchr($obj, 'cstm_rst_pass_frm', esc_html__('Custom Reset Password Form', 'addons-for-elementor-builder'), 0, [], [
                 'relation' => 'or',
                 'terms' => [['name'  => 'frm_typ', 'value' => 'lostpassword']]
             ]);
@@ -724,38 +724,38 @@ class LoginRegister extends Widget_Base
             /**
              * New Password
              */
-            $this->CHelper->add_tb($obj, 'crp_new_pass_tab', __('New Password', 'addons-for-elementor-builder'), function ($obj) {
+            $this->CHelper->add_tb($obj, 'crp_new_pass_tab', esc_html__('New Password', 'addons-for-elementor-builder'), function ($obj) {
                 $this->CHelper->icn($obj, 'crp_np_itm_ic', 'fas fa-user-lock', 'fa-solid', ' ', 1);
                 $txt = esc_html__('New Password', 'addons-for-elementor-builder');
-                $this->CHelper->txt($obj, 'crp_np_itm_lbl', __('Label', 'addons-for-elementor-builder'), $txt, $txt, 'lblk,dai');
-                $this->CHelper->txt($obj, 'crp_np_itm_plc_hldr', __('Placeholder', 'addons-for-elementor-builder'), $txt, $txt, 'lblk,dai');
-                $this->CHelper->num($obj, 'crp_np_itm_lnt', __('Limit Fields Length', 'addons-for-elementor-builder'));
-                $this->CHelper->yn_swtchr($obj, 'crp_np_itm_sh_requrd', __('Show Required Mark', 'addons-for-elementor-builder'));
-                $this->CHelper->yn_swtchr($obj, 'crp_np_itm_hlp_desc', __('Enable Help Description', 'addons-for-elementor-builder'));
-                $this->CHelper->txt_area($obj, 'crp_np_itm_hlp_desc_txt', __('Help Description Text', 'addons-for-elementor-builder'), '', '', 0, ['crp_np_itm_hlp_desc' => 'yes']);
-                $this->CHelper->yn_swtchr($obj, 'crp_np_itm_pv_ic', __('Password Visibility Icon', 'addons-for-elementor-builder'), '');
+                $this->CHelper->txt($obj, 'crp_np_itm_lbl', esc_html__('Label', 'addons-for-elementor-builder'), $txt, $txt, 'lblk,dai');
+                $this->CHelper->txt($obj, 'crp_np_itm_plc_hldr', esc_html__('Placeholder', 'addons-for-elementor-builder'), $txt, $txt, 'lblk,dai');
+                $this->CHelper->num($obj, 'crp_np_itm_lnt', esc_html__('Limit Fields Length', 'addons-for-elementor-builder'));
+                $this->CHelper->yn_swtchr($obj, 'crp_np_itm_sh_requrd', esc_html__('Show Required Mark', 'addons-for-elementor-builder'));
+                $this->CHelper->yn_swtchr($obj, 'crp_np_itm_hlp_desc', esc_html__('Enable Help Description', 'addons-for-elementor-builder'));
+                $this->CHelper->txt_area($obj, 'crp_np_itm_hlp_desc_txt', esc_html__('Help Description Text', 'addons-for-elementor-builder'), '', '', 0, ['crp_np_itm_hlp_desc' => 'yes']);
+                $this->CHelper->yn_swtchr($obj, 'crp_np_itm_pv_ic', esc_html__('Password Visibility Icon', 'addons-for-elementor-builder'), '');
                 $slctr = ['{{WRAPPER}} .afeb-resetpassword-form .afeb-lr-form-group:first-child' => 'width: {{SIZE}}{{UNIT}}'];
                 $range = ['px' => ['min'  => 0, 'max'  => 1000, 'step' => 5]];
-                $this->CHelper->res_sldr($obj, 'crp_np_itm_wdt', __('Field Width', 'addons-for-elementor-builder'), $slctr, $range, CHelper::BDSU);
+                $this->CHelper->res_sldr($obj, 'crp_np_itm_wdt', esc_html__('Field Width', 'addons-for-elementor-builder'), $slctr, $range, CHelper::BDSU);
             });
             /**
              * Confirm New Password
              */
-            $this->CHelper->add_tb($obj, 'crp_new_cnp_tab', __('Confirm New Password', 'addons-for-elementor-builder'), function ($obj) {
+            $this->CHelper->add_tb($obj, 'crp_new_cnp_tab', esc_html__('Confirm New Password', 'addons-for-elementor-builder'), function ($obj) {
                 $this->CHelper->icn($obj, 'crp_cnp_itm_ic', 'fas fa-user-lock', 'fa-solid', ' ', 1);
                 $txt = esc_html__('Confirm New Password', 'addons-for-elementor-builder');
-                $this->CHelper->txt($obj, 'crp_cnp_itm_lbl', __('Label', 'addons-for-elementor-builder'), $txt, $txt, 'lblk,dai');
-                $this->CHelper->txt($obj, 'crp_cnp_itm_plc_hldr', __('Placeholder', 'addons-for-elementor-builder'), $txt, $txt, 'lblk,dai');
-                $this->CHelper->yn_swtchr($obj, 'crp_cnp_itm_sh_requrd', __('Show Required Mark', 'addons-for-elementor-builder'));
-                $this->CHelper->yn_swtchr($obj, 'crp_cnp_itm_hlp_desc', __('Enable Help Description', 'addons-for-elementor-builder'));
-                $this->CHelper->txt_area($obj, 'crp_cnp_itm_hlp_desc_txt', __('Help Description Text', 'addons-for-elementor-builder'), '', '', 0, ['crp_cnp_itm_hlp_desc' => 'yes']);
+                $this->CHelper->txt($obj, 'crp_cnp_itm_lbl', esc_html__('Label', 'addons-for-elementor-builder'), $txt, $txt, 'lblk,dai');
+                $this->CHelper->txt($obj, 'crp_cnp_itm_plc_hldr', esc_html__('Placeholder', 'addons-for-elementor-builder'), $txt, $txt, 'lblk,dai');
+                $this->CHelper->yn_swtchr($obj, 'crp_cnp_itm_sh_requrd', esc_html__('Show Required Mark', 'addons-for-elementor-builder'));
+                $this->CHelper->yn_swtchr($obj, 'crp_cnp_itm_hlp_desc', esc_html__('Enable Help Description', 'addons-for-elementor-builder'));
+                $this->CHelper->txt_area($obj, 'crp_cnp_itm_hlp_desc_txt', esc_html__('Help Description Text', 'addons-for-elementor-builder'), '', '', 0, ['crp_cnp_itm_hlp_desc' => 'yes']);
                 $slctr = ['{{WRAPPER}} .afeb-resetpassword-form .afeb-lr-form-group:last-child' => 'width: {{SIZE}}{{UNIT}}'];
                 $range = ['px' => ['min'  => 0, 'max'  => 1000, 'step' => 5]];
-                $this->CHelper->res_sldr($obj, 'crp_cnp_itm_wdt', __('Field Width', 'addons-for-elementor-builder'), $slctr, $range, CHelper::BDSU);
+                $this->CHelper->res_sldr($obj, 'crp_cnp_itm_wdt', esc_html__('Field Width', 'addons-for-elementor-builder'), $slctr, $range, CHelper::BDSU);
             });
             $obj->end_controls_tabs();
 
-            $this->CHelper->hed($obj, 'crp_itm_btn_hed', __('Reset Password Button', 'addons-for-elementor-builder'));
+            $this->CHelper->hed($obj, 'crp_itm_btn_hed', esc_html__('Reset Password Button', 'addons-for-elementor-builder'));
             $txt = esc_html__('Save Password', 'addons-for-elementor-builder');
             $this->CHelper->txt($obj, 'resetpassword_itm_btn_txt', esc_html__('Button Text', 'addons-for-elementor-builder'), $txt, $txt, 'dnmc,dai');
         }, [], [], $this->lp_form_cndtn);
@@ -764,39 +764,39 @@ class LoginRegister extends Widget_Base
          * Additional Form Options
          *
          */
-        $this->CHelper->add_cnt_sctn($this, 'cs9', __('Additional Form Options', 'addons-for-elementor-builder'), function ($obj) {
-            $this->CHelper->yn_swtchr($obj, 'frm_sec_field', __('Show Security Field', 'addons-for-elementor-builder'));
+        $this->CHelper->add_cnt_sctn($this, 'cs9', esc_html__('Additional Form Options', 'addons-for-elementor-builder'), function ($obj) {
+            $this->CHelper->yn_swtchr($obj, 'frm_sec_field', esc_html__('Show Security Field', 'addons-for-elementor-builder'));
             $cndtn = ['frm_sec_field' => 'yes'];
             $this->CHelper->icn($obj, 'sec_itm_ic', 'fas fa-pencil-alt', 'fa-solid', ' ', 1, 0, $cndtn);
             $txt = esc_html__('CAPTCHA', 'addons-for-elementor-builder');
-            $this->CHelper->txt($obj, 'sec_itm_lbl', __('Label', 'addons-for-elementor-builder'), $txt, $txt, 'lblk,dai', $cndtn);
-            $this->CHelper->yn_swtchr($obj, 'sec_itm_sh_requrd', __('Show Required Mark', 'addons-for-elementor-builder'), 0, $cndtn);
-            $this->CHelper->yn_swtchr($obj, 'sec_itm_hlp_desc', __('Enable Help Description', 'addons-for-elementor-builder'), 0, $cndtn);
-            $this->CHelper->txt_area($obj, 'sec_itm_hlp_desc_txt', __('Help Description Text', 'addons-for-elementor-builder'), '', '', 0, ['sec_itm_hlp_desc' => 'yes']);
+            $this->CHelper->txt($obj, 'sec_itm_lbl', esc_html__('Label', 'addons-for-elementor-builder'), $txt, $txt, 'lblk,dai', $cndtn);
+            $this->CHelper->yn_swtchr($obj, 'sec_itm_sh_requrd', esc_html__('Show Required Mark', 'addons-for-elementor-builder'), 0, $cndtn);
+            $this->CHelper->yn_swtchr($obj, 'sec_itm_hlp_desc', esc_html__('Enable Help Description', 'addons-for-elementor-builder'), 0, $cndtn);
+            $this->CHelper->txt_area($obj, 'sec_itm_hlp_desc_txt', esc_html__('Help Description Text', 'addons-for-elementor-builder'), '', '', 0, ['sec_itm_hlp_desc' => 'yes']);
             $slctr = ['{{WRAPPER}} .afeb-sec-field-group' => 'width: {{SIZE}}{{UNIT}}'];
             $range = ['px' => ['min'  => 0, 'max'  => 1000, 'step' => 5]];
-            $this->CHelper->res_sldr($obj, 'sec_itm_wdt', __('Field Width', 'addons-for-elementor-builder'), $slctr, $range, CHelper::BDSU, $cndtn);
-            $this->CHelper->hed($obj, 'frm_opt', __('Form Type', 'addons-for-elementor-builder'));
+            $this->CHelper->res_sldr($obj, 'sec_itm_wdt', esc_html__('Field Width', 'addons-for-elementor-builder'), $slctr, $range, CHelper::BDSU, $cndtn);
+            $this->CHelper->hed($obj, 'frm_opt', esc_html__('Form Type', 'addons-for-elementor-builder'));
             $obj->start_controls_tabs('afeb_icn_tb_cntrl1');
             /**
              * Login
              */
-            $this->CHelper->add_tb($obj, 'lgn_rgstr_lgn_frm_opt_tab', __('Login', 'addons-for-elementor-builder'), function ($obj) {
-                $this->CHelper->slct($obj, 'rdrct_aftr_lgn_act_lbc', __('Redirect After Login', 'addons-for-elementor-builder'), [
-                    '' => __('None', 'addons-for-elementor-builder'),
-                    'custom_url' => __('Custom URL', 'addons-for-elementor-builder'),
-                    'previous_page' => __('Redirect to Previous Page', 'addons-for-elementor-builder')
+            $this->CHelper->add_tb($obj, 'lgn_rgstr_lgn_frm_opt_tab', esc_html__('Login', 'addons-for-elementor-builder'), function ($obj) {
+                $this->CHelper->slct($obj, 'rdrct_aftr_lgn_act_lbc', esc_html__('Redirect After Login', 'addons-for-elementor-builder'), [
+                    '' => esc_html__('None', 'addons-for-elementor-builder'),
+                    'custom_url' => esc_html__('Custom URL', 'addons-for-elementor-builder'),
+                    'previous_page' => esc_html__('Redirect to Previous Page', 'addons-for-elementor-builder')
                 ]);
                 $this->CHelper->url($obj, 'rdrct_aftr_lgn_cstm_url', 1, Base::AFEB_URL, ['rdrct_aftr_lgn_act_lbc' => 'custom_url'], 0, 1);
             });
             /**
              * Register
              */
-            $this->CHelper->add_tb($obj, 'lgn_rgstr_reg_frm_opt_tab', __('Register', 'addons-for-elementor-builder'), function ($obj) {
-                $user_roles = current_user_can('administrator') ? $this->Helper->get_user_roles() : ['' => __('Default', 'addons-for-elementor-builder')];
+            $this->CHelper->add_tb($obj, 'lgn_rgstr_reg_frm_opt_tab', esc_html__('Register', 'addons-for-elementor-builder'), function ($obj) {
+                $user_roles = current_user_can('administrator') ? $this->Helper->get_user_roles() : ['' => esc_html__('Default', 'addons-for-elementor-builder')];
                 $this->CHelper->slct($obj, 'reg_usr_rol', esc_html__('New User Role', 'addons-for-elementor-builder'), $user_roles);
-                $this->CHelper->slct($obj, 'aftr_reg_act_lbc', __('After Register Action(s)', 'addons-for-elementor-builder'), [
-                    '' => __('None', 'addons-for-elementor-builder'),
+                $this->CHelper->slct($obj, 'aftr_reg_act_lbc', esc_html__('After Register Action(s)', 'addons-for-elementor-builder'), [
+                    '' => esc_html__('None', 'addons-for-elementor-builder'),
                     'redirect' => esc_html__('Redirect', 'addons-for-elementor-builder'),
                     'auto_login' => esc_html__('Auto Login', 'addons-for-elementor-builder')
                 ]);
@@ -805,20 +805,20 @@ class LoginRegister extends Widget_Base
             /**
              * LostPassword
              */
-            $this->CHelper->add_tb($obj, 'lgn_rgstr_lp_frm_opt_tab', __('LostPassword', 'addons-for-elementor-builder'), function ($obj) {
-                $this->CHelper->slct($obj, 'rdrct_aftr_lp_act_lbc', __('Redirect After Send Email', 'addons-for-elementor-builder'), [
-                    '' => __('None', 'addons-for-elementor-builder'),
-                    'custom_url' => __('Custom URL', 'addons-for-elementor-builder'),
-                    'previous_page' => __('Redirect to Previous Page', 'addons-for-elementor-builder')
+            $this->CHelper->add_tb($obj, 'lgn_rgstr_lp_frm_opt_tab', esc_html__('LostPassword', 'addons-for-elementor-builder'), function ($obj) {
+                $this->CHelper->slct($obj, 'rdrct_aftr_lp_act_lbc', esc_html__('Redirect After Send Email', 'addons-for-elementor-builder'), [
+                    '' => esc_html__('None', 'addons-for-elementor-builder'),
+                    'custom_url' => esc_html__('Custom URL', 'addons-for-elementor-builder'),
+                    'previous_page' => esc_html__('Redirect to Previous Page', 'addons-for-elementor-builder')
                 ]);
                 $this->CHelper->url($obj, 'rdrct_aftr_lp_cstm_url', 1, Base::AFEB_URL, ['rdrct_aftr_lp_act_lbc' => 'custom_url'], 0, 1);
             });
             /**
              * ResetPassword
              */
-            $this->CHelper->add_tb($obj, 'lgn_rgstr_crp_frm_opt_tab', __('ResetPassword', 'addons-for-elementor-builder'), function ($obj) {
-                $this->CHelper->slct($obj, 'aftr_crp_act_lbc', __('After Register Action(s)', 'addons-for-elementor-builder'), [
-                    '' => __('None', 'addons-for-elementor-builder'),
+            $this->CHelper->add_tb($obj, 'lgn_rgstr_crp_frm_opt_tab', esc_html__('ResetPassword', 'addons-for-elementor-builder'), function ($obj) {
+                $this->CHelper->slct($obj, 'aftr_crp_act_lbc', esc_html__('After Register Action(s)', 'addons-for-elementor-builder'), [
+                    '' => esc_html__('None', 'addons-for-elementor-builder'),
                     'redirect' => esc_html__('Redirect', 'addons-for-elementor-builder'),
                     'auto_login' => esc_html__('Auto Login', 'addons-for-elementor-builder')
                 ]);
@@ -831,97 +831,97 @@ class LoginRegister extends Widget_Base
          * Validation Messages
          *
          */
-        $this->CHelper->add_cnt_sctn($this, 'cs10', __('Validation Messages', 'addons-for-elementor-builder'), function ($obj) {
-            $this->CHelper->hed($obj, 'err_msgs', __('Error Messages', 'addons-for-elementor-builder'));
+        $this->CHelper->add_cnt_sctn($this, 'cs10', esc_html__('Validation Messages', 'addons-for-elementor-builder'), function ($obj) {
+            $this->CHelper->hed($obj, 'err_msgs', esc_html__('Error Messages', 'addons-for-elementor-builder'));
             $this->CHelper->yn_swtchr($obj, 'err_msg_bx_prev', esc_html('Preview In Editor', 'addons-for-elementor-builder'), 0);
             $obj->start_controls_tabs('afeb_icn_tb_cntrl2');
             /**
              * User Name
              */
-            $this->CHelper->add_tb($obj, 'lgn_rgstr_usrname_err_msg_tab', __('UserName', 'addons-for-elementor-builder'), function ($obj) {
+            $this->CHelper->add_tb($obj, 'lgn_rgstr_usrname_err_msg_tab', esc_html__('UserName', 'addons-for-elementor-builder'), function ($obj) {
                 $def = esc_html__('You have used an invalid username', 'addons-for-elementor-builder');
                 $plc_hldr = esc_html__('Eg. Your username is invalid.', 'addons-for-elementor-builder');
-                $this->CHelper->txt_area($obj, 'err_usrnm', __('Invalid Username', 'addons-for-elementor-builder'), $def, $plc_hldr, 'lblk,dai');
+                $this->CHelper->txt_area($obj, 'err_usrnm', esc_html__('Invalid Username', 'addons-for-elementor-builder'), $def, $plc_hldr, 'lblk,dai');
                 $def = esc_html__('This username already exists on the site', 'addons-for-elementor-builder');
                 $plc_hldr = esc_html__('Eg. Your username is already registered.', 'addons-for-elementor-builder');
-                $this->CHelper->txt_area($obj, 'err_usrnm_usd', __('Username already in use', 'addons-for-elementor-builder'), $def, $plc_hldr, 'lblk,dai');
+                $this->CHelper->txt_area($obj, 'err_usrnm_usd', esc_html__('Username already in use', 'addons-for-elementor-builder'), $def, $plc_hldr, 'lblk,dai');
             });
             /**
              * Email
              */
-            $this->CHelper->add_tb($obj, 'lgn_rgstr_email_err_msg_tab', __('Email', 'addons-for-elementor-builder'), function ($obj) {
+            $this->CHelper->add_tb($obj, 'lgn_rgstr_email_err_msg_tab', esc_html__('Email', 'addons-for-elementor-builder'), function ($obj) {
                 $def = esc_html__('Please enter a valid email', 'addons-for-elementor-builder');
                 $plc_hldr = esc_html__('Eg. Your email is invalid.', 'addons-for-elementor-builder');
-                $this->CHelper->txt_area($obj, 'err_eml', __('Invalid Email', 'addons-for-elementor-builder'), $def, $plc_hldr, 'lblk,dai');
+                $this->CHelper->txt_area($obj, 'err_eml', esc_html__('Invalid Email', 'addons-for-elementor-builder'), $def, $plc_hldr, 'lblk,dai');
                 $def = esc_html__('Email is missing or Invalid', 'addons-for-elementor-builder');
                 $plc_hldr = esc_html__('Eg. Email is missing or Invalid', 'addons-for-elementor-builder');
-                $this->CHelper->txt_area($obj, 'err_eml_mis', __('Email is missing', 'addons-for-elementor-builder'), $def, $plc_hldr, 'lblk,dai');
+                $this->CHelper->txt_area($obj, 'err_eml_mis', esc_html__('Email is missing', 'addons-for-elementor-builder'), $def, $plc_hldr, 'lblk,dai');
                 $def = esc_html__('This email already exists on the site', 'addons-for-elementor-builder');
                 $plc_hldr = esc_html__('Eg. Your email is already in use', 'addons-for-elementor-builder');
-                $this->CHelper->txt_area($obj, 'err_eml_usd', __('Already Used Email', 'addons-for-elementor-builder'), $def, $plc_hldr, 'lblk,dai');
+                $this->CHelper->txt_area($obj, 'err_eml_usd', esc_html__('Already Used Email', 'addons-for-elementor-builder'), $def, $plc_hldr, 'lblk,dai');
                 $def = esc_html__('The confirmed email did not match', 'addons-for-elementor-builder');
                 $plc_hldr = esc_html__('Eg. Confirm email mismatch', 'addons-for-elementor-builder');
-                $this->CHelper->txt_area($obj, 'err_eml_cfrm_did_mtch', __('Invalid Email Confirmed', 'addons-for-elementor-builder'), $def, $plc_hldr, 'lblk,dai');
+                $this->CHelper->txt_area($obj, 'err_eml_cfrm_did_mtch', esc_html__('Invalid Email Confirmed', 'addons-for-elementor-builder'), $def, $plc_hldr, 'lblk,dai');
             });
             /**
              * Password
              */
-            $this->CHelper->add_tb($obj, 'lgn_rgstr_pass_err_msg_tab', __('Password', 'addons-for-elementor-builder'), function ($obj) {
+            $this->CHelper->add_tb($obj, 'lgn_rgstr_pass_err_msg_tab', esc_html__('Password', 'addons-for-elementor-builder'), function ($obj) {
                 $def = esc_html__("Please enter a valid Password", 'addons-for-elementor-builder');
                 $plc_hldr = esc_html__('Eg.', 'addons-for-elementor-builder') . ' ' . $def;
-                $this->CHelper->txt_area($obj, 'err_pass', __('Invalid Password', 'addons-for-elementor-builder'), $def, $plc_hldr, 'lblk,dai');
+                $this->CHelper->txt_area($obj, 'err_pass', esc_html__('Invalid Password', 'addons-for-elementor-builder'), $def, $plc_hldr, 'lblk,dai');
                 $def = esc_html__('The confirmed password did not match', 'addons-for-elementor-builder');
                 $plc_hldr = esc_html__('Eg.', 'addons-for-elementor-builder') . ' ' . $def;
-                $this->CHelper->txt_area($obj, 'err_conf_pass', __('Invalid Password Confirmed', 'addons-for-elementor-builder'), $def, $plc_hldr, 'lblk,dai');
+                $this->CHelper->txt_area($obj, 'err_conf_pass', esc_html__('Invalid Password Confirmed', 'addons-for-elementor-builder'), $def, $plc_hldr, 'lblk,dai');
                 $def = esc_html__('Your password reset link appears to be invalid. Please request a new link', 'addons-for-elementor-builder');
                 $plc_hldr = sprintf('%s%s', esc_html__('Eg. ', 'addons-for-elementor-builder'), $def);
-                $this->CHelper->txt_area($obj, 'err_rp_key_exprd', __('Reset Password Expired Error', 'addons-for-elementor-builder'), $def, $plc_hldr, 'lblk,dai');
+                $this->CHelper->txt_area($obj, 'err_rp_key_exprd', esc_html__('Reset Password Expired Error', 'addons-for-elementor-builder'), $def, $plc_hldr, 'lblk,dai');
             });
             /**
              * More
              */
-            $this->CHelper->add_tb($obj, 'lgn_rgstr_more_err_msg_tab', __('More', 'addons-for-elementor-builder'), function ($obj) {
+            $this->CHelper->add_tb($obj, 'lgn_rgstr_more_err_msg_tab', esc_html__('More', 'addons-for-elementor-builder'), function ($obj) {
                 $def = esc_html__("You are already logged in", 'addons-for-elementor-builder');
                 $plc_hldr = esc_html__('Eg.', 'addons-for-elementor-builder') . ' ' . $def;
-                $this->CHelper->txt_area($obj, 'err_logdin', __('Already Logged In', 'addons-for-elementor-builder'), $def, $plc_hldr, 'lblk,dai');
+                $this->CHelper->txt_area($obj, 'err_logdin', esc_html__('Already Logged In', 'addons-for-elementor-builder'), $def, $plc_hldr, 'lblk,dai');
                 $def = esc_html__("Invalid security answer, Please try again", 'addons-for-elementor-builder');
                 $plc_hldr = esc_html__('Eg.', 'addons-for-elementor-builder') . ' ' . $def;
-                $this->CHelper->txt_area($obj, 'err_sec', __('Security Captcha Field', 'addons-for-elementor-builder'), $def, $plc_hldr, 'lblk,dai');
+                $this->CHelper->txt_area($obj, 'err_sec', esc_html__('Security Captcha Field', 'addons-for-elementor-builder'), $def, $plc_hldr, 'lblk,dai');
                 $def = esc_html__("Something went wrong!", 'addons-for-elementor-builder');
                 $plc_hldr = esc_html__('Eg.', 'addons-for-elementor-builder') . ' ' . $def;
-                $this->CHelper->txt_area($obj, 'err_unkn', __('Other Errors', 'addons-for-elementor-builder'), $def, $plc_hldr, 'lblk,dai');
+                $this->CHelper->txt_area($obj, 'err_unkn', esc_html__('Other Errors', 'addons-for-elementor-builder'), $def, $plc_hldr, 'lblk,dai');
             });
             $obj->end_controls_tabs();
             $this->CHelper->dvdr($obj, 'div_11');
-            $this->CHelper->hed($obj, 'sucs_msg_hed', __('Success Messages', 'addons-for-elementor-builder'));
+            $this->CHelper->hed($obj, 'sucs_msg_hed', esc_html__('Success Messages', 'addons-for-elementor-builder'));
             $this->CHelper->yn_swtchr($obj, 'succ_msg_bx_prev', esc_html('Preview In Editor', 'addons-for-elementor-builder'), 0);
             $obj->start_controls_tabs('afeb_icn_tb_cntrl3');
             /**
              * Register
              */
-            $this->CHelper->add_tb($obj, 'reg_sucs_msg_tab', __('Register', 'addons-for-elementor-builder'), function ($obj) {
+            $this->CHelper->add_tb($obj, 'reg_sucs_msg_tab', esc_html__('Register', 'addons-for-elementor-builder'), function ($obj) {
                 $def = esc_html__('Your registration was successfull, Now you can login to the site', 'addons-for-elementor-builder');
                 $plc_hldr = esc_html__('Eg.', 'addons-for-elementor-builder') . ' ' . $def;
-                $this->CHelper->txt_area($obj, 'sucs_msg_reg', __('Register Form Success', 'addons-for-elementor-builder'), $def, $plc_hldr, 'lblk,dai');
+                $this->CHelper->txt_area($obj, 'sucs_msg_reg', esc_html__('Register Form Success', 'addons-for-elementor-builder'), $def, $plc_hldr, 'lblk,dai');
                 $def = esc_html__('Your registration was successfull, Please check your email inbox for the password', 'addons-for-elementor-builder');
                 $plc_hldr = esc_html__('Eg.', 'addons-for-elementor-builder') . ' ' . $def;
-                $this->CHelper->txt_area($obj, 'sucs_msg_reg_no_pass', __("Register Form Success (Password Not Set)", 'addons-for-elementor-builder'), $def, $plc_hldr, 'lblk,dai');
+                $this->CHelper->txt_area($obj, 'sucs_msg_reg_no_pass', esc_html__("Register Form Success (Password Not Set)", 'addons-for-elementor-builder'), $def, $plc_hldr, 'lblk,dai');
             });
             /**
              * LostPassword
              */
-            $this->CHelper->add_tb($obj, 'lp_sucs_msg_tab', __('LostPassword', 'addons-for-elementor-builder'), function ($obj) {
+            $this->CHelper->add_tb($obj, 'lp_sucs_msg_tab', esc_html__('LostPassword', 'addons-for-elementor-builder'), function ($obj) {
                 $def = esc_html__('Check your email for the confirmation link', 'addons-for-elementor-builder');
                 $plc_hldr = esc_html__('Eg.', 'addons-for-elementor-builder') . ' ' . $def;
-                $this->CHelper->txt_area($obj, 'sucs_msg_lp', __('Lost Password Form Success', 'addons-for-elementor-builder'), $def, $plc_hldr, 'lblk,dai');
+                $this->CHelper->txt_area($obj, 'sucs_msg_lp', esc_html__('Lost Password Form Success', 'addons-for-elementor-builder'), $def, $plc_hldr, 'lblk,dai');
             });
             /**
              * ResetPassword
              */
-            $this->CHelper->add_tb($obj, 'crp_sucs_msg_tab', __('ResetPassword', 'addons-for-elementor-builder'), function ($obj) {
+            $this->CHelper->add_tb($obj, 'crp_sucs_msg_tab', esc_html__('ResetPassword', 'addons-for-elementor-builder'), function ($obj) {
                 $def = esc_html__('Password changed successfully, Now you can login to the site', 'addons-for-elementor-builder');
                 $plc_hldr = esc_html__('Eg.', 'addons-for-elementor-builder') . ' ' . $def;
-                $this->CHelper->txt_area($obj, 'sucs_msg_crp', __('ResetPassword Form Success', 'addons-for-elementor-builder'), $def, $plc_hldr, 'lblk,dai');
+                $this->CHelper->txt_area($obj, 'sucs_msg_crp', esc_html__('ResetPassword Form Success', 'addons-for-elementor-builder'), $def, $plc_hldr, 'lblk,dai');
             });
             $obj->end_controls_tabs();
         });
@@ -932,7 +932,7 @@ class LoginRegister extends Widget_Base
          */
         $dd_btn_slctr = '{{WRAPPER}} .afeb-dropdown-btn ';
         $mdl_btn_slctr = '{{WRAPPER}} .afeb-modal-btn ';
-        $this->CHelper->add_stl_sctn($this, 'ss1', __('Button', 'addons-for-elementor-builder'), function ($obj, $opt) {
+        $this->CHelper->add_stl_sctn($this, 'ss1', esc_html__('Button', 'addons-for-elementor-builder'), function ($obj, $opt) {
             if (!defined('AFEBP_LITE_VS')) {
                 $this->CHelper->hddn($obj, '_skin', '', '');
                 $this->CHelper->hddn($obj, 'afebp_lr_dropdown_skin_ddn_btn_bfr_ic', '', '');
@@ -974,7 +974,7 @@ class LoginRegister extends Widget_Base
             /**
              * Normal Tab
              */
-            $this->CHelper->add_tb($obj, 'ddmdl_t1', __('Normal', 'addons-for-elementor-builder'), function ($obj, $opt) {
+            $this->CHelper->add_tb($obj, 'ddmdl_t1', esc_html__('Normal', 'addons-for-elementor-builder'), function ($obj, $opt) {
                 $this->CHelper->bg_grp_ctrl($obj, 'ddmdl_btn_bg', $opt[2], [], []);
                 $this->CHelper->clr($obj, 'ddmdl_btn_clr', $opt[0] . '*,' . $opt[1] . '*', esc_html__('Content Color', 'addons-for-elementor-builder'));
                 $this->CHelper->res_mar($obj, 'ddmdl_btn_mar', $opt[2]);
@@ -986,7 +986,7 @@ class LoginRegister extends Widget_Base
             /**
              * Hover Tab
              */
-            $this->CHelper->add_tb($obj, 'ddmdl_t2', __('Hover', 'addons-for-elementor-builder'), function ($obj, $opt) {
+            $this->CHelper->add_tb($obj, 'ddmdl_t2', esc_html__('Hover', 'addons-for-elementor-builder'), function ($obj, $opt) {
                 $cmbn_slctr = $opt[0] . ',' . $opt[1];
                 $this->CHelper->bg_grp_ctrl($obj, 'ddmdl_btn_bg_hvr', $cmbn_slctr, [], []);
                 $this->CHelper->clr($obj, 'ddmdl_btn_clr_hvr', $opt[0] . '>*,' . $opt[1] . '>*');
@@ -1010,7 +1010,7 @@ class LoginRegister extends Widget_Base
          *
          */
         $lr_box_slctr = '{{WRAPPER}} .afeb-lr-box';
-        $this->CHelper->add_stl_sctn($this, 'ss2', __('Form', 'addons-for-elementor-builder'), function ($obj, $opt) {
+        $this->CHelper->add_stl_sctn($this, 'ss2', esc_html__('Form', 'addons-for-elementor-builder'), function ($obj, $opt) {
             $this->CHelper->bg_grp_ctrl($obj, 'frm_bg', $opt[0], [], []);
             $this->CHelper->res_mar($obj, 'frm_mar', $opt[0]);
             $this->CHelper->res_pad($obj, 'frm_pad', $opt[0]);
@@ -1024,7 +1024,7 @@ class LoginRegister extends Widget_Base
          *
          */
         $lr_ffg_slctr = $lr_box_slctr . ' .afeb-lr-form-group';
-        $this->CHelper->add_stl_sctn($this, 'ss3', __('Form Fields Group', 'addons-for-elementor-builder'), function ($obj, $opt) {
+        $this->CHelper->add_stl_sctn($this, 'ss3', esc_html__('Form Fields Group', 'addons-for-elementor-builder'), function ($obj, $opt) {
             $this->CHelper->bg_grp_ctrl($obj, 'ffg_bg', $opt[0], [], []);
             $this->CHelper->res_mar($obj, 'ffg_mar', $opt[0]);
             $this->CHelper->res_pad($obj, 'ffg_pad', $opt[0]);
@@ -1038,7 +1038,7 @@ class LoginRegister extends Widget_Base
          *
          */
         $lr_flbl_slctr = $lr_ffg_slctr . ' label';
-        $this->CHelper->add_stl_sctn($this, 'ss4', __('Form Labels', 'addons-for-elementor-builder'), function ($obj, $opt) {
+        $this->CHelper->add_stl_sctn($this, 'ss4', esc_html__('Form Labels', 'addons-for-elementor-builder'), function ($obj, $opt) {
             $this->CHelper->bg_clr($obj, 'flbl_bg', $opt[0]);
             $this->CHelper->clr($obj, 'flbl_clr', $opt[0]);
             $this->CHelper->typo($obj, 'flbl_typo', $opt[0]);
@@ -1054,7 +1054,7 @@ class LoginRegister extends Widget_Base
          *
          */
         $lr_ffb_slctr = $lr_ffg_slctr . ' .afeb-lr-form-control-box';
-        $this->CHelper->add_stl_sctn($this, 'ss5', __('Form Fields Box', 'addons-for-elementor-builder'), function ($obj, $opt) {
+        $this->CHelper->add_stl_sctn($this, 'ss5', esc_html__('Form Fields Box', 'addons-for-elementor-builder'), function ($obj, $opt) {
             $this->CHelper->bg_clr($obj, 'ffb_bg', $opt[0]);
             $this->CHelper->res_mar($obj, 'ffb_mar', $opt[0]);
             $this->CHelper->res_pad($obj, 'ffb_pad', $opt[0]);
@@ -1068,9 +1068,9 @@ class LoginRegister extends Widget_Base
          *
          */
         $lr_hlp_desc_slctr = $lr_flbl_slctr . ' .afeb-help-description';
-        $this->CHelper->add_stl_sctn($this, 'ss6', __('Help Description', 'addons-for-elementor-builder'), function ($obj, $opt) {
+        $this->CHelper->add_stl_sctn($this, 'ss6', esc_html__('Help Description', 'addons-for-elementor-builder'), function ($obj, $opt) {
             $this->CHelper->bg_clr($obj, 'hlpd_bg', $opt[0]);
-            $this->CHelper->clr($obj, 'hlpd_clr', $opt[0], __('Icon Color', 'addons-for-elementor-builder'));
+            $this->CHelper->clr($obj, 'hlpd_clr', $opt[0], esc_html__('Icon Color', 'addons-for-elementor-builder'));
             $this->CHelper->typo($obj, 'hlpd_typo', $opt[0]);
             $this->CHelper->res_mar($obj, 'hlpd_mar', $opt[0]);
             $this->CHelper->res_pad($obj, 'hlpd_pad', $opt[0]);
@@ -1083,7 +1083,7 @@ class LoginRegister extends Widget_Base
          *
          */
         $lr_hlp_desc_txt_slctr = $lr_flbl_slctr . ' .afeb-help-description-text';
-        $this->CHelper->add_stl_sctn($this, 'ss7', __('Help Description Text', 'addons-for-elementor-builder'), function ($obj, $opt) {
+        $this->CHelper->add_stl_sctn($this, 'ss7', esc_html__('Help Description Text', 'addons-for-elementor-builder'), function ($obj, $opt) {
             $this->CHelper->bg_clr($obj, 'hlpdt_bg', $opt[0]);
             $this->CHelper->clr($obj, 'hlpdt_clr', $opt[0]);
             $this->CHelper->typo($obj, 'hlpdt_typo', $opt[0]);
@@ -1099,7 +1099,7 @@ class LoginRegister extends Widget_Base
          *
          */
         $lr_rqrd_mrk_slctr = $lr_flbl_slctr . ' .afeb-requared-mark';
-        $this->CHelper->add_stl_sctn($this, 'ss8', __('Required Mark', 'addons-for-elementor-builder'), function ($obj, $opt) {
+        $this->CHelper->add_stl_sctn($this, 'ss8', esc_html__('Required Mark', 'addons-for-elementor-builder'), function ($obj, $opt) {
             $this->CHelper->clr($obj, 'rqrd_mrk_clr', $opt[0]);
             $this->CHelper->typo($obj, 'rqrd_mrk_typo', $opt[0]);
             $this->CHelper->res_mar($obj, 'rqrd_mrk_mar', $opt[0]);
@@ -1110,13 +1110,13 @@ class LoginRegister extends Widget_Base
          *
          */
         $lr_ffi_slctr = $lr_ffg_slctr . ' .afeb-lr-form-control-box .afeb-lr-form-icon';
-        $this->CHelper->add_stl_sctn($this, 'ss9', __('Form Fields Icons', 'addons-for-elementor-builder'), function ($obj, $opt) {
+        $this->CHelper->add_stl_sctn($this, 'ss9', esc_html__('Form Fields Icons', 'addons-for-elementor-builder'), function ($obj, $opt) {
             $this->CHelper->bg_clr($obj, 'ffi_bg', $opt[0]);
-            $this->CHelper->clr($obj, 'ffi_clr', $opt[0] . '>i,' . $opt[0] . '>svg', __('Icon Color', 'addons-for-elementor-builder'));
+            $this->CHelper->clr($obj, 'ffi_clr', $opt[0] . '>i,' . $opt[0] . '>svg', esc_html__('Icon Color', 'addons-for-elementor-builder'));
             $slctr = [$opt[0] => 'height: {{SIZE}}{{UNIT}};width: {{SIZE}}{{UNIT}}'];
-            $this->CHelper->res_sldr($obj, 'ffi_bx_size', __('Box Size', 'addons-for-elementor-builder'), $slctr, ['px' => ['min' => 20, 'max' => 100]], ['px']);
+            $this->CHelper->res_sldr($obj, 'ffi_bx_size', esc_html__('Box Size', 'addons-for-elementor-builder'), $slctr, ['px' => ['min' => 20, 'max' => 100]], ['px']);
             $slctr = [$opt[0] . '>i,' . $opt[0] . '>svg' => 'height: {{SIZE}}{{UNIT}};width: {{SIZE}}{{UNIT}}'];
-            $this->CHelper->res_sldr($obj, 'ffi_ic_size', __('Icon Size', 'addons-for-elementor-builder'), $slctr, ['px' => ['min' => 15, 'max' => 80]], ['px']);
+            $this->CHelper->res_sldr($obj, 'ffi_ic_size', esc_html__('Icon Size', 'addons-for-elementor-builder'), $slctr, ['px' => ['min' => 15, 'max' => 80]], ['px']);
             $this->CHelper->res_mar($obj, 'ffi_mar', $opt[0]);
             $this->CHelper->res_pad($obj, 'ffi_pad', $opt[0]);
             $this->CHelper->brdr($obj, 'ffi_brdr', $opt[0]);
@@ -1129,12 +1129,12 @@ class LoginRegister extends Widget_Base
          *
          */
         $lr_ffinpt_slctr = $lr_ffg_slctr . ' .afeb-lr-form-control-box input';
-        $this->CHelper->add_stl_sctn($this, 'ss10', __('Form Fields Input', 'addons-for-elementor-builder'), function ($obj, $opt) {
+        $this->CHelper->add_stl_sctn($this, 'ss10', esc_html__('Form Fields Input', 'addons-for-elementor-builder'), function ($obj, $opt) {
             $this->CHelper->bg_clr($obj, 'ffinpt_bg', $opt[0]);
             $this->CHelper->clr($obj, 'ffinpt_clr', $opt[0]);
-            $this->CHelper->clr($obj, 'ffinpt_phldr_clr', $opt[0] . '::placeholder', __('Placeholder Color', 'addons-for-elementor-builder'));
+            $this->CHelper->clr($obj, 'ffinpt_phldr_clr', $opt[0] . '::placeholder', esc_html__('Placeholder Color', 'addons-for-elementor-builder'));
             $this->CHelper->typo($obj, 'ffinpt_typo', $opt[0]);
-            $this->CHelper->typo($obj, 'ffinpt_plcdr_typo', $opt[0] . '::placeholder', __('Placeholder Typography', 'addons-for-elementor-builder'));
+            $this->CHelper->typo($obj, 'ffinpt_plcdr_typo', $opt[0] . '::placeholder', esc_html__('Placeholder Typography', 'addons-for-elementor-builder'));
             $this->CHelper->res_mar($obj, 'ffinpt_mar', $opt[0]);
             $this->CHelper->res_pad($obj, 'ffinpt_pad', $opt[0]);
             $this->CHelper->brdr($obj, 'ffinpt_brdr', $opt[0]);
@@ -1147,17 +1147,17 @@ class LoginRegister extends Widget_Base
          *
          */
         $lr_rmbr_slctr = $lr_box_slctr . ' .afeb-lr-form-remember-box';
-        $this->CHelper->add_stl_sctn($this, 'ss11', __('Remember Me', 'addons-for-elementor-builder'), function ($obj, $opt) {
+        $this->CHelper->add_stl_sctn($this, 'ss11', esc_html__('Remember Me', 'addons-for-elementor-builder'), function ($obj, $opt) {
             $slctr = $opt[0] . '>label::before';
             $aftr_slctr = $opt[0] . '>input[type=checkbox]:checked+label:after';
             $lbl_slctr = $opt[0] . '>label';
             $this->CHelper->bg_clr($obj, 'rmbr_bg', $slctr);
-            $this->CHelper->cstm_clr($obj, 'rmbr_brdr_clr', $slctr, 'border-color: {{VALUE}}', __('Border Color', 'addons-for-elementor-builder'));
-            $this->CHelper->cstm_clr($obj, 'rmbr_chk_clr', $aftr_slctr, 'border-color: {{VALUE}}', __('Check Mark Color', 'addons-for-elementor-builder'));
+            $this->CHelper->cstm_clr($obj, 'rmbr_brdr_clr', $slctr, 'border-color: {{VALUE}}', esc_html__('Border Color', 'addons-for-elementor-builder'));
+            $this->CHelper->cstm_clr($obj, 'rmbr_chk_clr', $aftr_slctr, 'border-color: {{VALUE}}', esc_html__('Check Mark Color', 'addons-for-elementor-builder'));
             $this->CHelper->clr($obj, 'rmbr_txt_clr', $lbl_slctr);
             $this->CHelper->typo($obj, 'rmbr_txt_typo', $lbl_slctr);
             $range = ['px' => ['min' => 2, 'max' => 15]];
-            $this->CHelper->sldr($obj, 'rmbr_gap', __('Gap', 'addons-for-elementor-builder'), [$slctr => 'margin-right: {{SIZE}}{{UNIT}}'], $range);
+            $this->CHelper->sldr($obj, 'rmbr_gap', esc_html__('Gap', 'addons-for-elementor-builder'), [$slctr => 'margin-right: {{SIZE}}{{UNIT}}'], $range);
             $this->CHelper->brdr_rdus($obj, 'rmbr_rdus', [$slctr => CHelper::FILL_BR_RADIUS], CHelper::BDSU);
         }, [$lr_rmbr_slctr], [], $this->signin_cndtn);
         /**
@@ -1166,18 +1166,18 @@ class LoginRegister extends Widget_Base
          *
          */
         $lr_lgnbtn_slctr = $lr_box_slctr . ' .afeb-lr-form-submit-box input[name="afeb-login-submit"]';
-        $this->CHelper->add_stl_sctn($this, 'ss12', __('Login Button', 'addons-for-elementor-builder'), function ($obj, $opt) {
+        $this->CHelper->add_stl_sctn($this, 'ss12', esc_html__('Login Button', 'addons-for-elementor-builder'), function ($obj, $opt) {
             $obj->start_controls_tabs('itms_stl_tbs');
             /**
              * Normal Tab
              */
-            $this->CHelper->add_tb($obj, 't1', __('Normal', 'addons-for-elementor-builder'), function ($obj, $opt) {
+            $this->CHelper->add_tb($obj, 't1', esc_html__('Normal', 'addons-for-elementor-builder'), function ($obj, $opt) {
                 $this->CHelper->bg_grp_ctrl($obj, 'lgnbtn_bg', $opt[0], [], []);
                 $this->CHelper->clr($obj, 'lgnbtn_clr', $opt[0]);
                 $this->CHelper->typo($obj, 'lgnbtn_typo', $opt[0]);
                 $slctr = [$opt[0] => 'width: {{SIZE}}{{UNIT}}'];
                 $range = ['px' => ['min'  => 0, 'max'  => 1000, 'step' => 5]];
-                $this->CHelper->res_sldr($obj, 'lgnbtn_wdt', __('Width', 'addons-for-elementor-builder'), $slctr, $range, CHelper::BDSU);
+                $this->CHelper->res_sldr($obj, 'lgnbtn_wdt', esc_html__('Width', 'addons-for-elementor-builder'), $slctr, $range, CHelper::BDSU);
                 $this->CHelper->res_mar($obj, 'lgnbtn_mar', $opt[0]);
                 $this->CHelper->res_pad($obj, 'lgnbtn_pad', $opt[0]);
                 $this->CHelper->brdr($obj, 'lgnbtn_brdr', $opt[0]);
@@ -1187,7 +1187,7 @@ class LoginRegister extends Widget_Base
             /**
              * Hover Tab
              */
-            $this->CHelper->add_tb($obj, 't2', __('Hover', 'addons-for-elementor-builder'), function ($obj, $opt) {
+            $this->CHelper->add_tb($obj, 't2', esc_html__('Hover', 'addons-for-elementor-builder'), function ($obj, $opt) {
                 $this->CHelper->bg_grp_ctrl($obj, 'lgnbtn_bg_hvr', $opt[0], [], []);
                 $this->CHelper->clr($obj, 'lgnbtn_clr_hvr', $opt[0]);
                 $this->CHelper->res_pad($obj, 'lgnbtn_pad_hvr', $opt[0]);
@@ -1203,18 +1203,18 @@ class LoginRegister extends Widget_Base
          *
          */
         $lr_regbtn_slctr = $lr_box_slctr . ' .afeb-lr-form-submit-box input[name="afeb-register-submit"]';
-        $this->CHelper->add_stl_sctn($this, 'ss13', __('Register Button', 'addons-for-elementor-builder'), function ($obj, $opt) {
+        $this->CHelper->add_stl_sctn($this, 'ss13', esc_html__('Register Button', 'addons-for-elementor-builder'), function ($obj, $opt) {
             $obj->start_controls_tabs('itms_stl_tbs_2');
             /**
              * Normal Tab
              */
-            $this->CHelper->add_tb($obj, 'reg_t1', __('Normal', 'addons-for-elementor-builder'), function ($obj, $opt) {
+            $this->CHelper->add_tb($obj, 'reg_t1', esc_html__('Normal', 'addons-for-elementor-builder'), function ($obj, $opt) {
                 $this->CHelper->bg_grp_ctrl($obj, 'regbtn_bg', $opt[0], [], []);
                 $this->CHelper->clr($obj, 'regbtn_clr', $opt[0]);
                 $this->CHelper->typo($obj, 'regbtn_typo', $opt[0]);
                 $slctr = [$opt[0] => 'width: {{SIZE}}{{UNIT}}'];
                 $range = ['px' => ['min'  => 0, 'max'  => 1000, 'step' => 5]];
-                $this->CHelper->res_sldr($obj, 'regbtn_wdt', __('Width', 'addons-for-elementor-builder'), $slctr, $range, CHelper::BDSU);
+                $this->CHelper->res_sldr($obj, 'regbtn_wdt', esc_html__('Width', 'addons-for-elementor-builder'), $slctr, $range, CHelper::BDSU);
                 $this->CHelper->res_mar($obj, 'regbtn_mar', $opt[0]);
                 $this->CHelper->res_pad($obj, 'regbtn_pad', $opt[0]);
                 $this->CHelper->brdr($obj, 'regbtn_brdr', $opt[0]);
@@ -1224,7 +1224,7 @@ class LoginRegister extends Widget_Base
             /**
              * Hover Tab
              */
-            $this->CHelper->add_tb($obj, 'reg_t2', __('Hover', 'addons-for-elementor-builder'), function ($obj, $opt) {
+            $this->CHelper->add_tb($obj, 'reg_t2', esc_html__('Hover', 'addons-for-elementor-builder'), function ($obj, $opt) {
                 $this->CHelper->bg_grp_ctrl($obj, 'regbtn_bg_hvr', $opt[0], [], []);
                 $this->CHelper->clr($obj, 'regbtn_clr_hvr', $opt[0]);
                 $this->CHelper->res_pad($obj, 'regbtn_pad_hvr', $opt[0]);
@@ -1240,12 +1240,12 @@ class LoginRegister extends Widget_Base
          *
          */
         $lr_lpfrm_lnk_slctr = $lr_box_slctr . ' .afeb-show-lp-form';
-        $this->CHelper->add_stl_sctn($this, 'ss14', __('Lost Password Link', 'addons-for-elementor-builder'), function ($obj, $opt) {
+        $this->CHelper->add_stl_sctn($this, 'ss14', esc_html__('Lost Password Link', 'addons-for-elementor-builder'), function ($obj, $opt) {
             $obj->start_controls_tabs('itms_stl_tbs_6');
             /**
              * Normal Tab
              */
-            $this->CHelper->add_tb($obj, 'lpfrm_t1', __('Normal', 'addons-for-elementor-builder'), function ($obj, $opt) {
+            $this->CHelper->add_tb($obj, 'lpfrm_t1', esc_html__('Normal', 'addons-for-elementor-builder'), function ($obj, $opt) {
                 $this->CHelper->bg_grp_ctrl($obj, 'lpfrm_lnk_bg', $opt[0], [], []);
                 $this->CHelper->clr($obj, 'lpfrm_lnk_clr', $opt[0]);
                 $this->CHelper->typo($obj, 'lpfrm_lnk_typo', $opt[0]);
@@ -1258,7 +1258,7 @@ class LoginRegister extends Widget_Base
             /**
              * Hover Tab
              */
-            $this->CHelper->add_tb($obj, 'lpfrm_t2', __('Hover', 'addons-for-elementor-builder'), function ($obj, $opt) {
+            $this->CHelper->add_tb($obj, 'lpfrm_t2', esc_html__('Hover', 'addons-for-elementor-builder'), function ($obj, $opt) {
                 $this->CHelper->bg_grp_ctrl($obj, 'lpfrm_lnk_bg_hvr', $opt[0], [], []);
                 $this->CHelper->clr($obj, 'lpfrm_lnk_clr_hvr', $opt[0]);
                 $this->CHelper->res_pad($obj, 'lpfrm_lnk_pad_hvr', $opt[0]);
@@ -1274,11 +1274,11 @@ class LoginRegister extends Widget_Base
          *
          */
         $err_msg_bx_slctr = $lr_box_slctr . ' .afeb-lr-form-err-box';
-        $this->CHelper->add_stl_sctn($this, 'ss15', __('Error Message Box', 'addons-for-elementor-builder'), function ($obj, $opt) {
+        $this->CHelper->add_stl_sctn($this, 'ss15', esc_html__('Error Message Box', 'addons-for-elementor-builder'), function ($obj, $opt) {
             $this->CHelper->raw_html(
                 $obj,
                 'err_msg_bx',
-                __('For a better view of the changes. You can enable the error message box preview mode from Content Tab » Validation Messages Section » Error Messages » Preview In Editor', 'addons-for-elementor-builder'),
+                esc_html__('For a better view of the changes. You can enable the error message box preview mode from Content Tab » Validation Messages Section » Error Messages » Preview In Editor', 'addons-for-elementor-builder'),
                 'elementor-panel-alert elementor-panel-alert-info',
                 ['err_msg_bx_prev!' => 'yes']
             );
@@ -1297,11 +1297,11 @@ class LoginRegister extends Widget_Base
          *
          */
         $succ_msg_bx_slctr = $lr_box_slctr . ' .afeb-lr-form-succ-box';
-        $this->CHelper->add_stl_sctn($this, 'ss16', __('Success Message Box', 'addons-for-elementor-builder'), function ($obj, $opt) {
+        $this->CHelper->add_stl_sctn($this, 'ss16', esc_html__('Success Message Box', 'addons-for-elementor-builder'), function ($obj, $opt) {
             $this->CHelper->raw_html(
                 $obj,
                 'succ_msg_bx',
-                __('For a better view of the changes. You can enable the success message box preview mode from Content Tab » Validation Messages Section » Success Messages » Preview In Editor', 'addons-for-elementor-builder'),
+                esc_html__('For a better view of the changes. You can enable the success message box preview mode from Content Tab » Validation Messages Section » Success Messages » Preview In Editor', 'addons-for-elementor-builder'),
                 'elementor-panel-alert elementor-panel-alert-info',
                 ['succ_msg_bx_prev!' => 'yes']
             );
