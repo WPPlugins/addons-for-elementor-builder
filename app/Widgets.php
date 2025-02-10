@@ -38,7 +38,7 @@ class Widgets extends Base
     private $assets;
 
     /**
-     * @var ControlsHelper
+     * @var CHelper
      */
     private $CHelper;
 
@@ -85,11 +85,19 @@ class Widgets extends Base
             ]
         );
 
+        $elements_manager->add_category(
+            'afeb_pro',
+            [
+                'title' => __('Vertex Addons Pro', 'addons-for-elementor-builder'),
+                'icon' => 'fa fa-plug',
+            ]
+        );
+
         do_action('afeb/widgets/after_register_categories', $elements_manager);
     }
 
     /**
-     * Register all widgets
+     * List of all widgets
      * 
      * @since 1.0.0
      * 
@@ -115,6 +123,10 @@ class Widgets extends Base
                 'title' => esc_html__('CountDown', 'addons-for-elementor-builder'),
                 'status' => 1
             ],
+            'Data_Table' => [
+                'title' => esc_html__('Data Table', 'addons-for-elementor-builder'),
+                'status' => 1
+            ],
             'Fancy_Text' => [
                 'title' => esc_html__('Fancy Text', 'addons-for-elementor-builder'),
                 'status' => 1
@@ -132,6 +144,14 @@ class Widgets extends Base
                 'title' => esc_html__('Login, Register', 'addons-for-elementor-builder'),
                 'status' => 1,
                 'nsp' => 1
+            ],
+            'Lottie' => [
+                'title' => esc_html__('Lottie', 'addons-for-elementor-builder'),
+                'status' => 1
+            ],
+            'Map' => [
+                'title' => esc_html__('Map', 'addons-for-elementor-builder'),
+                'status' => 1
             ],
             /*'Advanced_Menus' => [
                 'title' => esc_html__('Advanced Menus', 'addons-for-elementor-builder'),
@@ -151,6 +171,10 @@ class Widgets extends Base
                 'status' => 1,
                 'nsp' => 1
             ],*/
+            'Off_canvas' => [
+                'title' => esc_html__('Off canvas', 'addons-for-elementor-builder'),
+                'status' => 1
+            ],
             'Price_Box' => [
                 'title' => esc_html__('Price Box', 'addons-for-elementor-builder'),
                 'status' => 1,
@@ -314,7 +338,7 @@ class Widgets extends Base
         foreach ($widgets as $widget_key => $widget) {
             if (isset($widget['status']) && $widget['status'] == 1) {
                 if (isset($widget['nsp']) && trim($widget['nsp'])) {
-                    if ($widget['nsp'] == 1) $widget_key = str_replace('_', '', $widget_key) . '\\' . $widget_key;
+                    if ($widget['nsp'] == 1) $widget_key = str_replace('_', (!isset($widget['pro']) ? '' : '\\'), $widget_key) . '\\' . $widget_key;
                     else $widget_key = trim($widget['nsp']) . '\\' . $widget_key;
                 }
 
@@ -355,6 +379,30 @@ class Widgets extends Base
     }
 
     /**
+     * Content of feature request section
+     * 
+     * @since 1.2.0
+     * 
+     * @param object $helper
+     * @param object $widget
+     */
+    public function request_feature_section($helper, $widget)
+    {
+        $helper->raw_html($widget, 'feature_request', sprintf(
+            '<div class="afeb-feature-request-box">' .
+                '<img src="%s" alt="%s">' .
+                '<span>%s</span>' .
+                '<a class="afeb-link" href="%s" target="_blank">%s <i class="fa fa-cubes"></i><a>' .
+                '<div>',
+            esc_url($helper->assets_url('img/dashboard-support-feedback-bg.svg')),
+            esc_html__('Request a feature', 'addons-for-elementor-builder'),
+            esc_html__('Missing an option, need a new widget, or have a feature idea? Feel free to share it with us.', 'addons-for-elementor-builder'),
+            esc_url(Base::AFEB_URL . '/support?hs_ticket_category=FEATURE_REQUEST#form'),
+            esc_html__('Request New Feature', 'addons-for-elementor-builder')
+        ));
+    }
+
+    /**
      * Add feature request section in all widgets
      * 
      * @since 1.0.1
@@ -363,20 +411,33 @@ class Widgets extends Base
      */
     public function add_request_feature_section($widget)
     {
-        $this->CHelper->add_cnt_sctn($widget, 'ranf', __('Request a New Feature', 'addons-for-elementor-builder'), function ($obj) {
-            $this->CHelper->raw_html($obj, 'feature_request', sprintf(
-                '<div class="afeb-feature-request-box">' .
-                    '<img src="%s" alt="%s">' .
-                    '<span>%s</span>' .
-                    '<a class="afeb-link" href="%s" target="_blank">%s <i class="fa fa-cubes"></i><a>' .
-                    '<div>',
-                esc_url($this->assets_url('img/dashboard-support-feedback-bg.svg')),
-                esc_html__('Request a feature', 'addons-for-elementor-builder'),
-                esc_html__('Missing an option, need a new widget, or have a feature idea? Feel free to share it with us.', 'addons-for-elementor-builder'),
-                esc_url(Base::AFEB_URL . '/road-map'),
-                esc_html__('Request New Feature', 'addons-for-elementor-builder')
-            ));
+        $this->CHelper->add_cnt_sctn($widget, 'ranf', esc_html__('Request a New Feature', 'addons-for-elementor-builder'), function ($obj) {
+            $this->request_feature_section($this->CHelper, $obj);
         });
+    }
+
+    /**
+     * Content of bug report section
+     * 
+     * @since 1.2.0
+     * 
+     * @param object $helper
+     * @param object $widget
+     */
+    public function bug_report_section($helper, $widget)
+    {
+        $helper->raw_html($widget, 'bug_report', sprintf(
+            '<div class="afeb-bug-report-box">' .
+                '<img src="%s" alt="%s">' .
+                '<span>%s</span>' .
+                '<a class="afeb-link" href="%s" target="_blank">%s <i class="fa fa-bug"></i><a>' .
+                '<div>',
+            esc_url($helper->assets_url('img/dashboard-support-feedback-bg.svg')),
+            esc_html__('Report a Bug', 'addons-for-elementor-builder'),
+            esc_html__('Is there an issue? Please report it to us so we can fix it in the next version of the plugin.', 'addons-for-elementor-builder'),
+            esc_url(Base::AFEB_URL . '/support?hs_ticket_category=PRODUCT_ISSUE#form'),
+            esc_html__('Report Now', 'addons-for-elementor-builder')
+        ));
     }
 
     /**
@@ -388,19 +449,8 @@ class Widgets extends Base
      */
     public function add_bug_report_section($widget)
     {
-        $this->CHelper->add_cnt_sctn($widget, 'rab', __('Report a Bug', 'addons-for-elementor-builder'), function ($obj) {
-            $this->CHelper->raw_html($obj, 'bug_report', sprintf(
-                '<div class="afeb-bug-report-box">' .
-                    '<img src="%s" alt="%s">' .
-                    '<span>%s</span>' .
-                    '<a class="afeb-link" href="%s" target="_blank">%s <i class="fa fa-bug"></i><a>' .
-                    '<div>',
-                esc_url($this->assets_url('img/dashboard-support-feedback-bg.svg')),
-                esc_html__('Report a Bug', 'addons-for-elementor-builder'),
-                esc_html__('Is there an issue? Please report it to us so we can fix it in the next version of the plugin.', 'addons-for-elementor-builder'),
-                esc_url(Base::AFEB_URL . '/support#form'),
-                esc_html__('Report Now', 'addons-for-elementor-builder')
-            ));
+        $this->CHelper->add_cnt_sctn($widget, 'rab', esc_html__('Report a Bug', 'addons-for-elementor-builder'), function ($obj) {
+            $this->bug_report_section($this->CHelper, $obj);
         });
     }
 
@@ -456,12 +506,13 @@ class Widgets extends Base
             ];
         }
 
-        $options[] = esc_html__('None', 'addons-for-elementor-builder');
         $saved_templates = get_posts($args);
 
         foreach ($saved_templates as $post) {
             $options[$post->ID] = $post->post_title;
         }
+
+        $options[-1] = esc_html__('Select Template', 'addons-for-elementor-builder');
 
         return $options;
     }
@@ -496,7 +547,7 @@ class Widgets extends Base
     }
 
     /**
-     * Get the settings of a Elementor widget
+     * Get the settings of an Elementor widget
      * 
      * @since 1.0.0
      * 

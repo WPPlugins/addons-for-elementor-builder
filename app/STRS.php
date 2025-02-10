@@ -21,17 +21,41 @@ class STRS
      * 
      * @param string $key
      *
-     * @return array
+     * @return string
      */
     public static function msgs($key = '')
     {
         $output = apply_filters('afeb/strs/msgs', [
             /* translators: %s is replaced with "PRO" */
             'use_pro' => __('To use this feature, Please upgrade the plugin to the %s version', 'addons-for-elementor-builder'),
-            'no_itm' => __('Unfortunately, there is no item to display', 'addons-for-elementor-builder')
+            'no_itm' => __('Unfortunately, there is no item to display', 'addons-for-elementor-builder'),
+            'tmplt_desc' => __('Using this control, you can select a pre-built Elementor template to display in the off-canvas menu, or you can create your custom template using the Elementor template builder first and then select that template for this section', 'addons-for-elementor-builder'),
+            'btn_err' => __('You cannot add a repeated button. Please modify it to another button or delete it', 'addons-for-elementor-builder'),
+            'new_rw' => __('You must start a new row, Please change the action to "Start New Row"', 'addons-for-elementor-builder'),
+            'new_cel' => __('You must add a new cell, Please change the action to "Add New Cell"', 'addons-for-elementor-builder'),
+            'dsbl_api_ky' => __('The API key is disabled in the editor. To view changes with the API key, use the preview mode', 'addons-for-elementor-builder')
         ]);
 
-        return isset($output[$key]) ? esc_html($output[$key]) : false;
+        return isset($output[$key]) ? esc_html($output[$key]) : '';
+    }
+
+    /**
+     * Get a label
+     * 
+     * @since 1.2.0
+     * 
+     * @param string $key
+     *
+     * @return string
+     */
+    public static function lbls($key = '')
+    {
+        $output = apply_filters('afeb/strs/lbls', [
+            'clr' => __('Color', 'addons-for-elementor-builder'),
+            'tmplt' => __('Template', 'addons-for-elementor-builder')
+        ]);
+
+        return isset($output[$key]) ? esc_html($output[$key]) : '';
     }
 
     /**
@@ -40,7 +64,7 @@ class STRS
      * @param int $index
      * @param bool $lower
      *
-     * @return array
+     * @return string
      */
     public static function key_words($index, $lower = true)
     {
@@ -73,7 +97,7 @@ class STRS
             'Zero'
         ]);
 
-        return isset($output[$index]) ? ($lower ? strtolower($output[$index]) : $output[$index]) : false;
+        return isset($output[$index]) ? ($lower ? strtolower($output[$index]) : $output[$index]) : '';
     }
 
     /**

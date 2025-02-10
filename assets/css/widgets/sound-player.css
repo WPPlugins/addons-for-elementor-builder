@@ -74,9 +74,9 @@
     width: 37%
 }
 
-.afeb-sound-player-1 .afeb-sound-cols-none-buttons .afeb-sound-timer-wrap {
+/*.afeb-sound-player-1 .afeb-sound-cols-none-buttons .afeb-sound-timer-wrap {
     width: 62%
-}
+}*/
 
 .afeb-sound-player-1 .afeb-sound-buttons-wrap {
     text-align: center
@@ -222,13 +222,14 @@
     display: inline-block;
     height: 40px;
     margin-top: -7px;
+    position: relative;
     width: 40px
 }
 
 .afeb-sound-player-1 .afeb-sound-control-btn.afeb-sound-btn-playing svg {
     height: 20px;
     left: 50%;
-    position: relative;
+    position: absolute;
     top: 50%;
     -webkit-transform: translate(-50%, -50%);
     transform: translate(-50%, -50%);
@@ -579,7 +580,7 @@
     animation: .35s infinite afeb_horizontal_shaking
 }
 
-@media screen and (max-width:1100px) {
+@media screen and (max-width:992px) {
     .afeb-sound-player-1 .afeb-sound-timer-wrap {
         width: 50%
     }
@@ -592,12 +593,13 @@
         width: 31%
     }
 
-    .afeb-sound-player-1 .afeb-sound-cover-wrap .afeb-sound-cover {
-        height: 100px
+    .afeb-sound-player-1 .afeb-sound-cover-wrap {
+        width: 16%;
     }
 
-    .afeb-sound-player-1 .afeb-sound-cols-none-buttons .afeb-sound-timer-wrap {
-        width: 62%
+    .afeb-sound-player-1 .afeb-sound-cover-wrap .afeb-sound-cover {
+        height: 70px;
+        width: 70px
     }
 }
 
@@ -606,19 +608,19 @@
     .afeb-sound-player-1 .afeb-sound-cols,
     .afeb-sound-player-1 .afeb-sound-cols-none-buttons .afeb-sound-cols {
         box-shadow: none;
-        border-radius: 7px;
-        color: #fff;
+        border-radius: 10px;
         padding: 12px;
         width: 100%
     }
 
-    .afeb-sound-player-content {
+    .afeb-has-sound {
         padding: 10px
     }
 
     .afeb-sound-player-1 .afeb-sound-cover-wrap .afeb-sound-cover {
-        border-radius: 10px;
-        height: 250px
+        height: 120px;
+        margin: 20px auto;
+        width: 120px;
     }
 
     .afeb-sound-player-1 .afeb-sound-player-playlist .afeb-sound-playlist-item a {

@@ -46,7 +46,10 @@ $widgets = new Widgets();
                 <div class="afeb-box-header">
                     <img src="<?php echo esc_url($this->assets_url('img/widgets/' . strtolower(str_replace('_', '-', $widget_key)) . '.svg')); ?>" alt="<?php echo (isset($widget['title']) && trim($widget['title'])) ? esc_attr(trim($widget['title'])) : ''; ?>">
                     <h2 class="afeb-element-search-text">
-                        <?php echo isset($widget['title']) && trim($widget['title']) ? esc_html(trim($widget['title'])) : ''; ?>
+                        <?php
+                        $title = isset($widget['title']) && trim($widget['title']) ? trim($widget['title']) : '';
+                        echo esc_html($title);
+                        ?>
                     </h2>
                     <div class="afeb-element-status <?php echo intval($widget['status']) != 1 ? 'afeb-element-status-deactive' : ''; ?>"></div>
                 </div>

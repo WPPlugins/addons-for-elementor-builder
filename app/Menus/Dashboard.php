@@ -76,7 +76,6 @@ class Dashboard extends Menus
      * Dashboard menu HTML output
      * 
      * @since 1.0.0
-     * @access public
      */
     public function output()
     {
@@ -99,6 +98,8 @@ class Dashboard extends Menus
             add_action('admin_enqueue_scripts', function () {
                 $this->assets->normalize_style();
                 $this->assets->fontawesome_style();
+                $this->assets->jq_dialog_style();
+                wp_enqueue_script('jquery-effects-scale');
                 $this->assets->component_script();
             });
 
@@ -135,15 +136,15 @@ class Dashboard extends Menus
 
         // phpcs:ignore WordPress.Security.NonceVerification.Missing
         if (isset($_POST['afeb_active_extensions'])) $this->save_extensions();
+
+        // phpcs:ignore WordPress.Security.NonceVerification.Missing
+        if (isset($_POST['afeb_settings'])) $this->save_settings();
     }
 
     /**
      * Save widget section changes
      * 
      * @since 1.0.0
-     * @access public
-     * 
-     * @return string
      */
     public function save_widgets()
     {
@@ -174,9 +175,6 @@ class Dashboard extends Menus
      * Save 3rdpt widget section changes
      * 
      * @since 1.0.2
-     * @access public
-     * 
-     * @return string
      */
     public function save_3rdpt_widgets()
     {
@@ -207,9 +205,6 @@ class Dashboard extends Menus
      * Save extensions section changes
      * 
      * @since 1.0.3
-     * @access public
-     * 
-     * @return string
      */
     public function save_extensions()
     {
@@ -232,6 +227,28 @@ class Dashboard extends Menus
 
         delete_option('afeb-extensions-status');
         $update_option = update_option('afeb-extensions-status', $filter_val);
+        if ($update_option) Helper::admin_notice(esc_html__('Changes saved successfully.', 'addons-for-elementor-builder'), 'success', true);
+        else Helper::admin_notice(esc_html__('There was a problem when saving the changes.', 'addons-for-elementor-builder'), 'error', true);
+    }
+
+    /**
+     * Save settings section changes
+     * 
+     * @since 1.2.0
+     */
+    public function save_settings()
+    {
+        // phpcs:ignore WordPress.Security.NonceVerification.Missing
+        if (empty($_POST['afeb-settings-nonce']))
+            Helper::admin_notice(esc_html__('The submitted form is not secure, Nonce is not set.', 'addons-for-elementor-builder'), 'error', true);
+
+        if (!wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['afeb-settings-nonce'])), 'afeb-settings-action'))
+            Helper::admin_notice(esc_html__('Security token did not match.', 'addons-for-elementor-builder'), 'error', true);
+
+        $post_settings = isset($_POST['afeb_settings']) && is_array($_POST['afeb_settings']) ? map_deep($_POST['afeb_settings'], 'intval') : [];
+
+        delete_option('afeb-settings');
+        $update_option = update_option('afeb-settings', $post_settings);
         if ($update_option) Helper::admin_notice(esc_html__('Changes saved successfully.', 'addons-for-elementor-builder'), 'success', true);
         else Helper::admin_notice(esc_html__('There was a problem when saving the changes.', 'addons-for-elementor-builder'), 'error', true);
     }

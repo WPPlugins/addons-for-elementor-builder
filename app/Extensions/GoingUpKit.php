@@ -18,7 +18,7 @@ if (!defined('ABSPATH')) {
 class GoingUpKit extends Tab_Base
 {
     /**
-     * @var ControlsHelper
+     * @var CHelper
      */
     private $CHelper;
 
@@ -75,9 +75,9 @@ class GoingUpKit extends Tab_Base
             $cndtn = ['afeb_gup' => 'yes'];
             $this->CHelper->yn_swtchr($obj, 'afeb_gup', __('Enable Scroll To Top', 'addons-for-elementor-builder'));
             $this->CHelper->chse($obj, 'afeb_gup_sh', '', ['active' => []], ['div.afeb-gotop' => 'display: flex;z-index: 999999'], 1, 'active', $cndtn);
-            $this->CHelper->icn($obj, 'afeb_gup_ic', 'fas fa-angle-up', 'fa-solid', '', 0, 0, $cndtn);
+            $this->CHelper->icn($obj, 'afeb_gup_ic', 'fas fa-angle-up', 'fa-solid', '', 1, 0, $cndtn);
             $this->CHelper->sh_swtchr($obj, 'afeb_gup_ttl_sh', __('Show Title', 'addons-for-elementor-builder'), '', $cndtn);
-            $this->CHelper->txt($obj, 'afeb_gup_ttl', esc_html__('Title', 'addons-for-elementor-builder'), esc_html__('Back To Top', 'addons-for-elementor-builder'), esc_html__('e.g. Back To Top', 'addons-for-elementor-builder'), 1, ['afeb_gup' => 'yes', 'afeb_gup_ttl_sh' => 'yes']);
+            $this->CHelper->txt($obj, 'afeb_gup_ttl', esc_html__('Title', 'addons-for-elementor-builder'), esc_html__('Back To Top', 'addons-for-elementor-builder'), esc_html__('e.g. Back To Top', 'addons-for-elementor-builder'), 'lblk', ['afeb_gup' => 'yes', 'afeb_gup_ttl_sh' => 'yes']);
 
             $slctr = '.afeb-gotop-btn';
             $obj->start_controls_tabs('itms_stl_tbs');

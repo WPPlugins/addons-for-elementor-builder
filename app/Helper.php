@@ -76,11 +76,10 @@ class Helper extends Base
 
     /**
      * Check if elementor edit mode or not
-     * 
+     *
+     * @return bool
      * @since 1.0.3
-     * 
-     * @param string $plugin
-     * @param string $plugin_path
+     *
      */
     public static function is_edit_mode()
     {
@@ -101,6 +100,10 @@ class Helper extends Base
     {
         global $afeb_elementor_settings;
         $return = '';
+
+        // Elementor Not Installed
+        if (!class_exists(Plugin::class)) return $return;
+
         if (!isset($afeb_elementor_settings['kit_settings'])) {
             $kit = Plugin::$instance->documents->get(Plugin::$instance->kits_manager->get_active_id(), false);
             $afeb_elementor_settings['kit_settings'] = $kit->get_settings();
@@ -110,6 +113,21 @@ class Helper extends Base
             $return = $afeb_elementor_settings['kit_settings'][$setting_id];
 
         return apply_filters('afeb/elementor/settings/' . $setting_id, $return);
+    }
+
+    /**
+     * Get elementor template type
+     * 
+     * @since 1.2.0
+     * 
+     * @param string $id
+     * 
+     * @return string
+     */
+    public static function get_elementor_template_type($id)
+    {
+        $post_meta = get_post_meta($id);
+        return !empty($post_meta['_elementor_template_type'][0]) ? $post_meta['_elementor_template_type'][0] : '';
     }
 
     /**
@@ -183,17 +201,17 @@ class Helper extends Base
      * 
      * @param callback $callback
      * @param array $array
-     * @param string $seperator
+     * @param string $separator
      * @param string $path
      * 
      * @return array
      */
-    public static function array_map_recursive($callback, $array, $seperator = '_', $path = '')
+    public function array_map_recursive($callback, $array, $separator = '_', $path = '')
     {
         $output = [];
 
-        if (!trim($seperator)) {
-            $seperator = '_';
+        if (!trim($separator)) {
+            $separator = '_';
         }
         if (!isset($array_base)) {
             $array_base = $array;
@@ -201,17 +219,17 @@ class Helper extends Base
 
         foreach ($array as $key => $value) {
             if (is_array($value)) {
-                $path .= "{$key}$seperator";
-                $check_path = $this->check_array_path($array_base, $path, $seperator);
+                $path .= "{$key}$separator";
+                $check_path = $this->check_array_path($array_base, $path, $separator);
 
                 if (!$check_path['success']) {
-                    $invalid_path = explode($seperator, substr($path, 0, -1));
+                    $invalid_path = explode($separator, substr($path, 0, -1));
                     $index = (array_search($check_path['value'], $invalid_path) - 1);
                     unset($invalid_path[$index]);
-                    $path = implode($seperator, $invalid_path) . $seperator;
+                    $path = implode($separator, $invalid_path) . $separator;
                 }
 
-                $output[$key] = $this->array_map_recursive($callback, $value, $seperator, $path);
+                $output[$key] = $this->array_map_recursive($callback, $value, $separator, $path);
             } else {
                 $output[$key] = $callback($value, $key, "{$path}{$key}");
             }
@@ -227,14 +245,14 @@ class Helper extends Base
      * 
      * @param array $array
      * @param string $path
-     * @param string $seperator
+     * @param string $separator
      * 
      * @return array
      */
-    public function check_array_path($array, $path = '', $seperator = '_')
+    public function check_array_path($array, $path = '', $separator = '_')
     {
         $i = 1;
-        $path = explode($seperator, $path);
+        $path = explode($separator, $path);
 
         if (!trim(end($path))) {
             $path = array_slice($path, 0, (count($path) - 1));
@@ -243,10 +261,10 @@ class Helper extends Base
         foreach ($path as $path_key => $path_value) {
             if (isset($array[$path_value])) {
                 if ($i == count($path)) {
-                    return array(
+                    return [
                         'success' => true,
                         'value' => $path_value
-                    );
+                    ];
                 } else if (is_array($array[$path_value])) {
                     $array = $array[$path_value];
                 } else {
@@ -329,9 +347,9 @@ class Helper extends Base
      * Retrieves the terms in a given taxonomy or list of taxonomies
      * 
      * @since 1.0.5
-     * 
+     *
      * @param string $id
-     * 
+     *
      * @return string
      */
     public static function get_page_as_element($id = '')
@@ -339,33 +357,186 @@ class Helper extends Base
         $id = intval($id);
         $status = get_post_status($id);
 
-        if (! $status || $status === 'inherit' || is_page($id)) return;
+        if (! $status || $status === 'inherit' || is_page($id)) return '';
 
         // Elementor
         if (get_post_meta($id, '_elementor_edit_mode', true) && did_action('elementor/loaded'))
-            return \Elementor\Plugin::instance()->frontend->get_builder_content($id, (isset($_GET['elementor-preview']) ? false : true));
+            return \Elementor\Plugin::instance()->frontend->get_builder_content($id, !isset($_GET['elementor-preview']));
 
-        $output = get_post_field('post_content', $id);
+        return get_post_field('post_content', $id);
+    }
+
+    /**
+     * Add new items to the array
+     * 
+     * @since 1.2.0
+     * 
+     * @param array $array
+     * @param array|string $new_data
+     * @param string $type
+     * 
+     * @return array
+     */
+    public static function new_array_items($array = [], $new_data = [], $type = 'prepend'): array
+    {
+        $output = [];
+        if (!empty($new_data)) {
+            if (!is_array($new_data)) {
+                switch ($new_data) {
+                    case 'all':
+                        $output[''] = esc_html__('All', 'addons-for-elementor-builder');
+                        break;
+                    case 'non':
+                        $output[''] = esc_html__('None', 'addons-for-elementor-builder');
+                        break;
+                    case 'spt':
+                        $output[''] = esc_html__('Select Post Type', 'addons-for-elementor-builder');
+                        break;
+                    case 'stg':
+                        $output[''] = esc_html__('Select Tag', 'addons-for-elementor-builder');
+                        break;
+                    case 'sct':
+                        $output[''] = esc_html__('Select Category', 'addons-for-elementor-builder');
+                        break;
+                }
+            }
+        }
+
+        $output = $type == 'prepend' ? array_merge($array, $output) : array_merge($output, $array);
 
         return $output;
     }
 
     /**
-     * Retrieves the terms in a given taxonomy or list of taxonomies
+     * Get post types options list
      * 
-     * @since 1.0.2
+     * @since 1.2.0
+     * 
+     * @param array $exclude
+     *
+     * @return array
+     */
+    public static function get_post_types($exclude = []): array
+    {
+        $post_types = get_post_types(['public' => true], 'objects');
+        $post_types_output = self::new_array_items([], 'spt');
+
+        if (empty($post_types))
+            return $post_types_output;
+
+        foreach ($post_types as $slug => $post_type)
+            $post_types_output[$slug] = $post_type->label;
+
+        return array_diff_key($post_types_output, $exclude);
+    }
+
+    /**
+     * Returns all custom taxonomies
+     * 
+     * @since 1.2.0
+     *
+     * @return array
+     */
+    public static function get_taxonomies(): array
+    {
+        $taxonomies = get_taxonomies([
+            'public'   => true,
+            '_builtin' => false
+        ], 'objects');
+
+        $taxonomies_output = [];
+
+        if (empty($taxonomies))
+            return $taxonomies_output;
+
+        foreach ($taxonomies as $slug => $tax)
+            $taxonomies_output[$slug] = $tax->label;
+
+        return $taxonomies_output;
+    }
+
+    /**
+     * Get taxonomies by post type
+     * 
+     * @since 1.2.0
+     * 
+     * @param boolean $post_type
+     *
+     * @return array
+     */
+    public static function get_taxonomies_by_post_type($post_type = false): array
+    {
+        $taxonomies = get_object_taxonomies($post_type, 'objects');
+
+        $post_type_taxonomies = wp_filter_object_list($taxonomies, [
+            'public'            => true,
+            'show_in_nav_menus' => true,
+        ]);
+
+        return $post_type_taxonomies;
+    }
+
+    /**
+     * Get posts by type
+     * 
+     * @since 1.2.0
+     * 
+     * @param string $type
+     * @param array|string $prepend
+     * @param array $args
+     *
+     * @return array
+     */
+    public static function get_posts_by_type($type, $prepend = 'all', $args = []): array
+    {
+        $defaults = [
+            'post_type' => $type,
+            'posts_per_page' => -1,
+            'ignore_sticky_posts' => true,
+            'suppress_filters' => false,
+            'post_status' => ['publish']
+        ];
+
+        $parsed_args = wp_parse_args($args, $defaults);
+        $posts = get_posts($parsed_args);
+        $posts_output = self::new_array_items([], $prepend);
+
+        if (!empty($posts)) {
+            foreach ($posts as $post)
+                $posts_output[$post->ID] = $post->post_title;
+        }
+
+        return $posts_output;
+    }
+
+    /**
+     * Retrieves the terms by Tax
+     * 
+     * @since 1.2.0
+     * 
+     * @param string $tax
+     * @param string $query
+     * @param array $ids
      * 
      * @return array
      */
-    public static function terms()
+    public static function get_terms_by_tax($tax, $query = '', $ids = []): array
     {
-        $terms = [];
-        foreach (get_terms() as $term) {
-            $taxonomy = get_taxonomy($term->taxonomy);
-            if (isset($taxonomy->object_type)) {
-                $terms[$term->term_id] = $term->name . ' (' . $taxonomy->object_type[0] . ')';
-            }
+        $terms = get_terms([
+            'taxonomy' => $tax,
+            'hide_empty' => false,
+            'name__like' => $query,
+            'include' => $ids
+        ]);
+        $prpnd = ($tax == 'category') ? 'sct' : ($tax == 'post_tag' ? 'stg' : '');
+        $terms_output = self::new_array_items([], $prpnd);
+
+        if (!empty($terms)) {
+            foreach ($terms as $term)
+                $terms_output[$term->term_id] = $term->name;
         }
+
+        return $terms_output;
     }
 
     /**
@@ -380,14 +551,11 @@ class Helper extends Base
      */
     public static function contains($haystack = '', $search = [])
     {
-        if ($haystack):
-            foreach ((array) $search as $item):
-                if ($item && strpos((string) $haystack, (string) $item) !== false):
-                    return 1;
-                    break;
-                endif;
-            endforeach;
-        endif;
+        if ($haystack) {
+            foreach ((array) $search as $item) {
+                if ($item && strpos((string) $haystack, (string) $item) !== false) return 1;
+            }
+        }
 
         return null;
     }
@@ -469,26 +637,6 @@ class Helper extends Base
         wp_reset_postdata();
 
         return $users;
-    }
-
-    /**
-     * Gets a list of post type object for group control query post types
-     * 
-     * @since 1.0.7
-     * 
-     * @return array
-     */
-    public static function get_post_types()
-    {
-        $post_types = get_post_types(['public' => true], 'objects');
-        $post_types = array_column($post_types, 'label', 'name');
-
-        $exclude = [
-            'elementor_library' => '',
-            'attachment' => ''
-        ];
-
-        return array_diff_key($post_types, $exclude);
     }
 
     /**

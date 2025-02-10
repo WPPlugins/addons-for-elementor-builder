@@ -68,13 +68,13 @@ class DynamicSelect extends Base_Data_Control
 		<div class="elementor-control-field">
 			<label for="<?php echo esc_attr($control_uid); ?>" class="elementor-control-title">{{{ data.label }}}</label>
 			<div class="elementor-control-input-wrapper">
-				<# var multiple = ( data.multiple ) ? 'multiple' : ''; #>
-				<select id="<?php echo esc_attr($control_uid); ?>" class="elementor-control-type-afeb-dynamic-select" {{ multiple }} data-query-slug="{{ data.query_slug }}" data-setting="{{ data.name }}" data-rest-url="<?php echo esc_attr(get_rest_url() . 'afeb-api/v1/dynamic-select' . '/{{data.options}}/'); ?>"></select>
+				<# var multiple=( data.multiple ) ? 'multiple' : '' ; #>
+					<select id="<?php echo esc_attr($control_uid); ?>" class="elementor-control-type-afeb-dynamic-select" {{ multiple }} data-query-slug="{{ data.query_slug }}" data-setting="{{ data.name }}" data-rest-url="<?php echo esc_attr(get_rest_url() . 'afeb-api/v1/dynamic-select' . '/{{data.options}}/'); ?>"></select>
 			</div>
 		</div>
 		<# if ( data.description ) { #>
 			<div class="elementor-control-field-description">{{{ data.description }}}</div>
-		<# } #>
-<?php
+			<# } #>
+		<?php
 	}
 }

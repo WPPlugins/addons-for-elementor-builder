@@ -14,6 +14,10 @@
     background-image: url("../../img/widgets/countdown.svg")
 }
 
+.afeb-iconsvg-datatable::before {
+    background-image: url("../../img/widgets/data-table.svg")
+}
+
 .afeb-iconsvg-fancy-text::before {
     background-image: url("../../img/widgets/fancy-text.svg")
 }
@@ -34,12 +38,24 @@
     background-image: url("../../img/widgets/login-register.svg")
 }
 
+.afeb-iconsvg-lottie::before {
+    background-image: url("../../img/widgets/lottie.svg")
+}
+
+.afeb-iconsvg-map::before {
+    background-image: url("../../img/widgets/map.svg")
+}
+
 .afeb-iconsvg-news-ticker::before {
     background-image: url("../../img/widgets/news-ticker.svg")
 }
 
 .afeb-iconsvg-notice-box::before {
     background-image: url("../../img/widgets/notice-box.svg")
+}
+
+.afeb-iconsvg-offcanvas:before {
+    background-image: url("../../img/widgets/off-canvas.svg")
 }
 
 .afeb-iconsvg-posts-grid:before {
@@ -59,8 +75,7 @@
 }
 
 .afeb-iconsvg-tabs:before {
-    background-image: url("../../img/widgets/tabs.svg");
-
+    background-image: url("../../img/widgets/tabs.svg")
 }
 
 .afeb-iconsvg-testimonial-carousel:before {

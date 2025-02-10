@@ -26,7 +26,7 @@ class Accordion extends Widget_Base
     private $assets;
 
     /**
-     * @var ControlsHelper
+     * @var CHelper
      */
     private $CHelper;
 
@@ -187,7 +187,7 @@ class Accordion extends Widget_Base
          */
         $this->CHelper->add_cnt_sctn($this, 'cs2', esc_html__('Items', 'addons-for-elementor-builder'), function ($obj) {
             $this->CHelper->yn_swtchr($obj, 'def_act_itm', __('Default Active Item', 'addons-for-elementor-builder'));
-            $this->CHelper->num($obj, 'def_itm_num', __('Item Number', 'addons-for-elementor-builder'), 1, null, null, 1, '', 0, ['def_act_itm' => 'yes']);
+            $this->CHelper->num($obj, 'def_itm_num', __('Item Number', 'addons-for-elementor-builder'), 1, null, null, 1, '', '', ['def_act_itm' => 'yes']);
         });
         do_action('afeb/widget/content/after_render_content_section', $this);
         /**

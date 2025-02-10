@@ -4,8 +4,8 @@ Donate link: https://webilia.com/
 Tags: elementor, elementor page builder, elementor addons, elementor widget, elementor extensions
 Requires at least: 4.0.0
 Requires PHP: 7.0
-Tested up to: 6.6.2
-Stable tag: 1.1.2
+Tested up to: 6.7
+Stable tag: 1.2.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -38,15 +38,19 @@ Vertex Addons For Elementor Builder is designed to enhance your page-building ex
 == Widgets ==
 
 Accordion Widget
+Advanced DataTable Widget
+Advanced Map Widget (Google Maps and OpenStreetMap)
 Alert Box Widget
 Breadcrumb Widget
 Countdown Widget
 Fancy Text Widget
 Hotspot Widget
 Login, Register Widget
+Lottie Widget
 Information Box Widget
 News Ticker Widget
 Notice Box Widget
+Offcanvas Menu Widget (Sidebar Menu)
 Price Box Widget
 Search Input Widget
 Sound Player Widget
@@ -59,6 +63,10 @@ Timeline Widget
 *  Custom CSS/JS: Easily add custom CSS or JavaScript to extend functionality.
 *  Wrapper Link: Wrap entire sections or widgets in clickable links.
 *  Scroll to Top: Add a smooth scroll-to-top button to improve user experience.
+
+== Other Features ==
+
+*  Advanced Popup Builder
 
 == What's Needed? ==
 1.  Elementor Free Version: You'll need the free version of Elementor to use this plugin.
@@ -106,11 +114,22 @@ Currently, Vertex Addons is designed for Elementor, but we plan to expand to oth
 
 == Changelog ==
 
+= 1.2.0 =
+* Added : Advanced Popup Builder
+* Added : Advanced DataTable Widget
+* Added : Off-Canvas Widget
+* Added : Advanced Map Widget (Google Maps and OpenStreetMap)
+* Added : Popup Builder
+* Added : Lottie Widget
+* Added : Settings Tab
+* Fixed : Fixing responsive display issues in the audio player widget.
+* Fixed : Icon display problem in the scroll-to-top extension.
+
 = 1.1.2 =
-* Fixed compatibility with PHP 7.
+* Fixed : Compatibility with PHP 7.
 
 = 1.1.1 =
-* Added tabs widget.
+* Added : Tabs Widget
 
 = 1.1.0 =
 * Enhanced the speed and security of existing features.

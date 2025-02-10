@@ -110,7 +110,7 @@ class Form extends Base
         $select = str_replace('#data#', $data, $select);
         $select = str_replace('#options#', $options_render, $select);
 
-        return $select;
+        echo $select;
     }
 
     /**

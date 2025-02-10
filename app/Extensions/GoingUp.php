@@ -27,7 +27,7 @@ class GoingUp extends Extensions
     private $assets;
 
     /**
-     * @var ControlsHelper
+     * @var CHelper
      */
     private $CHelper;
 

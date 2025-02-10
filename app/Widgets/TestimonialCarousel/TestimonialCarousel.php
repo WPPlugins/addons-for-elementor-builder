@@ -28,7 +28,7 @@ class TestimonialCarousel extends Widget_Base
     private $assets;
 
     /**
-     * @var ControlsHelper
+     * @var CHelper
      */
     private $CHelper;
 
@@ -125,7 +125,7 @@ class TestimonialCarousel extends Widget_Base
             $ea = str_replace('https://', '', Base::AFEB_URL);
             $this->CHelper->txt($items, 'itm_site_nm', __('Site Name', 'addons-for-elementor-builder'), $ea, sprintf("%s $ea", esc_html__('e.g.', 'addons-for-elementor-builder')));
             $this->CHelper->sh_swtchr($items, 'sh_rate', __('Show Rate', 'addons-for-elementor-builder'), 1);
-            $this->CHelper->num($items, 'rate', __('Rate', 'addons-for-elementor-builder'), 1, 5, 0.1, 5, '', 0, ['sh_rate' => 'yes']);
+            $this->CHelper->num($items, 'rate', __('Rate', 'addons-for-elementor-builder'), 1, 5, 0.1, 5, '', '', ['sh_rate' => 'yes']);
             $this->CHelper->sh_swtchr($items, 'sh_rate_num', __('Show Number', 'addons-for-elementor-builder'), 1);
             $options = [];
             for ($i = 0; $i < 4; $i++) $options[$i] = [

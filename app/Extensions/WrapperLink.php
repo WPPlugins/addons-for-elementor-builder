@@ -19,7 +19,7 @@ if (!defined('ABSPATH')) {
 class WrapperLink
 {
     /**
-     * @var ControlsHelper
+     * @var CHelper
      */
     private $CHelper;
 

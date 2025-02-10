@@ -25,7 +25,7 @@ class Timeline extends Widget_Base
     private $assets;
 
     /**
-     * @var ControlsHelper
+     * @var CHelper
      */
     private $CHelper;
 
@@ -112,7 +112,7 @@ class Timeline extends Widget_Base
         $time_line_slctr = '{{WRAPPER}} .afeb-timeline {{CURRENT_ITEM}} ';
         $this->CHelper->add_cnt_sctn($this, 'cs1', esc_html__('Timeline', 'addons-for-elementor-builder'), function ($obj, $opt) {
             $items = new Repeater();
-            $this->CHelper->txt($items, 'tl_date', __('Date', 'addons-for-elementor-builder'), __('15 Dec', 'addons-for-elementor-builder'), '', 1, ['tl_sh_date' => 'yes']);
+            $this->CHelper->txt($items, 'tl_date', __('Date', 'addons-for-elementor-builder'), __('15 Dec', 'addons-for-elementor-builder'), '', 'lblk', ['tl_sh_date' => 'yes']);
             $this->CHelper->icn($items, 'tl_ic', 'fa fa-bookmark', 'fa-solid', '', 1);
             $this->CHelper->txt_area($items, 'tl_ttl', esc_html__('Title', 'addons-for-elementor-builder'), esc_html__('Lorem Ipsum', 'addons-for-elementor-builder'));
             $this->CHelper->wysiwyg($items, 'tl_txt', __('Text', 'addons-for-elementor-builder'), CHelper::$LIM, __('Write description text here', 'addons-for-elementor-builder'));

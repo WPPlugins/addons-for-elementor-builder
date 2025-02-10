@@ -29,7 +29,7 @@ class Tabs extends Widget_Base
     private $assets;
 
     /**
-     * @var ControlsHelper
+     * @var CHelper
      */
     private $CHelper;
 
@@ -120,9 +120,9 @@ class Tabs extends Widget_Base
             $this->CHelper->hddn($items, 'tb_ic_typ', '', 'none');
             $this->CHelper->hddn($items, 'tb_ic', '', '');
             $txt = esc_html__('Tab Title', 'addons-for-elementor-builder');
-            $this->CHelper->txt($items, 'tb_ttl', esc_html__('Title', 'addons-for-elementor-builder'), $txt, $txt, 1);
+            $this->CHelper->txt($items, 'tb_ttl', esc_html__('Title', 'addons-for-elementor-builder'), $txt, $txt, 'lblk');
             $this->CHelper->hddn($items, 'tb_cnt_typ');
-            $this->CHelper->wysiwyg($items, 'tb_cnt', esc_html__('Content', 'addons-for-elementor-builder'), CHelper::$LIM, '', 0, ['tb_cnt_typ' => '']);
+            $this->CHelper->wysiwyg($items, 'tb_cnt', esc_html__('Content', 'addons-for-elementor-builder'), CHelper::$LIM, '', '', ['tb_cnt_typ' => '']);
             $this->CHelper->rptr($obj, 'tbil', $items->get_controls(), [
                 'tb_ttl' => esc_html__('Tab1', 'addons-for-elementor-builder')
             ], 'tb_ttl');

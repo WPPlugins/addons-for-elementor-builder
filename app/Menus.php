@@ -3,6 +3,7 @@
 namespace AFEB;
 
 use AFEB\Menus\Dashboard;
+use AFEB\PostTypes\Popup;
 
 if (!defined('ABSPATH')) {
     exit;
@@ -73,6 +74,8 @@ class Menus extends Base
         add_submenu_page(self::MENUS_SLUG, esc_html__('Widgets', 'addons-for-elementor-builder'), esc_html__('Widgets', 'addons-for-elementor-builder'), 'manage_options', 'admin.php?page=' . self::MENUS_SLUG . '&tab=widgets', '', '30.3');
         if (count($widgets->trdpt_widgets()) > 0) add_submenu_page(self::MENUS_SLUG, esc_html__('3rd Party Widgets', 'addons-for-elementor-builder'), esc_html__('3rd Party Widgets', 'addons-for-elementor-builder'), 'manage_options', 'admin.php?page=' . self::MENUS_SLUG . '&tab=3rdpt-widgets', '', '40.3');
         add_submenu_page(self::MENUS_SLUG, esc_html__('Extensions', 'addons-for-elementor-builder'), esc_html__('Extensions', 'addons-for-elementor-builder'), 'manage_options', 'admin.php?page=' . self::MENUS_SLUG . '&tab=extensions', '', '50.3');
+        add_submenu_page(self::MENUS_SLUG, esc_html__('Settings', 'addons-for-elementor-builder'), esc_html__('Settings', 'addons-for-elementor-builder'), 'manage_options', 'admin.php?page=' . self::MENUS_SLUG . '&tab=settings', '', '60.3');
+        add_submenu_page(self::MENUS_SLUG, esc_html__('Popup', 'addons-for-elementor-builder'), esc_html__('Popup', 'addons-for-elementor-builder'), 'manage_options', 'edit.php?post_type=' . Popup::POPUP_POST_TYPE, '', '80.3');
         // add_submenu_page(self::MENUS_SLUG, esc_html__('Go Pro', 'addons-for-elementor-builder'), esc_html__('Go Pro', 'addons-for-elementor-builder'), 'manage_options', 'admin.php?page=' . self::MENUS_SLUG . '&tab=go-pro', '', '60.3');
     }
 
@@ -92,6 +95,7 @@ class Menus extends Base
             if (isset($_GET['tab']) && $_GET['tab'] == 'widgets') $submenu_file = 'admin.php?page=afeb&tab=widgets';
             if (isset($_GET['tab']) && $_GET['tab'] == '3rdpt-widgets') $submenu_file = 'admin.php?page=afeb&tab=3rdpt-widgets';
             if (isset($_GET['tab']) && $_GET['tab'] == 'extensions') $submenu_file = 'admin.php?page=afeb&tab=extensions';
+            if (isset($_GET['tab']) && $_GET['tab'] == 'settings') $submenu_file = 'admin.php?page=afeb&tab=settings';
             if (isset($_GET['tab']) && $_GET['tab'] == 'go-pro') $submenu_file = 'admin.php?page=afeb&tab=go-pro';
 
             $parent_file = self::MENUS_SLUG;

@@ -2,16 +2,14 @@
 
 namespace AFEB;
 
+if (!defined('ABSPATH')) exit;
+
 use AFEB\Controls\DynamicSelect\DynamicSelectAPI;
 use AFEB\Plugin\Hooks;
 
-if (!defined('ABSPATH')) {
-    exit;
-}
-
 /**
  * Main "Vertex Addons for Elementor" Class
- * 
+ *
  * @class "Vertex Addons for Elementor"
  * @version 1.0.0
  */
@@ -19,30 +17,30 @@ final class Vertex_Addons_For_Elementor
 {
     /**
      * Plugin Version
-     * 
+     *
      * @since 1.0.0
-     * 
+     *
      * @var string
      */
-    public $version = '1.1.2';
+    public $version = '1.2.0';
 
     /**
      * The single instance of the class
-     * 
+     *
      * @since 1.0.0
-     * 
-     * @var AFEB
+     *
+     * @var Vertex_Addons_For_Elementor
      */
     protected static $instance = null;
 
     /**
      * Main "Vertex Addons for Elementor" Instance
-     * 
+     *
      * Ensures only one instance of "Vertex Addons for Elementor" is loaded or can be loaded
-     * 
+     *
+     * @return Vertex_Addons_For_Elementor
      * @since 1.0.0
-     * 
-     * @return AFEB
+     *
      */
     public static function instance()
     {
@@ -57,32 +55,10 @@ final class Vertex_Addons_For_Elementor
     }
 
     /**
-     * Disable class cloning and throw an error on object clone
-     * 
-     * @since 1.0.0
-     */
-    public function __clone()
-    {
-        // Cloning instances of class is forbidden
-        _doing_it_wrong(__FUNCTION__, esc_html__('Forbidden', 'addons-for-elementor-builder'), '1.0.0');
-    }
-
-    /**
-     * Disable un-serializing of the class
-     * 
-     * @since 1.0.0
-     */
-    public function __wakeup()
-    {
-        // Un-serializing instances of the class is forbidden
-        _doing_it_wrong(__FUNCTION__, esc_html__('Forbidden', 'addons-for-elementor-builder'), '1.0.0');
-    }
-
-    /**
      * "Vertex Addons for Elementor" Constructor
-     * 
+     *
      * Initializing plugin
-     * 
+     *
      * @since 1.0.0
      */
     protected function __construct()
@@ -95,9 +71,9 @@ final class Vertex_Addons_For_Elementor
 
     /**
      * "Vertex Addons for Elementor" constants
-     * 
+     *
      * Define plugin constants
-     * 
+     *
      * @since 1.0.0
      */
     private function constants()
@@ -125,53 +101,50 @@ final class Vertex_Addons_For_Elementor
 
     /**
      * "Vertex Addons for Elementor" Vendor DIR
-     * 
+     *
      * Libraries needed for the plugin
-     * 
+     *
      * @since 1.0.0
      */
     public function autoload()
     {
-        require_once 'vendor/autoload.php';
+        require_once AFEB_ABSPATH . '/vendor/autoload.php';
     }
 
     /**
      * Initialize The Plugin
-     * 
+     *
      * @since 1.0.0
      */
     private function init()
     {
         Hooks::instance();
-        $ajax = new Ajax();
-        $assets = new Assets();
-        $i18n = new I18n();
-        $dynamic_select = new DynamicSelectAPI();
-        $controls = new Controls();
-        $widgets = new Widgets();
-        $extensions = new Extensions();
-        $handler = new Handler();
-        // $advanced_menu = new AdvancedMenu();
 
-        $ajax->init();
-        $assets->init();
-        $i18n->init();
-        $dynamic_select->init();
-        $controls->init();
-        $widgets->init();
-        $extensions->init();
-        $handler->init();
-        // $advanced_menu->init();
+        (new Ajax())->init();
+        (new Assets())->init();
+        (new I18n())->init();
+        (new DynamicSelectAPI())->init();
+        (new Controls())->init();
+        (new Documents())->init();
+        (new Widgets())->init();
+        (new Extensions())->init();
+        (new Handler())->init();
+        (new PostTypes())->init();
+        // (new AdvancedMenu())->init();
 
         if (is_admin()) {
-            $menus = new Menus();
-            $menus->init();
+            (new Menus())->init();
         }
 
-        $rewrite_rules = new RewriteRules();
-        $rewrite_rules->flush();
+        (new RewriteRules())->flush();
     }
 
+    /**
+     * AFEB Class Actions
+     *
+     * @since 1.0.0
+     * @access public
+     */
     public function actions()
     {
         $base = new Base();
@@ -181,11 +154,11 @@ final class Vertex_Addons_For_Elementor
 
 /**
  * Main instance of "Vertex Addons for Elementor"
- * 
+ *
  * Returns the main instance of "Vertex Addons for Elementor" to prevent the need to use globals
  *
+ * @return Vertex_Addons_For_Elementor
  * @since 1.0.0
- * @return AFEB
  */
 function vertex_addons_for_elementor()
 {

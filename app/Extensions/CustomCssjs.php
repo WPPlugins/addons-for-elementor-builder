@@ -13,7 +13,7 @@ if (!defined('ABSPATH')) {
 
 /**
  * "Vertex Addons for Elementor" CustomCssjs Extension Class
- * 
+ *
  * @class CustomCssjs
  * @version 1.0.3
  */
@@ -25,7 +25,7 @@ class CustomCssjs
     private $assets;
 
     /**
-     * @var ControlsHelper
+     * @var CHelper
      */
     private $CHelper;
 
@@ -36,7 +36,7 @@ class CustomCssjs
 
     /**
      * CustomCssjs Constructor
-     * 
+     *
      * @since 1.0.3
      */
     public function __construct()
@@ -49,12 +49,12 @@ class CustomCssjs
 
     /**
      * CustomCssjs Class Actions
-     * 
+     *
      * @since 1.0.3
      */
     public function actions()
     {
-        add_action('elementor/documents/register_controls', [$this, 'register_controls'], 10);
+        add_action('elementor/documents/register_controls', [$this, 'register_controls'], 11);
 
         add_action('wp_enqueue_scripts', [$this, 'header_style'], 999);
         add_action('wp_enqueue_scripts', [$this, 'header_script'], 999);
@@ -64,9 +64,8 @@ class CustomCssjs
     /**
      * Register CustomCssjs extension controls
      *
-     * @since 1.0.3
-     * 
      * @param object $obj
+     * @since 1.0.3
      */
     public function register_controls($obj)
     {
@@ -91,13 +90,16 @@ class CustomCssjs
 
     /**
      * Add custom style to header
-     * 
+     *
+     * @return void
      * @since 1.0.3
-     * 
-     * @return array
+     *
      */
     public function header_style()
     {
+        // Elementor Not Installed
+        if (!class_exists(Plugin::class)) return;
+
         if (Plugin::instance()->editor->is_edit_mode() || Plugin::instance()->preview->is_preview_mode()) return;
         $document = Plugin::instance()->documents->get(get_the_ID());
         if (!$document) return;
@@ -110,13 +112,16 @@ class CustomCssjs
 
     /**
      * Add custom script to header
-     * 
+     *
+     * @return void
      * @since 1.0.3
-     * 
-     * @return array
+     *
      */
     public function header_script()
     {
+        // Elementor Not Installed
+        if (!class_exists(Plugin::class)) return;
+
         if (Plugin::instance()->editor->is_edit_mode() || Plugin::instance()->preview->is_preview_mode()) return;
         $document = Plugin::instance()->documents->get(get_the_ID());
         if (!$document) return;
@@ -129,13 +134,16 @@ class CustomCssjs
 
     /**
      * Add custom script to footer
-     * 
+     *
+     * @return void
      * @since 1.0.3
-     * 
-     * @return array
+     *
      */
     public function footer_script()
     {
+        // Elementor Not Installed
+        if (!class_exists(Plugin::class)) return;
+
         if (Plugin::instance()->editor->is_edit_mode() || Plugin::instance()->preview->is_preview_mode()) return;
         $document = Plugin::instance()->documents->get(get_the_ID());
         if (!$document) return;

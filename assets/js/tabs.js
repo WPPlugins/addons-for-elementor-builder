@@ -59,6 +59,7 @@
 
 	jQuery(window).on('elementor/frontend/init', function () {
 		elementorFrontend.hooks.addAction('frontend/element_ready/afeb_tabs.default', afeb_widgetTabs);
+		elementorFrontend.hooks.addAction('frontend/element_ready/afebp_edd_tabs.default', afeb_widgetTabs);
 	});
 
 }(jQuery, window.elementorFrontend));

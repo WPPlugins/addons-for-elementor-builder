@@ -25,7 +25,7 @@ class FancyText extends Widget_Base
     private $assets;
 
     /**
-     * @var ControlsHelper
+     * @var CHelper
      */
     private $CHelper;
 
@@ -134,10 +134,10 @@ class FancyText extends Widget_Base
                 '|' => esc_html__('Pipe', 'addons-for-elementor-builder'),
                 'custom' => esc_html__('Custom', 'addons-for-elementor-builder')
             ], '_', ['efct' => 'type']);
-            $this->CHelper->txt($obj, 'ft_cstm_crsr_dai', __('Custom Cursor', 'addons-for-elementor-builder'), '', '', 0, ['efct' => 'type', 'ft_crsr' => 'custom']);
-            $this->CHelper->num($obj, 'ft_intrupt_tim', __('Interruption Time', 'addons-for-elementor-builder'), 100, 5000, 1, 1500, '', 0, ['efct' => 'type']);
-            $this->CHelper->num($obj, 'ft_rtt_1_intrupt', __('Interruption Time', 'addons-for-elementor-builder'), 1000, 8000, 1, 3000, '', 0, ['efct' => 'rotate-1']);
-            $this->CHelper->num($obj, 'ft_flng_intrupt_tim', __('Interruption Time', 'addons-for-elementor-builder'), 100, 5000, 1, 1500, '', 0, ['efct' => 'falling']);
+            $this->CHelper->txt($obj, 'ft_cstm_crsr', __('Custom Cursor', 'addons-for-elementor-builder'), '', '', 'dai', ['efct' => 'type', 'ft_crsr' => 'custom']);
+            $this->CHelper->num($obj, 'ft_intrupt_tim', __('Interruption Time', 'addons-for-elementor-builder'), 100, 5000, 1, 1500, '', '', ['efct' => 'type']);
+            $this->CHelper->num($obj, 'ft_rtt_1_intrupt', __('Interruption Time', 'addons-for-elementor-builder'), 1000, 8000, 1, 3000, '', '', ['efct' => 'rotate-1']);
+            $this->CHelper->num($obj, 'ft_flng_intrupt_tim', __('Interruption Time', 'addons-for-elementor-builder'), 100, 5000, 1, 1500, '', '', ['efct' => 'falling']);
             $this->HTML_TG = [
                 'h1' => 'H1',
                 'h2' => 'H2',
@@ -188,7 +188,7 @@ class FancyText extends Widget_Base
                     'class' => implode(' ', $classes),
                     'data-settings' => [
                         wp_json_encode([
-                            'crsr' => $settings['ft_crsr'] != 'custom' ? esc_attr($settings['ft_crsr']) : substr($settings['ft_cstm_crsr_dai'], 0, 1),
+                            'crsr' => $settings['ft_crsr'] != 'custom' ? esc_attr($settings['ft_crsr']) : substr($settings['ft_cstm_crsr'], 0, 1),
                             'intrupt_tim' => isset($settings['ft_intrupt_tim']) ? intval($settings['ft_intrupt_tim']) : 200,
                             'rtt_1_intrupt' => isset($settings['ft_rtt_1_intrupt']) ? intval($settings['ft_rtt_1_intrupt']) : 3000,
                             'flng_intrupt_tim' => isset($settings['ft_flng_intrupt_tim']) ? intval($settings['ft_flng_intrupt_tim']) : 1500
@@ -209,9 +209,9 @@ class FancyText extends Widget_Base
     protected function render()
     {
         $settings = $this->get_settings_for_display();
-        $tg = strtolower($settings['html_tg']);
+        $TG = strtolower($settings['html_tg']);
 ?>
-        <<?php echo esc_attr($this->HTML_TG[$tg]); ?> <?php $this->render_attrs($settings); ?>>
+        <<?php echo esc_attr($TG); ?> <?php $this->render_attrs($settings); ?>>
             <span class="afeb-fancy-prefix-text"><?php echo esc_html($settings['prfx_txt']); ?></span>
             <span class="afeb-fancy-text">
                 <?php
@@ -224,7 +224,7 @@ class FancyText extends Widget_Base
                 ?>
             </span>
             <span class="afeb-fancy-suffix-text"><?php echo esc_html($settings['sfx_txt']); ?></span>
-        </<?php echo esc_attr($this->HTML_TG[$tg]); ?>>
+        </<?php echo esc_attr($TG); ?>>
 <?php
     }
 }

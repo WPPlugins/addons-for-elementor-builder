@@ -7,6 +7,7 @@ use Elementor\Controls_Manager;
 use Elementor\Group_Control_Background;
 use Elementor\Group_Control_Border;
 use Elementor\Group_Control_Box_Shadow;
+use Elementor\Group_Control_Css_Filter;
 use Elementor\Group_Control_Image_Size;
 use Elementor\Group_Control_Typography;
 use Elementor\Utils;
@@ -90,20 +91,17 @@ class CHelper extends Helper
 	 * @since 1.0.1
 	 * 
 	 * @param array $args
-	 * @param array $condition
-	 * @param array $conditions
+	 * @param array $condition(s)
 	 */
 	public function set_conditions(
 		$args = [],
-		$condition = [],
 		$conditions = []
 	) {
-		if (is_array($condition) && count($condition) > 0) {
-			$args['condition'] = $condition;
+		if (is_array($conditions)) {
+			if (isset($conditions['nstd'])) $args['conditions'] = $conditions['nstd'];
+			else if (count($conditions) > 0) $args['condition'] = $conditions;
 		}
-		if (is_array($conditions) && count($conditions) > 0) {
-			$args['conditions'] = $conditions;
-		}
+
 		return $args;
 	}
 
@@ -204,6 +202,40 @@ class CHelper extends Helper
 		$widget->start_controls_section($id, [
 			'label' => $label,
 			'tab' => Controls_Manager::TAB_ADVANCED,
+			'condition' => $condition,
+			'conditions' => $conditions
+		]);
+		if ($call_back !== null) {
+			$call_back($widget, $options);
+		}
+		$widget->end_controls_section();
+	}
+
+	/**
+	 * Creates a new section for elementor setting
+	 * 
+	 * @since 1.2.0
+	 * 
+	 * @param object $widget
+	 * @param string $id
+	 * @param string $label
+	 * @param $call_back
+	 * @param array $options
+	 * @param array $condition
+	 * @param array $conditions
+	 */
+	public function add_set_sctn(
+		$widget,
+		$id = '',
+		$label = '',
+		$call_back = null,
+		$options = [],
+		$condition = [],
+		$conditions = []
+	) {
+		$widget->start_controls_section($id, [
+			'label' => $label,
+			'tab' => Controls_Manager::TAB_SETTINGS,
 			'condition' => $condition,
 			'conditions' => $conditions
 		]);
@@ -339,6 +371,38 @@ class CHelper extends Helper
 	}
 
 	/**
+	 * Displays an animation control
+	 * 
+	 * @since 1.2.0
+	 * 
+	 * @param object $widget
+	 * @param string $id
+	 * @param string $default
+	 * @param string $ad_conditions
+	 * @param array $conditions
+	 * @param array $more
+	 */
+	public function anim(
+		$widget,
+		$id = '',
+		$default = '',
+		$ad_conditions = '',
+		$conditions = [],
+		$more = []
+	) {
+		$args = [];
+		$args['type'] = Controls_Manager::ANIMATION;
+		if (!empty($default)) $args['default'] = $default;
+		if (strpos($ad_conditions, 'lbc') !== false) {
+			$args['label_block'] = true;
+		}
+		if (strpos($ad_conditions, 'frntnd') !== false) {
+			$args['frontend_available'] = true;
+		}
+		$widget->add_control($id, $this->set_conditions($args, $conditions));
+	}
+
+	/**
 	 * Displays a hover animation control
 	 * 
 	 * @since 1.0.1
@@ -397,7 +461,7 @@ class CHelper extends Helper
 	 * @param string $label
 	 * @param string $default
 	 * @param string $placeholder
-	 * @param int $label_block
+	 * @param string $ad_conditions
 	 * @param array $conditions
 	 */
 	public function bse_txt(
@@ -407,27 +471,20 @@ class CHelper extends Helper
 		$label = '',
 		$default = '',
 		$placeholder = '',
-		$label_block = 0,
+		$ad_conditions = '',
 		$conditions = []
 	) {
 		$args = [];
 		$args['label'] = $label;
-		$args['type'] = $type == 'text' ? Controls_Manager::TEXT : ($type == 'text_area' ? Controls_Manager::TEXTAREA : Controls_Manager::WYSIWYG);
-		if (!empty($default)) {
-			$args['default'] = $default;
-		}
-		if (!empty($placeholder)) {
-			$args['placeholder'] = $placeholder;
-		}
-		if ($label_block == 1) {
-			$args['label_block'] = true;
-		}
-		if (strpos($id, '_dnmc') !== false) {
-			$args['dynamic'] = ['active' => true];
-		}
-		if (strpos($id, '_dai') !== false) {
-			$args['ai'] = ['active' => false];
-		}
+		$args['type'] = $type == 'text' ?
+			Controls_Manager::TEXT : ($type == 'text_area' ? Controls_Manager::TEXTAREA : Controls_Manager::WYSIWYG);
+
+		if (!empty($default)) $args['default'] = $default;
+		if (!empty($placeholder)) $args['placeholder'] = $placeholder;
+		if (strpos($ad_conditions, 'lblk') !== false) $args['label_block'] = true;
+		if (strpos($ad_conditions, 'dnmc') !== false) $args['dynamic'] = ['active' => true];
+		if (strpos($ad_conditions, 'dai') !== false) $args['ai'] = ['active' => false];
+
 		$widget->add_control($id, $this->set_conditions($args, $conditions));
 	}
 
@@ -441,7 +498,7 @@ class CHelper extends Helper
 	 * @param string $label
 	 * @param string $default
 	 * @param string $placeholder
-	 * @param int $label_block
+	 * @param string $ad_conditions
 	 * @param array $conditions
 	 */
 	public function txt(
@@ -450,7 +507,7 @@ class CHelper extends Helper
 		$label = '',
 		$default = '',
 		$placeholder = '',
-		$label_block = 0,
+		$ad_conditions = '',
 		$conditions = []
 	) {
 		$this->bse_txt(
@@ -460,7 +517,7 @@ class CHelper extends Helper
 			$label,
 			$default,
 			$placeholder,
-			$label_block,
+			$ad_conditions,
 			$conditions
 		);
 	}
@@ -475,7 +532,7 @@ class CHelper extends Helper
 	 * @param string $label
 	 * @param string $default
 	 * @param string $placeholder
-	 * @param int $label_block
+	 * @param string $ad_conditions
 	 * @param array $conditions
 	 */
 	public function txt_area(
@@ -484,7 +541,7 @@ class CHelper extends Helper
 		$label = '',
 		$default = '',
 		$placeholder = '',
-		$label_block = 0,
+		$ad_conditions = '',
 		$conditions = []
 	) {
 		$this->bse_txt(
@@ -494,7 +551,7 @@ class CHelper extends Helper
 			$label,
 			$default,
 			$placeholder,
-			$label_block,
+			$ad_conditions,
 			$conditions
 		);
 	}
@@ -509,7 +566,7 @@ class CHelper extends Helper
 	 * @param string $label
 	 * @param string $default
 	 * @param string $placeholder
-	 * @param int $label_block
+	 * @param string $ad_conditions
 	 * @param array $conditions
 	 */
 	public function wysiwyg(
@@ -518,7 +575,7 @@ class CHelper extends Helper
 		$label = '',
 		$default = '',
 		$placeholder = '',
-		$label_block = 0,
+		$ad_conditions = '',
 		$conditions = []
 	) {
 		$this->bse_txt(
@@ -528,7 +585,7 @@ class CHelper extends Helper
 			$label,
 			$default,
 			$placeholder,
-			$label_block,
+			$ad_conditions,
 			$conditions
 		);
 	}
@@ -546,7 +603,7 @@ class CHelper extends Helper
 	 * @param float $step
 	 * @param string $default
 	 * @param string $placeholder
-	 * @param int $label_block
+	 * @param string $ad_conditions
 	 * @param array $conditions
 	 */
 	public function num(
@@ -558,30 +615,19 @@ class CHelper extends Helper
 		$step = null,
 		$default = '',
 		$placeholder = '',
-		$label_block = 0,
+		$ad_conditions = '',
 		$conditions = []
 	) {
 		$args = [];
 		$args['label'] = $label;
 		$args['type'] = Controls_Manager::NUMBER;
-		if ($min !== null) {
-			$args['min'] = $min;
-		}
-		if ($max !== null) {
-			$args['max'] = $max;
-		}
-		if ($step !== null) {
-			$args['step'] = $step;
-		}
-		if (!empty($default)) {
-			$args['default'] = $default;
-		}
-		if (!empty($placeholder)) {
-			$args['placeholder'] = $placeholder;
-		}
-		if ($label_block == 1) {
-			$args['label_block'] = true;
-		}
+		if ($min !== null) $args['min'] = $min;
+		if ($max !== null) $args['max'] = $max;
+		if ($step !== null) $args['step'] = $step;
+		if (!empty($default)) $args['default'] = $default;
+		if (!empty($placeholder)) $args['placeholder'] = $placeholder;
+		if (strpos($ad_conditions, 'lblk') !== false) $args['label_block'] = true;
+
 		$widget->add_control($id, $this->set_conditions($args, $conditions));
 	}
 
@@ -1034,15 +1080,15 @@ class CHelper extends Helper
 		$media_types = []
 	) {
 		$args = [];
-		$args['label'] = !empty($label) ? $label : __('Image', 'addons-for-elementor-builder');
+		$args['label'] = !empty($label) ? $label : esc_html__('Image', 'addons-for-elementor-builder');
 		$args['type'] = Controls_Manager::MEDIA;
 		$args['default'] = ['url' => !empty($default) ? $default : Utils::get_placeholder_image_src()];
-		if ($dynamic == 1) {
+		if ($dynamic == 1)
 			$args['dynamic'] = ['active' => true];
-		}
-		if (is_array($media_types) && count($media_types) > 0) {
+
+		if (is_array($media_types) && count($media_types) > 0)
 			$args['media_types'] = $media_types;
-		}
+
 		$widget->add_control($id, $this->set_conditions($args, $conditions));
 	}
 
@@ -1335,6 +1381,7 @@ class CHelper extends Helper
 	 * @param string $selector_value
 	 * @param string $label
 	 * @param string $default
+	 * @param array $conditions
 	 */
 	public function cstm_clr(
 		$widget,
@@ -1342,7 +1389,8 @@ class CHelper extends Helper
 		$selector = '',
 		$selector_value = '',
 		$label = '',
-		$default = ''
+		$default = '',
+		$conditions = []
 	) {
 		$selectors = [];
 		if (!empty($selector)) {
@@ -1353,7 +1401,8 @@ class CHelper extends Helper
 			$id,
 			$label,
 			$default,
-			$selectors
+			$selectors,
+			$conditions
 		);
 	}
 
@@ -1368,6 +1417,7 @@ class CHelper extends Helper
 	 * @param string $label
 	 * @param array $conditions
 	 * @param string $default
+	 * @param boolean $important
 	 */
 	public function clr(
 		$widget,
@@ -1375,13 +1425,17 @@ class CHelper extends Helper
 		$selector = '',
 		$label = '',
 		$conditions = [],
-		$default = ''
+		$default = '',
+		$important = true
 	) {
 		$label = !empty($label) ? $label : __('Text Color', 'addons-for-elementor-builder');
 		$selectors = [];
-		if (!empty($selector)) {
-			$selectors[$selector] = 'color: {{VALUE}};fill: {{VALUE}}';
-		}
+
+		if (!empty($selector))
+			$selectors[$selector] = 'color: {{VALUE}}' .
+				($important ? ' !important;' : ';') . 'fill: {{VALUE}}' .
+				($important ? ' !important;' : '');
+
 		$this->clr_pckr(
 			$widget,
 			$id,
@@ -1402,25 +1456,31 @@ class CHelper extends Helper
 	 * @param string $selector
 	 * @param string $default
 	 * @param string $label
+	 * @param array $conditions
+	 * @param boolean $important
 	 */
 	public function bg_clr(
 		$widget,
 		$id = '',
 		$selector = '',
 		$label = '',
-		$default = ''
+		$default = '',
+		$conditions = [],
+		$important = true
 	) {
-		$label = !empty($label) ? $label : __('Background Color', 'addons-for-elementor-builder');
+		$label = !empty($label) ? $label : esc_html__('Background Color', 'addons-for-elementor-builder');
 		$selectors = [];
-		if (!empty($selector)) {
-			$selectors[$selector] = 'background-color: {{VALUE}}';
-		}
+
+		if (!empty($selector))
+			$selectors[$selector] = 'background-color: {{VALUE}}' . ($important ? ' !important' : '');
+
 		$this->clr_pckr(
 			$widget,
 			$id,
 			$label,
 			$default,
-			$selectors
+			$selectors,
+			$conditions
 		);
 	}
 
@@ -1435,6 +1495,7 @@ class CHelper extends Helper
 	 * @param array $types
 	 * @param array $exclude
 	 * @param array $conditions
+	 * @param array $more
 	 */
 	public function bg_grp_ctrl(
 		$widget,
@@ -1442,7 +1503,8 @@ class CHelper extends Helper
 		$selector = '',
 		$types = [],
 		$exclude = [],
-		$conditions = []
+		$conditions = [],
+		$more = []
 	) {
 		$args = [];
 		$args['name'] = $id;
@@ -1456,6 +1518,9 @@ class CHelper extends Helper
 			$args['exclude'] = $exclude;
 		} else {
 			$args['exclude'] = ['image'];
+		}
+		if (is_array($more) && count($more) > 0) {
+			$args = array_merge($args, $more);
 		}
 		$widget->add_group_control(Group_Control_Background::get_type(), $this->set_conditions($args, $conditions));
 	}
@@ -1512,6 +1577,30 @@ class CHelper extends Helper
 		}
 		$args['label'] = !empty($label) ? $label : __('Box Shadow', 'addons-for-elementor-builder');
 		$widget->add_group_control(Group_Control_Box_Shadow::get_type(), $this->set_conditions($args, $conditions));
+	}
+
+	/**
+	 * displays sliders fields to define the values of different CSS filters
+	 * 
+	 * @since 1.2.0
+	 * 
+	 * @param object $widget
+	 * @param string $id
+	 * @param string $selector
+	 * @param array $conditions
+	 */
+	public function cs_fltr(
+		$widget,
+		$id = '',
+		$selector = '',
+		$conditions = []
+	) {
+		$args = [];
+		$args['name'] = $id;
+		if (!empty($selector)) {
+			$args['selector'] = $selector;
+		}
+		$widget->add_group_control(Group_Control_Css_Filter::get_type(), $this->set_conditions($args, $conditions));
 	}
 
 	/**
@@ -1675,6 +1764,7 @@ class CHelper extends Helper
 	 * @param array $selectors_dictionary
 	 * @param string $prefix_class
 	 * @param int $responsive
+	 * @param string $ad_conditions
 	 */
 	public function slct(
 		$widget,
@@ -1686,7 +1776,8 @@ class CHelper extends Helper
 		$selectors = [],
 		$selectors_dictionary = [],
 		$prefix_class = '',
-		$responsive = 0
+		$responsive = 0,
+		$ad_conditions = ''
 	) {
 		$args = [];
 		$args['label'] = $label;
@@ -1694,9 +1785,7 @@ class CHelper extends Helper
 		if (is_array($options) && count($options) > 0) {
 			$args['options'] = Helper::fhook($options, $id, $widget);
 		}
-		if (!empty($default)) {
-			$args['default'] = $default;
-		}
+		$args['default'] = $default;
 		if (is_array($selectors) && count($selectors) > 0) {
 			$args['selectors'] = $selectors;
 		}
@@ -1704,7 +1793,7 @@ class CHelper extends Helper
 			$args['selectors_dictionary'] = $selectors_dictionary;
 		}
 		if (!empty($prefix_class)) $args['prefix_class'] = $prefix_class;
-		if (strpos($id, '_lbc') !== false) {
+		if (strpos($id, '_lbc') !== false || strpos($ad_conditions, 'lbc') !== false) {
 			$args['label_block'] = true;
 		}
 		if ($responsive == 0) {

@@ -1,5 +1,6 @@
 div[class*=afeb_icn_tb_cntrl] .elementor-control-type-tab::before,
-i[class^=afeb-icon]:after {
+i[class^=afeb-icon]:after,
+i[class^=afebp-icon]:after {
     font-weight: 400;
     font-style: normal;
     font-variant: normal;
@@ -8,11 +9,14 @@ i[class^=afeb-icon]:after {
 }
 
 [class*=afeb-icon],
-[class^=afeb-icon] {
+[class*=afebp-icon],
+[class^=afeb-icon],
+[class^=afebp-icon] {
     font-size: 100px
 }
 
-i[class^=afeb-icon]:after {
+i[class^=afeb-icon]:after,
+i[class^=afebp-icon]:after {
     background-color: #92003b;
     border-radius: 2px;
     color: #fff;
@@ -29,7 +33,9 @@ i[class^=afeb-icon]:after {
 }
 
 [class*=afeb-iconsvg]:before,
-[class^=afeb-iconsvg]:before {
+[class*=afebp-iconsvg]:before,
+[class^=afeb-iconsvg]:before,
+[class^=afebp-iconsvg]:before {
     background-size: contain;
     background-color: transparent;
     background-position: center;
@@ -45,20 +51,24 @@ i[class^=afeb-icon]:after {
 }
 
 #elementor-navigator [class*=afeb-iconsvg]:before,
-#elementor-navigator [class^=afeb-iconsvg]:before {
+#elementor-navigator [class*=afebp-iconsvg]:before,
+#elementor-navigator [class^=afeb-iconsvg]:before,
+#elementor-navigator [class^=afebp-iconsvg]:before {
     margin: 0 5px;
     width: 16px
 }
 
 #elementor-panel-page-menu [class*=afeb_],
-#elementor-panel-page-menu [class*=afeb_] {
-    position: relative;
+#elementor-panel-page-menu [class*=afebp_] {
+    position: relative
 }
 
-[class*=afeb-ext]:before,
-[class^=afeb-ext]:before,
 #elementor-panel-page-menu [class*=afeb_]:before,
-#elementor-panel-page-menu [class*=afeb_]:before {
+#elementor-panel-page-menu [class*=afebp_]:before,
+[class*=afeb-ext]:before,
+[class*=afebp-ext]:before,
+[class^=afeb-ext]:before,
+[class^=afebp-ext]:before {
     background-color: #92003b;
     border-radius: 50px;
     color: #fff;
@@ -75,8 +85,8 @@ i[class^=afeb-icon]:after {
 }
 
 #elementor-panel-page-menu [class*=afeb_]:before,
-#elementor-panel-page-menu [class*=afeb_]:before {
-    top: 7px;
+#elementor-panel-page-menu [class*=afebp_]:before {
+    top: 7px
 }
 
 .elementor-control-image-selector-wrapper input[type=radio] {
@@ -104,12 +114,12 @@ i[class^=afeb-icon]:after {
 
 .afeb-metro_type .elementor-image-selector-label {
     height: 38px;
-    width: 38px;
+    width: 38px
 }
 
 .afeb-list_type .elementor-image-selector-label {
     height: 50px;
-    width: 50px;
+    width: 50px
 }
 
 .elementor-control-image-selector-wrapper input:checked+.elementor-image-selector-label {
@@ -173,13 +183,13 @@ i[class^=afeb-icon]:after {
     transition: .25s ease-in-out
 }
 
-.elementor-control-psitn,
 .elementor-control-afeb_gup_sh,
 .elementor-control-content .elementor-control-position,
 .elementor-control-lgn_itms_rpt .elementor-button-wrapper,
 .elementor-control-lgn_itms_rpt .elementor-control-lgn_itms,
 .elementor-control-lgn_itms_rpt .elementor-repeater-tool-duplicate,
-.elementor-control-lgn_itms_rpt .elementor-repeater-tool-remove {
+.elementor-control-lgn_itms_rpt .elementor-repeater-tool-remove,
+.elementor-control-psitn {
     display: none !important;
     position: fixed !important;
     z-index: -99 !important
@@ -216,20 +226,36 @@ div[class*=afeb_icn_tb_cntrl] .elementor-control-content .elementor-panel-tab-he
     width: fit-content
 }
 
+.elementor-control-pge_tb_frst::before {
+    content: '\e8bf'
+}
+
+.elementor-control-pge_tb_lst::before {
+    content: '\e8c0'
+}
+
+.elementor-control-pge_tb_nxt::before {
+    content: '\e87d'
+}
+
+.elementor-control-pge_tb_prv::before {
+    content: '\e87e'
+}
+
 .elementor-control-reo_new_usr_eml_tab::before {
-    content: '\e92c';
+    content: '\e92c'
 }
 
 .elementor-control-reo_new_usr_eml_admn_tab::before {
-    content: '\e969';
+    content: '\e969'
 }
 
 .elementor-control-crp_new_pass_tab::before {
-    content: '\e96f';
+    content: '\e96f'
 }
 
 .elementor-control-crp_new_cnp_tab::before {
-    content: '\e90e';
+    content: '\e90e'
 }
 
 .elementor-control-lgn_rgstr_reg_frm_opt_tab::before,
@@ -246,8 +272,8 @@ div[class*=afeb_icn_tb_cntrl] .elementor-control-content .elementor-panel-tab-he
     content: "\e87c"
 }
 
-.elementor-control-lgn_rgstr_crp_frm_opt_tab::before,
-.elementor-control-crp_sucs_msg_tab::before {
+.elementor-control-crp_sucs_msg_tab::before,
+.elementor-control-lgn_rgstr_crp_frm_opt_tab::before {
     content: "\e8a6"
 }
 

@@ -70,6 +70,7 @@ class Assets extends Base
     {
         $handle = 'afeb-backend-script';
         wp_register_script($handle, $this->assets_url('js/backend.min.js'), ['jquery'], AFEB_VERSION, [], true);
+        $this->localize_script($handle);
         wp_enqueue_script($handle);
     }
 
@@ -118,7 +119,7 @@ class Assets extends Base
     }
 
     /**
-     * Style of Fontawesome Package
+     * Style of Fontawesome package
      * 
      * @since 1.0.0
      */
@@ -168,6 +169,7 @@ class Assets extends Base
         wp_register_script($handle, $this->assets_url('js/global/component.min.js'), [
             'jquery',
             'jquery-ui-accordion',
+            'jquery-ui-dialog',
         ], AFEB_VERSION, [], true);
         wp_enqueue_script($handle);
     }
@@ -318,6 +320,90 @@ class Assets extends Base
     }
 
     /**
+     * Style of DataTable package
+     * 
+     * @since 1.2.0
+     */
+    public function data_table_pkg_style()
+    {
+        $handle = 'afeb-data-table-pkg-style';
+        wp_register_style($handle, $this->assets_url('packages/data-table/data-table.min.css'), [], AFEB_VERSION);
+        wp_enqueue_style($handle);
+    }
+
+    /**
+     * Script of DataTable package
+     * 
+     * @since 1.2.0
+     */
+    public function data_table_pkg_script()
+    {
+        $handle = 'afeb-data-table-pkg-script';
+        wp_register_script($handle, $this->assets_url('packages/data-table/data-table.min.js'), ['jquery'], AFEB_VERSION, [], true);
+        wp_enqueue_script($handle);
+    }
+
+    /**
+     * Script of DataTable CSV package
+     * 
+     * @since 1.2.0
+     */
+    public function data_table_csv_pkg_script()
+    {
+        $handle = 'afeb-data-table-csv-pkg-script';
+        wp_register_script($handle, $this->assets_url('packages/data-table/data-table-csv.min.js'), ['jquery'], AFEB_VERSION, [], true);
+        wp_enqueue_script($handle);
+    }
+
+    /**
+     * Style of DataTable Buttons package
+     * 
+     * @since 1.2.0
+     */
+    public function data_table_btns_pkg_style()
+    {
+        $handle = 'afeb-data-table-pkg-style';
+        wp_register_style($handle, $this->assets_url('packages/data-table/data-table-buttons.min.css'), [], AFEB_VERSION);
+        wp_enqueue_style($handle);
+    }
+
+    /**
+     * Script of DataTable Buttons package
+     * 
+     * @since 1.2.0
+     */
+    public function data_table_btns_pkg_script()
+    {
+        $handle = 'afeb-data-table-btns-pkg-script';
+        wp_register_script($handle, $this->assets_url('packages/data-table/data-table-buttons.min.js'), ['jquery', 'afeb-data-table-pkg-script'], AFEB_VERSION, [], true);
+        wp_enqueue_script($handle);
+    }
+
+    /**
+     * Style of DataTable widget
+     * 
+     * @since 1.2.0
+     */
+    public function data_table_style()
+    {
+        $handle = 'afeb-data-table-style';
+        wp_register_style($handle, $this->assets_url('css/widgets/data-table.min.css'), [], AFEB_VERSION);
+        wp_enqueue_style($handle);
+    }
+
+    /**
+     * Script of DataTable widget
+     * 
+     * @since 1.2.0
+     */
+    public function data_table_script()
+    {
+        $handle = 'afeb-data-table-script';
+        wp_register_script($handle, $this->assets_url('js/data-table.min.js'), ['jquery'], AFEB_VERSION, [], true);
+        wp_enqueue_script($handle);
+    }
+
+    /**
      * Dynamic Hook scripts
      * 
      * @since 1.0.0
@@ -378,6 +464,62 @@ class Assets extends Base
     }
 
     /**
+     * Style of Map widget
+     * 
+     * @since 1.2.0
+     */
+    public function map_style()
+    {
+        $handle = 'afeb-map-style';
+        wp_register_style($handle, $this->assets_url('css/widgets/map.min.css'), [], AFEB_VERSION);
+        wp_enqueue_style($handle);
+    }
+
+    /**
+     * Script of Map widget
+     * 
+     * @since 1.2.0
+     */
+    public function map_script()
+    {
+        $handle = 'afeb-map-script';
+        wp_register_script($handle, $this->assets_url('js/map.min.js'), ['jquery'], AFEB_VERSION, [], true);
+        wp_enqueue_script($handle);
+    }
+
+    /**
+     * Script of GMaps package
+     * 
+     * @since 1.2.0
+     * 
+     * @param string $key
+     */
+    public function gmaps_pkg(string $key = '')
+    {
+        $handle = 'afeb-gmap-pkg-script';
+        wp_register_script($handle . '-api', "https://maps.googleapis.com/maps/api/js?key={$key}", ['jquery'], AFEB_VERSION, [], true);
+        wp_register_script($handle, $this->assets_url('packages/gmaps/gmaps.min.js'), ['jquery', $handle . '-api'], AFEB_VERSION, [], true);
+        wp_enqueue_script($handle);
+    }
+
+    /**
+     * Script of OSMaps package
+     * 
+     * @since 1.2.0
+     */
+    public function osmaps_pkg()
+    {
+        $handle = 'afeb-osmap-pkg-';
+        $css = $handle . 'style';
+        wp_register_style($css, $this->assets_url('packages/leaflet/leaflet.min.css'), [], AFEB_VERSION);
+        wp_enqueue_style($css);
+
+        $js = $handle . 'script';
+        wp_register_script($js, $this->assets_url('packages/leaflet/leaflet.min.js'), ['jquery'], AFEB_VERSION, [], true);
+        wp_enqueue_script($js);
+    }
+
+    /**
      * Style of Going Up extension
      * 
      * @since 1.0.0
@@ -427,7 +569,7 @@ class Assets extends Base
     }
 
     /**
-     * Style of Font Icon Picker Package
+     * Style of Font Icon Picker package
      * 
      * @since 1.0.7
      */
@@ -439,7 +581,7 @@ class Assets extends Base
     }
 
     /**
-     * Script of Font Icon Picker Package
+     * Script of Font Icon Picker package
      * 
      * @since 1.0.7
      */
@@ -463,6 +605,18 @@ class Assets extends Base
     }
 
     /**
+     * Style of Info Box widget
+     * 
+     * @since 1.2.0
+     */
+    public function jq_dialog_style()
+    {
+        $handle = 'afeb-jq-dialog-style';
+        wp_register_style($handle, $this->assets_url('packages/jquery-ui/dialog.min.css'), [], AFEB_VERSION);
+        wp_enqueue_style($handle);
+    }
+
+    /**
      * Light Gallery Script
      * 
      * @since 1.0.7
@@ -470,7 +624,7 @@ class Assets extends Base
     public function light_gallery_script()
     {
         $handle = 'afeb-light-gallery-script';
-        wp_register_script($handle, $this->assets_url('packages/light-gallery/light-gallery.js'), ['jquery'], AFEB_VERSION, [], true);
+        wp_register_script($handle, $this->assets_url('packages/light-gallery/light-gallery.min.js'), ['jquery'], AFEB_VERSION, [], true);
         wp_enqueue_script($handle);
     }
 
@@ -487,7 +641,6 @@ class Assets extends Base
     {
         if (!function_exists('wp_create_nonce'))
             require_once(ABSPATH . '/wp-includes/pluggable.php');
-
         $options = [
             [
                 'ajax_url' => admin_url('admin-ajax.php'),
@@ -519,6 +672,22 @@ class Assets extends Base
     {
         $handle = 'afeb-lrform-script';
         wp_register_script($handle, $this->assets_url('js/login-register.min.js'), ['jquery'], AFEB_VERSION, [], true);
+        wp_enqueue_script($handle);
+    }
+
+    /**
+     * Script of Lotties package
+     * 
+     * @since 1.2.0
+     */
+    public function lotties_pkg()
+    {
+        $handle = 'afeb-lotties-pkg-script';
+        wp_register_script($handle, $this->assets_url('packages/lottie/lottie.min.js'), ['jquery'], AFEB_VERSION, [], true);
+        wp_enqueue_script($handle);
+
+        $handle = 'afeb-lotties-script';
+        wp_register_script($handle, $this->assets_url('js/lottie.min.js'), ['jquery', 'afeb-lotties-pkg-script'], AFEB_VERSION, [], true);
         wp_enqueue_script($handle);
     }
 
@@ -583,6 +752,54 @@ class Assets extends Base
     }
 
     /**
+     * Style of Offcanvas widget
+     * 
+     * @since 1.2.0
+     */
+    public function offcanvas_style()
+    {
+        $handle = 'afeb-off-canvas-style';
+        wp_register_style($handle, $this->assets_url('css/widgets/off-canvas.min.css'), [], AFEB_VERSION);
+        wp_enqueue_style($handle);
+    }
+
+    /**
+     * Script of Offcanvas widget
+     * 
+     * @since 1.2.0
+     */
+    public function offcanvas_script()
+    {
+        $handle = 'afeb-off-canvas-script';
+        wp_register_script($handle, $this->assets_url('js/off-canvas.min.js'), ['jquery'], AFEB_VERSION, [], true);
+        wp_enqueue_script($handle);
+    }
+
+    /**
+     * Style of Popup document
+     * 
+     * @since 1.2.0
+     */
+    public function popup_style()
+    {
+        $handle = 'afeb-popup-style';
+        wp_register_style($handle, $this->assets_url('css/documents/popup.min.css'), [], AFEB_VERSION);
+        wp_enqueue_style($handle);
+    }
+
+    /**
+     * Script of Popup document
+     * 
+     * @since 1.2.0
+     */
+    public function popup_script()
+    {
+        $handle = 'afeb-popup-script';
+        wp_register_script($handle, $this->assets_url('js/popup.min.js'), ['jquery'], AFEB_VERSION, [], true);
+        wp_enqueue_script($handle);
+    }
+
+    /**
      * Style of PriceBox widget
      * 
      * @since 1.0.0
@@ -643,7 +860,7 @@ class Assets extends Base
     }
 
     /**
-     * Script of Howler Package
+     * Script of Howler package
      * 
      * @since 1.0.0
      */
@@ -655,7 +872,19 @@ class Assets extends Base
     }
 
     /**
-     * Style of Swiper Package
+     * Style of Popup document (Editor)
+     * 
+     * @since 1.2.0
+     */
+    public function editor_popup_style()
+    {
+        $handle = 'afeb-editor-popup-style';
+        wp_register_style($handle, $this->assets_url('css/documents/editor/popup.min.css'), [], AFEB_VERSION);
+        wp_enqueue_style($handle);
+    }
+
+    /**
+     * Style of Swiper package
      * 
      * @since 1.0.0
      */
@@ -667,7 +896,7 @@ class Assets extends Base
     }
 
     /**
-     * Script of Swiper Package
+     * Script of Swiper package
      * 
      * @since 1.0.0
      */
@@ -727,26 +956,26 @@ class Assets extends Base
     }
 
     /**
-     * Style of Tilt Package
+     * Style of Tilt package
      * 
      * @since 1.0.7
      */
     public function tilt_style()
     {
         $handle = 'afeb-tilt-style';
-        wp_register_style($handle, $this->assets_url('packages/tilt-js/tilt.css'), [], AFEB_VERSION);
+        wp_register_style($handle, $this->assets_url('packages/tilt-js/tilt.min.css'), [], AFEB_VERSION);
         wp_enqueue_style($handle);
     }
 
     /**
-     * Script of Tilt Package
+     * Script of Tilt package
      * 
      * @since 1.0.7
      */
     public function tilt_script()
     {
         $handle = 'afeb-tilt-script';
-        wp_register_script($handle, $this->assets_url('packages/tilt-js/tilt.js'), ['jquery'], AFEB_VERSION, [], true);
+        wp_register_script($handle, $this->assets_url('packages/tilt-js/tilt.min.js'), ['jquery'], AFEB_VERSION, [], true);
         wp_enqueue_script($handle);
     }
 

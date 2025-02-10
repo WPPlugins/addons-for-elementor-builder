@@ -16,6 +16,9 @@ switch ($this->tab) {
     case 'extensions':
         $this->get_template_part(__DIR__ . '/content/extensions');
         break;
+    case 'settings':
+        $this->get_template_part(__DIR__ . '/content/settings');
+        break;
     case 'go-pro':
         $this->get_template_part(__DIR__ . '/content/go-pro');
         break;

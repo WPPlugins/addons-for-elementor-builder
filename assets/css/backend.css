@@ -13,9 +13,21 @@
 .afeb-body a:focus,
 .afeb-body button:active,
 .afeb-body button:focus,
+.afeb-body select:active,
+.afeb-body select:focus {
+  box-shadow: none !important;
+  outline: 0 !important
+}
+
+.afeb-body input[name*=afeb],
+.afeb-new-template-type>select {
+  border: 1px solid #8e979f;
+  border-radius: 16px
+}
+
 .afeb-body input:active,
 .afeb-body input:focus {
-  border: none !important;
+  border: 1px solid #71777c !important;
   box-shadow: none !important;
   outline: 0 !important
 }
@@ -93,6 +105,13 @@
   top: 0
 }
 
+.afeb-box-btn,
+.afeb-elements-search-section,
+.afeb-latest-news-item-box,
+.afeb-tooltip-box {
+  position: relative
+}
+
 .afeb-box-section,
 .afeb-tab-bar {
   background-color: #fff;
@@ -105,22 +124,22 @@
   background-position: center center;
   background-repeat: no-repeat;
   background-size: 100% 100%;
-  height: 60px;
+  height: 60px
 }
 
 .afeb-top-bar-logo .afeb-logo {
   background-image: url('../img/afeb-logo.svg');
-  width: 60px;
+  width: 60px
 }
 
 .afeb-top-bar-logo .afeb-logo-text {
   background-image: url('../img/afeb-logo-text.svg');
   margin: 0 5px;
-  width: 200px;
+  width: 200px
 }
 
 .afeb-top-bar-actions>a {
-  margin: 0 8px;
+  margin: 0 8px
 }
 
 .afeb-tab-bar {
@@ -178,6 +197,27 @@
   margin: 10px 0
 }
 
+.afeb-box-section .afeb-box-body>.afeb-box-body-section {
+  margin: 10px 0 !important
+}
+
+.afeb-box-section .afeb-box-body>.afeb-box-body-section>label {
+  display: inline-block;
+  font-size: 14px;
+  margin: 8px 0 !important
+}
+
+.afeb-box-section .afeb-box-body>.afeb-box-body-section .afeb-box-body-section-control>* {
+  border: 1px solid #000;
+  color: #000;
+  padding: 5px 10px !important;
+  width: 100% !important
+}
+
+.afeb-box-section .afeb-box-body>.afeb-box-body-section .afeb-box-body-section-control>select:hover {
+  color: #000 !important
+}
+
 .afeb-accordion-box-body,
 .afeb-box-section p {
   line-height: 25px
@@ -190,8 +230,7 @@
   font-size: 16px;
   font-weight: 500;
   line-height: 24px;
-  padding: 12px 50px 12px 28px;
-  position: relative
+  padding: 12px 50px 12px 28px
 }
 
 .afeb-box-btn.afeb-primary-btn {
@@ -308,12 +347,6 @@
   background-size: 30%
 }
 
-.afeb-elements-search-section,
-.afeb-latest-news-item-box,
-.afeb-tooltip-box {
-  position: relative
-}
-
 .afeb-latest-news-item-box::before {
   background: url('../img/dashboard-latest-news-arrow.svg') 0 0/100% 100% no-repeat;
   content: '';
@@ -384,14 +417,14 @@
 }
 
 .afeb-go-pro-section {
-  padding: 0 30px;
+  padding: 0 30px
 }
 
 .afeb-go-pro-intro-section>h1 {
   color: #92003b;
   font-size: 48px;
   font-weight: 600;
-  line-height: 70px;
+  line-height: 70px
 }
 
 .afeb-go-pro-section>div {
@@ -399,73 +432,69 @@
   font-size: 16px;
   font-weight: 400;
   line-height: 32px;
-}
-
-.afeb-go-pro-section>div {
-  margin-top: 30px;
+  margin-top: 30px
 }
 
 .afeb-go-pro-section>a {
-  margin-top: 30px;
+  margin-top: 30px
 }
 
-.afeb-go-pro-roocket-section>img,
-.afeb-go-pro-mg-section>img {
-  width: 100%;
+.afeb-go-pro-mg-section>img,
+.afeb-go-pro-roocket-section>img {
+  width: 100%
 }
 
 .afeb-go-pro-contact-sales-section {
   border-radius: 30px;
   background-image: linear-gradient(to bottom right, #4626a8, #92003b);
   box-shadow: 0 5px 10px 0 rgba(0, 0, 0, .1);
-  padding: 2px 30px;
+  padding: 2px 30px
 }
 
 .afeb-go-pro-contact-sales-section>div>div:first-child>h2 {
   color: #fff;
   font-size: 34px;
   font-weight: 600;
-  line-height: 48px;
+  line-height: 48px
 }
 
 .afeb-go-pro-contact-sales-section>div>div:last-child {
   line-height: 116px;
-  text-align: center;
+  text-align: center
 }
 
 .afeb-go-pro-section>h2 {
   color: #202327;
   font-size: 34px;
   font-weight: 600;
-  line-height: 48px;
+  line-height: 48px
 }
 
 .afeb-go-pro-free-vs-pro-section .afeb-box-header {
-  text-align: center;
+  text-align: center
 }
 
 .afeb-go-pro-free-vs-pro-section .afeb-table thead th {
   border-top: 0;
-  text-align: left;
+  text-align: left
 }
 
-.afeb-go-pro-free-vs-pro-section .afeb-table thead th:nth-child(n + 2) {
-  width: 8%;
+.afeb-go-pro-free-vs-pro-section .afeb-table thead th:nth-child(n+2) {
+  width: 8%
 }
 
 .afeb-go-pro-free-vs-pro-section .afeb-table tbody .afeb-dn-have {
-  color: #FF3B30;
+  color: #ff3b30
 }
 
 .afeb-go-pro-free-vs-pro-section .afeb-table tbody .afeb-has {
-  color: #34C759;
+  color: #34c759
 }
 
 .afeb-go-pro-gafe-section {
-  background: #ffffff url('../img/go-pro-gafe.png') no-repeat center center;
-  background-size: 100% 100%;
+  background: url('../img/go-pro-gafe.png') center center/100% 100% no-repeat #fff;
   padding: 60px;
-  text-align: center;
+  text-align: center
 }
 
 .afeb-go-pro-gafe-section>h2 {
@@ -473,11 +502,11 @@
   font-size: 48px;
   font-weight: 600;
   line-height: 70px;
-  text-align: center;
+  text-align: center
 }
 
 .afeb-go-pro-gafe-section>a {
-  margin: 40px auto;
+  margin: 40px auto
 }
 
 .afeb-elements-search-section>.afeb-elements-search-input-icon {
@@ -491,10 +520,10 @@
 .afeb-elements-search-section>.afeb-elements-search-input {
   background: #fff;
   border-radius: 16px;
-  border: 1px solid #8E979F;
+  border: 1px solid #8e979f;
   color: #000;
   margin: 5px 10px;
-  padding: 12px 28px 12px 28px;
+  padding: 12px 28px;
   width: 100%
 }
 
@@ -557,6 +586,12 @@
   background-color: #92003b
 }
 
+.afeb-edit-advanced-menu-deactive,
+.afeb-element-section .afeb-element-actions>a:first-child,
+.afeb-tooltip-text {
+  background-color: #5936c6
+}
+
 .afeb-element-status-alert-ic {
   color: #fec31f;
   font-size: 50px;
@@ -591,7 +626,7 @@
   right: 0;
   top: 0;
   text-align: center;
-  transition: all 0.18s ease-in;
+  transition: .18s ease-in;
   width: 20%;
   z-index: 10
 }
@@ -600,6 +635,7 @@
   background-color: #92003b;
   border-radius: 50%;
   color: #fff;
+  cursor: pointer;
   display: inline-block;
   line-height: 50px;
   height: 50px;
@@ -607,10 +643,6 @@
   transition: transform .25s !important;
   width: 50px;
   margin: 5px !important
-}
-
-.afeb-element-section .afeb-element-actions>a:first-child {
-  background-color: #5936c6;
 }
 
 .afeb-element-section:hover .afeb-element-actions>a {
@@ -621,6 +653,10 @@
 .afeb-element-form-submit-box>button:hover,
 .afeb-element-section .afeb-element-actions>a:hover {
   transform: scale(.9)
+}
+
+.afeb-element-actions .afeb-element-settings {
+  background-color: #ff5722 !important
 }
 
 .afeb-element-actions .afeb-go-to-pro-box,
@@ -690,7 +726,6 @@
 }
 
 .afeb-tooltip-text {
-  background-color: #5936c6;
   border-radius: 5px;
   line-height: normal !important;
   opacity: 0;
@@ -725,7 +760,7 @@
 .afeb-element-form-submit-box>button {
   display: block;
   margin: 50px auto 0 !important;
-  transition: .25s;
+  transition: .25s
 }
 
 .afeb-wrap .afeb-admin-footer {
@@ -744,6 +779,62 @@
   width: 100px
 }
 
+#afeb-new-popup-dialog,
+#afeb-new-template-dialog {
+  box-sizing: border-box
+}
+
+#afeb-new-popup-dialog .afeb-description,
+#afeb-new-template-dialog .afeb-description {
+  line-height: 30px;
+  padding: 18px 5px;
+  text-align: center
+}
+
+.afeb-new-popup-name>label,
+.afeb-new-template-name>label,
+.afeb-new-template-type>label {
+  margin: 12px
+}
+
+.afeb-new-popup-name>input,
+.afeb-new-template-name>input,
+.afeb-new-template-type>select {
+  margin: 10px 0;
+  padding: 9px 28px;
+  width: 100%
+}
+
+#afeb-new-popup-dialog>button>span,
+#afeb-new-template-dialog>button>span,
+.afeb-edit-advanced-menu-fields {
+  display: none
+}
+
+#afeb-new-popup-dialog>button:hover,
+#afeb-new-template-dialog>button:hover {
+  background-color: #850036;
+  transform: none !important
+}
+
+.afeb-new-popup-msg,
+.afeb-new-template-msg {
+  color: #850036;
+  line-height: 24px;
+  margin: 16px 12px;
+  text-align: center
+}
+
+.afeb-new-popup-msg.afeb-err,
+.afeb-new-template-msg.afeb-err {
+  color: #850036
+}
+
+.afeb-new-popup-msg.afeb-sucs,
+.afeb-new-template-msg.afeb-sucs {
+  color: #259e00
+}
+
 .afeb-edit-advanced-menu-activation {
   background-color: #92003b;
   border-radius: 4px;
@@ -752,11 +843,7 @@
   height: 50px;
   line-height: 45px;
   position: relative;
-  text-align: center;
-}
-
-.afeb-edit-advanced-menu-deactive {
-  background-color: #5936c6;
+  text-align: center
 }
 
 .afeb-edit-advanced-menu-activation::before {
@@ -766,7 +853,7 @@
   left: 12px;
   position: absolute;
   top: 8px;
-  width: 35px;
+  width: 35px
 }
 
 .afeb-edit-advanced-menu-activation>label {
@@ -779,24 +866,20 @@
   user-select: none;
   right: 0;
   top: 0;
-  z-index: 10;
-}
-
-.afeb-edit-advanced-menu-fields {
-  display: none;
+  z-index: 10
 }
 
 .afeb-edit-advanced-menu-fields .wp-picker-container {
-  margin: 0 20px;
+  margin: 0 20px
 }
 
 .afeb-edit-advanced-menu-fields .wp-picker-container>button {
-  border-color: #8a8d92;
+  border-color: #8a8d92
 }
 
 .afeb-edit-advanced-sub-menu-activation {
   position: relative;
-  text-align: center;
+  text-align: center
 }
 
 .afeb-edit-advanced-sub-menu-activation::before {
@@ -806,7 +889,7 @@
   position: absolute;
   top: 10px;
   width: 100%;
-  z-index: -1;
+  z-index: -1
 }
 
 .afeb-edit-advanced-sub-menu-activation>label {
@@ -817,16 +900,16 @@
   display: inline-block;
   font-weight: 600;
   padding: 2px 10px;
-  position: relative;
+  position: relative
 }
 
-.afeb-edit-advanced-sub-menu-deactive>label,
-.afeb-edit-advanced-sub-menu-activation>label:hover {
-  color: #8b8e93;
+.afeb-edit-advanced-sub-menu-activation>label:hover,
+.afeb-edit-advanced-sub-menu-deactive>label {
+  color: #8b8e93
 }
 
 .afeb-edit-advanced-sub-menu-deactive>label:hover {
-  color: #000;
+  color: #000
 }
 
 @media (max-width:992px) {

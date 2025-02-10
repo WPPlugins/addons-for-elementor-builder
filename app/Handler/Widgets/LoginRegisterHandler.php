@@ -96,6 +96,7 @@ class LoginRegisterHandler extends Handler
     public function actions()
     {
         add_action('init', [$this, 'login_or_register_user']);
+        add_action('login_init', [$this, 'redirect_default_login_page']);
         add_action('login_init', [$this, 'redirect_to_reset_password_page']);
     }
 
@@ -161,7 +162,7 @@ class LoginRegisterHandler extends Handler
         $this->settings = Widgets::get_widget_settings($this->page_id, $this->widget_id);
 
         if (empty($this->err_msg) && is_user_logged_in())
-            $this->err_msg = !empty($this->settings['err_logdin_dai']) ? $this->settings['err_logdin_dai'] : esc_html__('You are already logged in', 'addons-for-elementor-builder');
+            $this->err_msg = !empty($this->settings['err_logdin']) ? $this->settings['err_logdin'] : esc_html__('You are already logged in', 'addons-for-elementor-builder');
 
         if (empty($this->err_msg) && $action == 'register' && !$this->user_can_register)
             $this->err_msg = esc_html__('Unfortunately, The ability to register on this site is disabled', 'addons-for-elementor-builder');
@@ -192,7 +193,7 @@ class LoginRegisterHandler extends Handler
             $sec_ans = !empty($_POST['afeb-sec-field-ans']) ? sanitize_text_field($_POST['afeb-sec-field-ans']) : false;
 
             if (!$sec || !$sec_ans || $sec !== $sec_ans)
-                $this->err_msg = !empty($this->settings['err_sec_dai']) ? $this->settings['err_sec_dai'] : esc_html__('Invalid security answer, Please try again', 'addons-for-elementor-builder');
+                $this->err_msg = !empty($this->settings['err_sec']) ? $this->settings['err_sec'] : esc_html__('Invalid security answer, Please try again', 'addons-for-elementor-builder');
         }
 
         if (!empty($this->err_msg)) {
@@ -235,15 +236,15 @@ class LoginRegisterHandler extends Handler
             $this->err_msg = '';
 
             if (isset($user_data->errors['invalid_email'][0])) {
-                $this->err_msg = !empty($this->settings['err_eml_dai']) ? $this->settings['err_eml_dai'] : esc_html__('Invalid Email. Please check your email or try again with your username', 'addons-for-elementor-builder');
+                $this->err_msg = !empty($this->settings['err_eml']) ? $this->settings['err_eml'] : esc_html__('Invalid Email. Please check your email or try again with your username', 'addons-for-elementor-builder');
             } elseif (isset($user_data->errors['invalid_username'][0])) {
-                $this->err_msg = !empty($this->settings['err_usrnm_dai']) ? $this->settings['err_usrnm_dai'] : esc_html__('Invalid Username. Please check your username or try again with your email', 'addons-for-elementor-builder');
+                $this->err_msg = !empty($this->settings['err_usrnm']) ? $this->settings['err_usrnm'] : esc_html__('Invalid Username. Please check your username or try again with your email', 'addons-for-elementor-builder');
             } elseif (isset($user_data->errors['incorrect_password'][0]) || isset($user_data->errors['empty_password'][0])) {
-                $this->err_msg = !empty($this->settings['err_pass_dai']) ? $this->settings['err_pass_dai'] : esc_html__('Please enter a valid Password', 'addons-for-elementor-builder');
+                $this->err_msg = !empty($this->settings['err_pass']) ? $this->settings['err_pass'] : esc_html__('Please enter a valid Password', 'addons-for-elementor-builder');
             } else {
                 if (!empty($user_data->errors)) {
                     foreach ($user_data->errors as $error) {
-                        $this->err_msg = !empty($error[0]) ? $error[0] : (!empty($this->settings['err_unkn_dai']) ? $this->settings['err_unkn_dai'] : esc_html__('Something went wrong!', 'addons-for-elementor-builder'));
+                        $this->err_msg = !empty($error[0]) ? $error[0] : (!empty($this->settings['err_unkn']) ? $this->settings['err_unkn'] : esc_html__('Something went wrong!', 'addons-for-elementor-builder'));
                         break;
                     }
                 }
@@ -340,7 +341,7 @@ class LoginRegisterHandler extends Handler
 
                                 $register_info['username']['value'] = sanitize_user($_POST['afeb-register-username']);
                                 if (!validate_username($register_info['username']['value'])) {
-                                    $this->err_msg = !empty($this->settings['err_usrnm_dai']) ? $this->settings['err_usrnm_dai'] : esc_html__('Please enter a valid username', 'addons-for-elementor-builder');
+                                    $this->err_msg = !empty($this->settings['err_usrnm']) ? $this->settings['err_usrnm'] : esc_html__('Please enter a valid username', 'addons-for-elementor-builder');
                                     $loop_break = true;
                                 } elseif ($register_info['username']['minlength'] !== null && mb_strlen($register_info['username']['value']) < $register_info['username']['minlength']) {
                                     /* translators: %s is replaced with "The minimum length of the username" */
@@ -351,11 +352,11 @@ class LoginRegisterHandler extends Handler
                                     $this->err_msg = sprintf(esc_html__('Username must be less than %s characters', 'addons-for-elementor-builder'), $register_info['username']['maxlength']);
                                     $loop_break = true;
                                 } elseif (username_exists($register_info['username']['value'])) {
-                                    $this->err_msg = !empty($this->settings['err_usrnm_usd_dai']) ? $this->settings['err_usrnm_usd_dai'] : esc_html__('This username already exists on the site', 'addons-for-elementor-builder');
+                                    $this->err_msg = !empty($this->settings['err_usrnm_usd']) ? $this->settings['err_usrnm_usd'] : esc_html__('This username already exists on the site', 'addons-for-elementor-builder');
                                     $loop_break = true;
                                 }
                             } else {
-                                $this->err_msg = !empty($this->settings['err_usrnm_dai']) ? $this->settings['err_usrnm_dai'] : esc_html__('Please enter a valid username', 'addons-for-elementor-builder');
+                                $this->err_msg = !empty($this->settings['err_usrnm']) ? $this->settings['err_usrnm'] : esc_html__('Please enter a valid username', 'addons-for-elementor-builder');
                                 $loop_break = true;
                             }
                             break;
@@ -369,7 +370,7 @@ class LoginRegisterHandler extends Handler
 
                                 $register_info['email']['value'] = sanitize_email($_POST['afeb-register-email']);
                                 if (!is_email($register_info['email']['value'])) {
-                                    $this->err_msg = !empty($this->settings['err_eml_dai']) ? $this->settings['err_eml_dai'] : esc_html__('Please enter a valid email', 'addons-for-elementor-builder');
+                                    $this->err_msg = !empty($this->settings['err_eml']) ? $this->settings['err_eml'] : esc_html__('Please enter a valid email', 'addons-for-elementor-builder');
                                     $loop_break = true;
                                 } elseif ($register_info['email']['minlength'] !== null && mb_strlen($register_info['email']['value']) < $register_info['email']['minlength']) {
                                     /* translators: %s is replaced with "The minimum length of the email" */
@@ -380,11 +381,11 @@ class LoginRegisterHandler extends Handler
                                     $this->err_msg = sprintf(esc_html__('Email must be less than %s characters', 'addons-for-elementor-builder'), $register_info['email']['maxlength']);
                                     $loop_break = true;
                                 } elseif (email_exists($register_info['email']['value'])) {
-                                    $this->err_msg = !empty($this->settings['err_eml_usd_dai']) ? $this->settings['err_eml_usd_dai'] : esc_html__('This email already exists on the site', 'addons-for-elementor-builder');
+                                    $this->err_msg = !empty($this->settings['err_eml_usd']) ? $this->settings['err_eml_usd'] : esc_html__('This email already exists on the site', 'addons-for-elementor-builder');
                                     $loop_break = true;
                                 }
                             } else {
-                                $this->err_msg = !empty($this->settings['err_eml_mis_dai']) ? $this->settings['err_eml_mis_dai'] : esc_html__('Email is missing or Invalid', 'addons-for-elementor-builder');
+                                $this->err_msg = !empty($this->settings['err_eml_mis']) ? $this->settings['err_eml_mis'] : esc_html__('Email is missing or Invalid', 'addons-for-elementor-builder');
                                 $loop_break = true;
                             }
                             break;
@@ -392,15 +393,15 @@ class LoginRegisterHandler extends Handler
                             if (!empty($_POST['afeb-register-confirmemail'])) {
                                 if (!empty($_POST['afeb-register-email'])) {
                                     if ($_POST['afeb-register-email'] != $_POST['afeb-register-confirmemail']) {
-                                        $this->err_msg = !empty($this->settings['err_eml_cfrm_did_mtch_dai']) ? $this->settings['err_eml_cfrm_did_mtch_dai'] : esc_html__('The confirmed email did not match', 'addons-for-elementor-builder');
+                                        $this->err_msg = !empty($this->settings['err_eml_cfrm_did_mtch']) ? $this->settings['err_eml_cfrm_did_mtch'] : esc_html__('The confirmed email did not match', 'addons-for-elementor-builder');
                                         $loop_break = true;
                                     }
                                 } else {
-                                    $this->err_msg = !empty($this->settings['err_eml_mis_dai']) ? $this->settings['err_eml_mis_dai'] : esc_html__('Email is missing or Invalid', 'addons-for-elementor-builder');
+                                    $this->err_msg = !empty($this->settings['err_eml_mis']) ? $this->settings['err_eml_mis'] : esc_html__('Email is missing or Invalid', 'addons-for-elementor-builder');
                                     $loop_break = true;
                                 }
                             } else {
-                                $this->err_msg = !empty($this->settings['err_eml_cfrm_did_mtch_dai']) ? $this->settings['err_eml_cfrm_did_mtch_dai'] : esc_html__('The confirmed email did not match', 'addons-for-elementor-builder');
+                                $this->err_msg = !empty($this->settings['err_eml_cfrm_did_mtch']) ? $this->settings['err_eml_cfrm_did_mtch'] : esc_html__('The confirmed email did not match', 'addons-for-elementor-builder');
                                 $loop_break = true;
                             }
                             break;
@@ -424,7 +425,7 @@ class LoginRegisterHandler extends Handler
                                 }
                             } else {
                                 if (!empty($register_repeater_item['reg_itm_rqurd'])) {
-                                    $this->err_msg = !empty($this->settings['err_pass_dai']) ? $this->settings['err_pass_dai'] : esc_html__('Please enter a valid Password', 'addons-for-elementor-builder');
+                                    $this->err_msg = !empty($this->settings['err_pass']) ? $this->settings['err_pass'] : esc_html__('Please enter a valid Password', 'addons-for-elementor-builder');
                                     $loop_break = true;
                                 } else {
                                     $register_info['password']['value'] = wp_generate_password();
@@ -436,15 +437,15 @@ class LoginRegisterHandler extends Handler
                             if (!empty($_POST['afeb-register-confirmpassword'])) {
                                 if (!empty($_POST['afeb-register-password'])) {
                                     if ($_POST['afeb-register-password'] != $_POST['afeb-register-confirmpassword']) {
-                                        $this->err_msg = !empty($this->settings['err_conf_pass_dai']) ? $this->settings['err_conf_pass_dai'] : esc_html__('The confirmed password did not match', 'addons-for-elementor-builder');
+                                        $this->err_msg = !empty($this->settings['err_conf_pass']) ? $this->settings['err_conf_pass'] : esc_html__('The confirmed password did not match', 'addons-for-elementor-builder');
                                         $loop_break = true;
                                     }
                                 } else {
-                                    $this->err_msg = !empty($this->settings['err_pass_dai']) ? $this->settings['err_pass_dai'] : esc_html__('Please enter a valid Password', 'addons-for-elementor-builder');
+                                    $this->err_msg = !empty($this->settings['err_pass']) ? $this->settings['err_pass'] : esc_html__('Please enter a valid Password', 'addons-for-elementor-builder');
                                     $loop_break = true;
                                 }
                             } else {
-                                $this->err_msg = !empty($this->settings['err_conf_pass_dai']) ? $this->settings['err_conf_pass_dai'] : esc_html__('The confirmed password did not match', 'addons-for-elementor-builder');
+                                $this->err_msg = !empty($this->settings['err_conf_pass']) ? $this->settings['err_conf_pass'] : esc_html__('The confirmed password did not match', 'addons-for-elementor-builder');
                                 $loop_break = true;
                             }
                             break;
@@ -505,7 +506,7 @@ class LoginRegisterHandler extends Handler
             do_action('afeb/login_register/after_insert_user', $user_id, $user_data);
 
             if (is_wp_error($user_id)) {
-                $this->err_msg = !empty($this->settings['err_unkn_dai']) ? $this->settings['err_unkn_dai'] : esc_html__('Sorry, something went wrong!, User could not be registered', 'addons-for-elementor-builder');
+                $this->err_msg = !empty($this->settings['err_unkn']) ? $this->settings['err_unkn'] : esc_html__('Sorry, something went wrong!, User could not be registered', 'addons-for-elementor-builder');
                 setcookie('afeb_register_error_' . $this->widget_id, esc_html($this->err_msg), time() + 2);
                 wp_safe_redirect(esc_url_raw($url));
                 exit();
@@ -530,8 +531,8 @@ class LoginRegisterHandler extends Handler
                         $this->reg_user_email_options['lastname'] = $register_info['lastname']['value'];
                         $this->reg_user_email_options['website'] = $register_info['website']['value'];
 
-                        if (isset($this->settings['reg_usr_eml_sbjct_dai']))
-                            $this->reg_user_email_options['subject'] = wp_kses_post($this->settings['reg_usr_eml_sbjct_dai']);
+                        if (isset($this->settings['reg_usr_eml_sbjct']))
+                            $this->reg_user_email_options['subject'] = wp_kses_post($this->settings['reg_usr_eml_sbjct']);
 
                         if (isset($this->settings['reg_usr_eml_msg']))
                             $this->reg_user_email_options['message'] = wp_kses_post($this->settings['reg_usr_eml_msg']);
@@ -558,8 +559,8 @@ class LoginRegisterHandler extends Handler
                         $this->reg_admin_email_options['lastname'] = $register_info['lastname']['value'];
                         $this->reg_admin_email_options['website'] = $register_info['website']['value'];
 
-                        if (isset($this->settings['reg_usr_admn_eml_sbjct_dai']))
-                            $this->reg_admin_email_options['subject'] = wp_kses_post($this->settings['reg_usr_admn_eml_sbjct_dai']);
+                        if (isset($this->settings['reg_usr_admn_eml_sbjct']))
+                            $this->reg_admin_email_options['subject'] = wp_kses_post($this->settings['reg_usr_admn_eml_sbjct']);
 
                         if (isset($this->settings['reg_usr_admn_eml_msg']))
                             $this->reg_admin_email_options['message'] = wp_kses_post($this->settings['reg_usr_admn_eml_msg']);
@@ -621,8 +622,8 @@ class LoginRegisterHandler extends Handler
                     exit();
                 }
 
-                if (!empty($register_info['password']['auto'])) $this->sucs_msg = !empty($this->settings['sucs_msg_reg_no_pass_dai']) ? $this->settings['sucs_msg_reg_no_pass_dai'] : esc_html__('Your registration was successfull, Please check your email inbox for the password', 'addons-for-elementor-builder');
-                else $this->sucs_msg = !empty($this->settings['sucs_msg_reg_dai']) ? $this->settings['sucs_msg_reg_dai'] : esc_html__('Your registration was successfull, Now you can login to the site', 'addons-for-elementor-builder');
+                if (!empty($register_info['password']['auto'])) $this->sucs_msg = !empty($this->settings['sucs_msg_reg_no_pass']) ? $this->settings['sucs_msg_reg_no_pass'] : esc_html__('Your registration was successfull, Please check your email inbox for the password', 'addons-for-elementor-builder');
+                else $this->sucs_msg = !empty($this->settings['sucs_msg_reg']) ? $this->settings['sucs_msg_reg'] : esc_html__('Your registration was successfull, Now you can login to the site', 'addons-for-elementor-builder');
 
                 setcookie('afeb_register_success_' . $this->widget_id, esc_html($this->sucs_msg), time() + 2);
             }
@@ -654,11 +655,11 @@ class LoginRegisterHandler extends Handler
             $this->lp_send_custom_email = true;
 
         if ($this->lp_send_custom_email) :
-            if (isset($this->settings['lp_eml_sbjct_dai']))
-                $this->lp_email_options['subject'] = wp_kses_post($this->settings['lp_eml_sbjct_dai']);
+            if (isset($this->settings['lp_eml_sbjct']))
+                $this->lp_email_options['subject'] = wp_kses_post($this->settings['lp_eml_sbjct']);
 
-            if (isset($this->settings['lp_eml_msg_rst_lnk_txt_dai']))
-                $this->lp_email_options['reset_link_text'] = wp_kses_post($this->settings['lp_eml_msg_rst_lnk_txt_dai']);
+            if (isset($this->settings['lp_eml_msg_rst_lnk_txt']))
+                $this->lp_email_options['reset_link_text'] = wp_kses_post($this->settings['lp_eml_msg_rst_lnk_txt']);
 
             if (isset($this->settings['lp_eml_msg']))
                 $this->lp_email_options['message'] = $this->settings['lp_eml_msg'];
@@ -680,7 +681,7 @@ class LoginRegisterHandler extends Handler
             $this->err_msg = esc_html__('Unfortunately, There is a problem in the email sending process', 'addons-for-elementor-builder');
             setcookie('afeb_lostpassword_error_' . $this->widget_id, esc_html($this->err_msg), time() + 2);
         } else {
-            $this->sucs_msg = !empty($this->settings['sucs_msg_lp_dai']) ? $this->settings['sucs_msg_lp_dai'] : esc_html__('Check your email for the confirmation link', 'addons-for-elementor-builder');
+            $this->sucs_msg = !empty($this->settings['sucs_msg_lp']) ? $this->settings['sucs_msg_lp'] : esc_html__('Check your email for the confirmation link', 'addons-for-elementor-builder');
             setcookie('afeb_lostpassword_success_' . $this->widget_id, esc_html($this->sucs_msg), time() + 2);
 
             $redirect_act = !empty($this->settings['rdrct_aftr_lp_act_lbc']) ? $this->settings['rdrct_aftr_lp_act_lbc'] : '';
@@ -715,9 +716,9 @@ class LoginRegisterHandler extends Handler
         $confirm_new_password = !empty($_POST['afeb-resetpassword-confirm-new-password']) ?  sanitize_text_field($_POST['afeb-resetpassword-confirm-new-password']) : '';
         $limit_fields_length = false;
 
-        if (!empty($this->settings['crp_np_itm_lnt'])) $limit_fields_length = intval($this->settings['crp_np_itm_lnt']);
+        if (!empty($this->settings['crp_np_itm_'])) $limit_fields_length = intval($this->settings['crp_np_itm_lnt']);
         if ($new_password !== $confirm_new_password) {
-            $this->err_msg = !empty($this->settings['err_conf_pass_dai']) ? $this->settings['err_conf_pass_dai'] : esc_html__('The confirmed password did not match', 'addons-for-elementor-builder');
+            $this->err_msg = !empty($this->settings['err_conf_pass']) ? $this->settings['err_conf_pass'] : esc_html__('The confirmed password did not match', 'addons-for-elementor-builder');
             setcookie('afeb_resetpassword_error_' . $this->widget_id, esc_html($this->err_msg), time() + 2);
         } elseif ($limit_fields_length && mb_strlen($new_password) < $limit_fields_length) {
             /* translators: %s is replaced with "The minimum length of the password field" */
@@ -730,7 +731,7 @@ class LoginRegisterHandler extends Handler
             $user = check_password_reset_key($key, $user_login);
             if (is_wp_error($user)) {
                 if ($user->get_error_code() === 'expired_key') {
-                    $this->err_msg = !empty($this->settings['err_rp_key_exprd_dai']) ? $this->settings['err_rp_key_exprd_dai'] : esc_html__('Your password reset link appears to be invalid. Please request a new link', 'addons-for-elementor-builder');
+                    $this->err_msg = !empty($this->settings['err_rp_key_exprd']) ? $this->settings['err_rp_key_exprd'] : esc_html__('Your password reset link appears to be invalid. Please request a new link', 'addons-for-elementor-builder');
                 } else {
                     $code = $user->get_error_code();
                     if (empty($code)) $code = '00';
@@ -744,11 +745,11 @@ class LoginRegisterHandler extends Handler
                 try {
                     reset_password($user, $new_password);
 
-                    $this->sucs_msg = !empty($this->settings['sucs_msg_crp_dai']) ? $this->settings['sucs_msg_crp_dai'] : esc_html__('Password changed successfully, Now you can login to the site', 'addons-for-elementor-builder');
+                    $this->sucs_msg = !empty($this->settings['sucs_msg_crp']) ? $this->settings['sucs_msg_crp'] : esc_html__('Password changed successfully, Now you can login to the site', 'addons-for-elementor-builder');
                     setcookie('afeb_resetpassword_success_' . $this->widget_id, esc_html($this->sucs_msg), time() + 2);
                 } catch (\Exception $e) {
                     unset($e);
-                    $this->err_msg = !empty($this->settings['err_unkn_dai']) ? $this->settings['err_unkn_dai'] : esc_html__('Sorry, something went wrong!', 'addons-for-elementor-builder');
+                    $this->err_msg = !empty($this->settings['err_unkn']) ? $this->settings['err_unkn'] : esc_html__('Sorry, something went wrong!', 'addons-for-elementor-builder');
                     setcookie('afeb_resetpassword_error_' . $this->widget_id, esc_html($this->err_msg), time() + 2);
                 }
             }
@@ -868,6 +869,46 @@ class LoginRegisterHandler extends Handler
             $page_url
         ));
         exit;
+    }
+
+    /**
+     * Execute the relevant code on the current page
+     * 
+     * @since 1.2.0
+     */
+    public function redirect_default_login_page()
+    {
+        $settings = get_option('afeb-settings', []);
+        $settings = !empty($settings['widgets']['login_register']) ?
+            $settings['widgets']['login_register'] : [];
+
+        $login = !empty($settings['default_login_page']) ?
+            get_the_permalink(intval($settings['default_login_page'])) : false;
+
+        $register = !empty($settings['default_register_page']) ?
+            get_the_permalink(intval($settings['default_register_page'])) : false;
+
+        $lost_pass = !empty($settings['default_lostpass_page']) ?
+            get_the_permalink(intval($settings['default_lostpass_page'])) : false;
+
+        $action = isset($_GET['action']) ? sanitize_text_field(wp_unslash($_GET['action'])) : '';
+
+        if ($action == 'register') {
+            if ($register !== false) {
+                $register = add_query_arg('afeb-register', 'yes',  $register);
+                wp_redirect(esc_url_raw($register));
+            }
+        } elseif ($action == 'lostpassword') {
+            if ($lost_pass !== false) {
+                $lost_pass = add_query_arg('afeb-lostpassword', 'yes',  $lost_pass);
+                wp_redirect(esc_url_raw($lost_pass));
+            };
+        } else {
+            if ($login !== false) {
+                $login = add_query_arg('afeb-login', 'yes',  $login);
+                wp_redirect(esc_url_raw($login));
+            }
+        }
     }
 
     /**

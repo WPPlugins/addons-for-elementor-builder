@@ -55,7 +55,7 @@ $system = new System();
 
                 <div class="afeb-changelog-list-box">
                     <div class="afeb-changelog-date">
-                        <?php esc_html_e('October 15, 2024', 'addons-for-elementor-builder'); ?>
+                        <?php esc_html_e('December 8, 2024', 'addons-for-elementor-builder'); ?>
                         <span class="afeb-changelog-version">
                             <?php
                             /* translators: %1$s is replaced with current Plug-in version */
@@ -65,7 +65,28 @@ $system = new System();
                     </div>
                     <ul class="afeb-changelog-list">
                         <li>
-                            <?php esc_html_e('Fixed : Compatibility with PHP 7.', 'addons-for-elementor-builder'); ?>
+                            <?php esc_html_e('Added : Popup Builder', 'addons-for-elementor-builder'); ?>
+                        </li>
+                        <li>
+                            <?php esc_html_e('Added : Advanced DataTable Widget', 'addons-for-elementor-builder'); ?>
+                        </li>
+                        <li>
+                            <?php esc_html_e('Added : Off-Canvas Widget', 'addons-for-elementor-builder'); ?>
+                        </li>
+                        <li>
+                            <?php esc_html_e('Added : Advanced Map Widget (Google Maps and OpenStreetMap)', 'addons-for-elementor-builder'); ?>
+                        </li>
+                        <li>
+                            <?php esc_html_e('Added : Lottie Widget', 'addons-for-elementor-builder'); ?>
+                        </li>
+                        <li>
+                            <?php esc_html_e('Added : Settings Tab', 'addons-for-elementor-builder'); ?>
+                        </li>
+                        <li>
+                            <?php esc_html_e('Fixed : Fixing responsive display issues in the audio player widget', 'addons-for-elementor-builder'); ?>
+                        </li>
+                        <li>
+                            <?php esc_html_e('Fixed : Icon display problem in the scroll-to-top extension', 'addons-for-elementor-builder'); ?>
                         </li>
                     </ul>
                 </div>
@@ -188,7 +209,7 @@ $system = new System();
                         <?php esc_html_e('Tried everything but not found a solution? Our premium support team is always there for your backup. Just click the button below.', 'addons-for-elementor-builder'); ?>
                     </p>
                     <div class="afeb-space afeb-mr-20"></div>
-                    <a class="afeb-box-btn afeb-primary-btn" href="<?php echo esc_url(Base::AFEB_URL . '/support'); ?>" target="_blank">
+                    <a class="afeb-box-btn afeb-primary-btn" href="<?php echo esc_url(Base::AFEB_URL . '/support?hs_ticket_category=GENERAL_INQUIRY#form'); ?>" target="_blank">
                         <?php esc_html_e('Go to Support Center', 'addons-for-elementor-builder'); ?>
                     </a>
                 </div>

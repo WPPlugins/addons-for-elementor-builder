@@ -122,7 +122,7 @@ class Base
     public function redirect_after_activation()
     {
         // No need to redirect
-        if (!get_option('_afeb_activation_redirect', false)) return;
+        if (!get_option('_afeb_activation_redirect', false) || wp_doing_ajax()) return;
 
         // Delete the option to don't do it again
         delete_option('_afeb_activation_redirect');

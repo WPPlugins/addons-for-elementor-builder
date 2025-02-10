@@ -26,7 +26,7 @@ class Countdown extends Widget_Base
     private $assets;
 
     /**
-     * @var ControlsHelper
+     * @var CHelper
      */
     private $CHelper;
 
@@ -119,12 +119,12 @@ class Countdown extends Widget_Base
                 'minute' => esc_html__('Minute', 'addons-for-elementor-builder'),
                 'second' => esc_html__('Second', 'addons-for-elementor-builder')
             ], ['day', 'hour', 'minute', 'second']);
-            $this->CHelper->res_chse($obj, 'dsply', 'Display', [
+            $this->CHelper->res_chse($obj, 'dsply', esc_html__('Display', 'addons-for-elementor-builder'), [
                 'block' => ['title' => esc_html__('Block', 'addons-for-elementor-builder'), 'icon'  => 'eicon-gallery-grid'],
                 'inline-block' => ['title' => esc_html__('Inline', 'addons-for-elementor-builder'), 'icon'  => 'eicon-form-vertical']
             ], ['{{WRAPPER}} .afeb-countdown .afeb-countdown-timer.afeb-c4 li > section > *' => 'display: {{VALUE}}']);
             $this->CHelper->res_talmnt($obj, 'cd_almnt', '{{WRAPPER}} .afeb-countdown');
-            $this->CHelper->chse($obj, 'drct', 'Direction', [
+            $this->CHelper->chse($obj, 'drct', esc_html__('Direction', 'addons-for-elementor-builder'), [
                 'left' => ['title' => esc_html__('Left', 'addons-for-elementor-builder'), 'icon'  => 'eicon-h-align-right'],
                 'right' => ['title' => esc_html__('Right', 'addons-for-elementor-builder'), 'icon'  => 'eicon-h-align-left']
             ], [], 0);
@@ -134,7 +134,7 @@ class Countdown extends Widget_Base
          * Translation Section
          *
          */
-        $this->CHelper->add_cnt_sctn($this, 'cs2', 'Translation', function ($obj) {
+        $this->CHelper->add_cnt_sctn($this, 'cs2', esc_html__('Translation', 'addons-for-elementor-builder'), function ($obj) {
             $this->CHelper->txt($obj, 'day', __('Day', 'addons-for-elementor-builder'), esc_html__('Day', 'addons-for-elementor-builder'), esc_html__('e.g. Day', 'addons-for-elementor-builder'));
             $this->CHelper->txt($obj, 'hour', __('Hour', 'addons-for-elementor-builder'), esc_html__('Hour', 'addons-for-elementor-builder'), esc_html__('e.g. Hour', 'addons-for-elementor-builder'));
             $this->CHelper->txt($obj, 'minute', __('Minute', 'addons-for-elementor-builder'), esc_html__('Minute', 'addons-for-elementor-builder'), esc_html__('e.g. Minute', 'addons-for-elementor-builder'));
@@ -146,15 +146,15 @@ class Countdown extends Widget_Base
          * Actions Section
          *
          */
-        $this->CHelper->add_cnt_sctn($this, 'cs3', 'Expire Actions', function ($obj) {
+        $this->CHelper->add_cnt_sctn($this, 'cs3', esc_html__('Expire Actions', 'addons-for-elementor-builder'), function ($obj) {
             $this->CHelper->slct2($obj, 'tmr_act', 'Actions After Timer Expires', [
                 'hide-element' => esc_html__('Hide Element', 'addons-for-elementor-builder'),
                 'message' => esc_html__('Display Message', 'addons-for-elementor-builder')
             ]);
             $this->CHelper->dvdr($obj, 'hes', ['tmr_act' => 'hide-element']);
-            $this->CHelper->txt($obj, 'he_slctr', __('CSS Selector to Hide Element', 'addons-for-elementor-builder'), '', sprintf('%s #element-id', __('e.g.', 'addons-for-elementor-builder')), 1, ['tmr_act' => 'hide-element']);
+            $this->CHelper->txt($obj, 'he_slctr', __('CSS Selector to Hide Element', 'addons-for-elementor-builder'), '', sprintf('%s #element-id', __('e.g.', 'addons-for-elementor-builder')), 'lblk', ['tmr_act' => 'hide-element']);
             $this->CHelper->dvdr($obj, 'dmt', ['tmr_act' => 'message']);
-            $this->CHelper->wysiwyg($obj, 'dsply_msg_txt', __('Display Message', 'addons-for-elementor-builder'), '', '', 1, ['tmr_act' => 'message']);
+            $this->CHelper->wysiwyg($obj, 'dsply_msg_txt', __('Display Message', 'addons-for-elementor-builder'), '', '', 'lblk', ['tmr_act' => 'message']);
         });
         do_action('afeb/widget/content/after_render_content_section', $this);
         /**

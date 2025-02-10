@@ -26,7 +26,7 @@ class SoundPlayer extends Widget_Base
     private $assets;
 
     /**
-     * @var ControlsHelper
+     * @var CHelper
      */
     private $CHelper;
 
@@ -201,6 +201,19 @@ class SoundPlayer extends Widget_Base
         }, [$sb_ttl_slctr]);
         /**
          *
+         * BTNS Box Styles
+         *
+         */
+        $btn_box_slctr = $dtls_bx_slctr . ' .afeb-sound-controls';
+        $this->CHelper->add_stl_sctn($this, 'ss15', __('Buttons Box', 'addons-for-elementor-builder'), function ($obj, $opt) {
+            $this->CHelper->bg_grp_ctrl($obj, 'btns_bx_bg', $opt[0]);
+            $this->CHelper->res_talmnt($obj, 'btns_bx_almnt', $opt[0]);
+            $this->CHelper->res_pad($obj, 'btns_bx_pad', $opt[0]);
+            $this->CHelper->brdr($obj, 'btns_bx_brdr', $opt[0]);
+            $this->CHelper->brdr_rdus($obj, 'btns_bx_rdus', $opt[0]);
+        }, [$btn_box_slctr]);
+        /**
+         *
          * 30 Seconds Back BTN Styles
          *
          */
@@ -361,6 +374,8 @@ class SoundPlayer extends Widget_Base
         $classes[] = 'afeb-sound-player-1';
         $classes[] = !is_admin() ? ' afeb-has-loader ' : '';
         $classes[] = "afeb-sound-player-$wid";
+        $classes[] = 'afeb-sound-cols-none-buttons';
+
         $this->add_render_attribute(
             [
                 'sound-player' => [
@@ -389,10 +404,10 @@ class SoundPlayer extends Widget_Base
             $meta = $sound_audio ? get_post_meta($settings['ado']['id'], '_wp_attachment_metadata', true) : [];
             $length = $meta && isset($meta['length_formatted']) ? $meta['length_formatted'] : '00:00';
             $notice = false;
+            $show_frame = !is_admin() ? true : trim($sound_audio) && $sound_audio !== 'undefined';
             ?>
-            <div class="afeb-sound-player-content afeb-sound-player-content-<?php echo esc_attr($wid . $wid); ?>">
+            <div class="afeb-sound-player-content afeb-sound-player-content-<?php echo esc_attr($wid . $wid) . ($show_frame ? ' afeb-has-sound' : ''); ?>">
                 <?php
-                $show_frame = !is_admin() ? true : trim($sound_audio) && $sound_audio !== 'undefined';
                 if ($show_frame) : ?>
                     <div class="afeb-sound-cols afeb-sound-cover-wrap">
                         <div class="afeb-sound-col-content">

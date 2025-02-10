@@ -28,7 +28,7 @@ class Security extends Base
     public function ajax_request_validate($nonce = '', $nonce_action = -1, $capability = 'manage-options')
     {
         if (!wp_verify_nonce(sanitize_text_field(wp_unslash($nonce)), $nonce_action) || current_user_can($capability))
-            wp_send_json_error(['message' => __('Ajax request is not valid', 'addons-for-elementor-builder')]);
+            wp_send_json_error(['message' => esc_html__('Ajax request is not valid', 'addons-for-elementor-builder')]);
     }
 
     /**

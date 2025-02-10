@@ -25,7 +25,7 @@ class SearchForm extends Widget_Base
     private $assets;
 
     /**
-     * @var ControlsHelper
+     * @var CHelper
      */
     private $CHelper;
 
@@ -115,7 +115,7 @@ class SearchForm extends Widget_Base
             $types = ['all' => __('All', 'addons-for-elementor-builder')];
             foreach ($post_types as $post_type) $types[$post_type->name] = $post_type->labels->singular_name;
             $this->CHelper->slct($obj, 'ptyp', __('Post Type', 'addons-for-elementor-builder'), $types);
-            $this->CHelper->txt($obj, 'plcdr', __('Place Holder', 'addons-for-elementor-builder'), esc_html__('Search...', 'addons-for-elementor-builder'));
+            $this->CHelper->txt($obj, 'plcdr', __('Placeholder', 'addons-for-elementor-builder'), esc_html__('Search...', 'addons-for-elementor-builder'));
             $this->CHelper->txt($obj, 'btn_txt', __('Button Text', 'addons-for-elementor-builder'), esc_html__('Search', 'addons-for-elementor-builder'));
             $this->CHelper->icn($obj, 'btn_ic', 'fa fa-search', 'fa-solid', __('Button Icon', 'addons-for-elementor-builder'), 1);
         });
@@ -181,7 +181,7 @@ class SearchForm extends Widget_Base
         $this->CHelper->add_stl_sctn($this, 'ss3', __('Input Box', 'addons-for-elementor-builder'), function ($obj, $opt) {
             $this->CHelper->bg_grp_ctrl($obj, 'box_bg', $opt[0]);
             $this->CHelper->clr($obj, 'bx_txt_clr', $opt[1] . ',' . $opt[2], esc_html__('Text Color', 'addons-for-elementor-builder'));
-            $this->CHelper->clr($obj, 'plcdr_txt_clr', $opt[2], __('Place Holder Color', 'addons-for-elementor-builder'));
+            $this->CHelper->clr($obj, 'plcdr_txt_clr', $opt[2], __('Placeholder Color', 'addons-for-elementor-builder'));
             $this->CHelper->typo($obj, 'inpt_typo', $opt[1]);
             $this->CHelper->typo($obj, 'plcdr_typo', $opt[2], __('Placeholder Typography', 'addons-for-elementor-builder'));
             $this->CHelper->res_pad($obj, 'bx_pad', $opt[0]);

@@ -2,12 +2,14 @@
 
 use AFEB\Helper;
 use AFEB\Widgets;
+use AFEB\PRO\Widgets as ProWidgets;
 
 if (!defined('ABSPATH')) {
     exit;
 }
 
 $widgets = new Widgets();
+$pro_widgets = new ProWidgets();
 ?>
 <!-- Start Search Elements Section -->
 <div class="afeb-space afeb-mr-20"></div>
@@ -40,7 +42,9 @@ $widgets = new Widgets();
     $trdpt_widgets_array = array_replace_recursive($widgets->trdpt_widgets(), get_option('afeb-3rdpt-widgets-status', []));
 
     foreach ($trdpt_widgets_array as $widget_key => $widget) :
-        $trdpt_plugin = $widgets->trdpt_plugins($widget_key);
+        $trdpt_plugin = !isset($widget['pro']) ?
+            $widgets->trdpt_plugins($widget_key) :
+            $pro_widgets->trdpt_plugins($widget_key);
         $status = true;
 
         if (!Helper::is_plugin_installed($trdpt_plugin['pname'], $trdpt_plugin['ppath'])) $status = 'pni';
@@ -50,7 +54,11 @@ $widgets = new Widgets();
         <div class="afeb-element-search-section afeb-col-lg-4 <?php echo $count > 2 ? 'afeb-mr-top-20' : ''; ?>">
             <div class="afeb-box-section afeb-element-section">
                 <div class="afeb-box-header">
-                    <img src="<?php echo esc_url($this->assets_url('img/widgets/' . strtolower(str_replace('_', '-', $widget_key)) . '.svg')); ?>" alt="<?php echo (isset($widget['title']) && trim($widget['title'])) ? esc_attr(trim($widget['title'])) : ''; ?>">
+                    <?php
+                    $img_url = $this->assets_url('img/widgets/' . strtolower(str_replace('_', '-', $widget_key)) . '.svg');
+                    if (isset($widget['pro'])) $img_url = str_replace('addons-for-elementor-builder', 'addons-for-elementor-builder-pro', $img_url);
+                    ?>
+                    <img src="<?php echo esc_url($img_url); ?>" alt="<?php echo (isset($widget['title']) && trim($widget['title'])) ? esc_attr(trim($widget['title'])) : ''; ?>">
                     <h2 class="afeb-element-search-text">
                         <?php echo (isset($widget['title']) && trim($widget['title'])) ? esc_html(trim($widget['title'])) : ''; ?>
                     </h2>

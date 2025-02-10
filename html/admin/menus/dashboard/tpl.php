@@ -37,9 +37,11 @@ if (!defined('ABSPATH')) {
         <!-- Start Topbar Secondary Section -->
         <div class="afeb-top-bar-secondary-section">
             <div class="afeb-top-bar-actions">
-                <!-- <a class="afeb-box-btn afeb-primary-btn" href="<?php echo esc_url(Base::AFEB_URL) . '/pricing'; ?>" target="_blank">
-                    <?php esc_html_e("Get the Pro", 'addons-for-elementor-builder'); ?>
-                </a> -->
+                <?php if (!defined('AFEBP_LITE_VS')): ?>
+                    <a class="afeb-box-btn afeb-primary-btn" href="<?php echo esc_url(Base::AFEB_URL) . '/pricing'; ?>" target="_blank">
+                        <?php esc_html_e("Get the Pro", 'addons-for-elementor-builder'); ?>
+                    </a>
+                <?php endif; ?>
                 <a class="afeb-box-btn afeb-sec-primary-btn" href="<?php echo esc_url(Base::WEBILIA_URL) . '/docs/vertex'; ?>" target="_blank">
                     <?php esc_html_e('Documentation', 'addons-for-elementor-builder'); ?>
                 </a>

@@ -29,7 +29,7 @@ class Hotspot extends Widget_Base
     private $assets;
 
     /**
-     * @var ControlsHelper
+     * @var CHelper
      */
     private $CHelper;
 
@@ -179,7 +179,7 @@ class Hotspot extends Widget_Base
                 ]
             );
             $this->CHelper->dvdr($items, 'div_2');
-            $this->CHelper->wysiwyg($items, 'toltp_txt', __('Tooltip Text', 'addons-for-elementor-builder'), __('Tooltip Content', 'addons-for-elementor-builder'), __('Type tooltip text here', 'addons-for-elementor-builder'), 1, ['sh_toltp' => 'yes']);
+            $this->CHelper->wysiwyg($items, 'toltp_txt', __('Tooltip Text', 'addons-for-elementor-builder'), __('Tooltip Content', 'addons-for-elementor-builder'), __('Type tooltip text here', 'addons-for-elementor-builder'), 'lblk', ['sh_toltp' => 'yes']);
             $this->CHelper->dvdr($items, 'div_3');
             $this->CHelper->hddn($items, 'sh_dfalt_toltp', '', 'yes');
             $this->CHelper->rptr($obj, 'htspt', $items->get_controls(), [
@@ -247,7 +247,7 @@ class Hotspot extends Widget_Base
                 $this->CHelper->bg_clr($obj, 'ht_bg_clr_hvr', $opt[0] . ':hover');
                 $hover_slctr = ':hover .afeb-hotspot-item-wrap>';
                 $this->CHelper->clr($obj, 'ht_clr_hvr', $opt[0] . $hover_slctr . 'i,' . $opt[0] . $hover_slctr . 'svg');
-                $this->CHelper->cstm_clr($obj, 'ht_brdr_clr_hvr', $opt[0] . ':hover', 'border-color: {{VALUE}}', 'Border Color');
+                $this->CHelper->cstm_clr($obj, 'ht_brdr_clr_hvr', $opt[0] . ':hover', 'border-color: {{VALUE}}', esc_html__('Border Color', 'addons-for-elementor-builder'));
             }, [$opt[0]]);
             $obj->end_controls_tabs();
 
