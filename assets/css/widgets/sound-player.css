@@ -71,12 +71,8 @@
 }
 
 .afeb-sound-player-1 .afeb-sound-timer-wrap {
-    width: 37%
+    width: 55%
 }
-
-/*.afeb-sound-player-1 .afeb-sound-cols-none-buttons .afeb-sound-timer-wrap {
-    width: 62%
-}*/
 
 .afeb-sound-player-1 .afeb-sound-buttons-wrap {
     text-align: center
@@ -594,7 +590,7 @@
     }
 
     .afeb-sound-player-1 .afeb-sound-cover-wrap {
-        width: 16%;
+        width: 16%
     }
 
     .afeb-sound-player-1 .afeb-sound-cover-wrap .afeb-sound-cover {
@@ -620,7 +616,7 @@
     .afeb-sound-player-1 .afeb-sound-cover-wrap .afeb-sound-cover {
         height: 120px;
         margin: 20px auto;
-        width: 120px;
+        width: 120px
     }
 
     .afeb-sound-player-1 .afeb-sound-player-playlist .afeb-sound-playlist-item a {

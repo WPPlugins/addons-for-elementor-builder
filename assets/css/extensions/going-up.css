@@ -7,7 +7,7 @@
     position: fixed;
     right: 0;
     width: 100%;
-    z-index: -99;
+    z-index: -99
 }
 
 .afeb-gotop-btn:active,
@@ -29,13 +29,12 @@
     font-size: 25px;
     justify-content: center;
     height: 50px;
-    /* gap: 10px; */
     margin: 20px;
     opacity: 0;
     padding: 10px;
     pointer-events: visible;
     transition: .2s;
-    width: 50px;
+    width: 50px
 }
 
 .afeb-gotop-btn:hover {
@@ -54,7 +53,7 @@
 }
 
 .afeb-gotop-btn .afeb-gotop-ic>svg {
-    height: 20px;
+    height: auto;
     width: 20px
 }
 
@@ -64,17 +63,17 @@
 
 .afeb-gotop-spin-anim {
     animation-name: afeb-spin-anim;
-    animation-duration: 5000ms;
+    animation-duration: 5s;
     animation-iteration-count: infinite;
-    animation-timing-function: linear;
+    animation-timing-function: linear
 }
 
 @keyframes afeb-spin-anim {
     from {
-        transform: rotate(0deg);
+        transform: rotate(0)
     }
 
     to {
-        transform: rotate(360deg);
+        transform: rotate(360deg)
     }
 }

@@ -174,7 +174,7 @@ class SiteLogo extends Widget_Base
             'label' => esc_html__('Image', 'addons-for-elementor-builder'),
             'tab' => Controls_Manager::TAB_STYLE,
         ], function () {
-            $this->controls->responsive()->text_align('align');
+            $this->controls->responsive()->alignment('align');
             $this->controls->responsive()->slider('width', [
                 'label' => esc_html__('Width', 'addons-for-elementor-builder'),
                 'selectors' => [
@@ -308,7 +308,7 @@ class SiteLogo extends Widget_Base
                 'caption_source!' => 'none',
             ],
         ], function () {
-            $this->controls->responsive()->text_align('caption_align', [
+            $this->controls->responsive()->alignment('caption_align', [
                 'selectors' => [
                     '{{WRAPPER}} .widget-image-caption' => 'text-align: {{VALUE}};',
                 ],

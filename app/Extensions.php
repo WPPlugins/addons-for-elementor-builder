@@ -52,6 +52,10 @@ class Extensions extends Base
                 'title' => esc_html__('Wrapper Link', 'addons-for-elementor-builder'),
                 'status' => 1
             ],
+            'Sticky' => [
+                'title' => esc_html__('Sticky', 'addons-for-elementor-builder'),
+                'status' => 1
+            ],
             'Going_Up' => [
                 'title' => esc_html__('Scroll to Top', 'addons-for-elementor-builder'),
                 'status' => 1

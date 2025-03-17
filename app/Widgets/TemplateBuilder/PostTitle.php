@@ -4,8 +4,6 @@ namespace AFEB\Widgets\TemplateBuilder;
 
 use AFEB\Modules\DynamicTags\Tags\Post\PostTitle as PostTitleTag;
 use Elementor\Plugin;
-use Elementor\Utils;
-use Elementor\Widget_Heading;
 
 if (!defined('ABSPATH')) {
     exit;
@@ -17,7 +15,7 @@ if (!defined('ABSPATH')) {
  * @class PostTitle
  * @version 1.3.0
  */
-class PostTitle extends Widget_Heading
+class PostTitle extends RenderContent
 {
     /**
      * Get widget name
@@ -86,49 +84,17 @@ class PostTitle extends Widget_Heading
      */
     protected function register_controls()
     {
-        parent::register_controls();
+        parent::controls($this);
 
         $post_title = new PostTitleTag();
         $dynamic_tag_name = $post_title->get_name();
 
         $this->update_control(
-            'title',
+            'text_render',
             [
                 'dynamic' => ['default' => Plugin::instance()->dynamic_tags->tag_data_to_tag_text(null, $dynamic_tag_name),],
             ],
-            ['recursive' => true,]
-        );
-
-        $this->update_control(
-            'header_size',
-            ['default' => 'h1',]
-        );
-
-        if (! Utils::has_pro()) {
-            $this->update_control(
-                Utils::ANIMATED_HEADLINE . '_promotion',
-                [
-                    'condition' => [
-                        'condition' => 'no'
-                    ],
-                ]
-            );
-        }
-
-        $this->update_control(
-            'title_color',
-            ['selectors' => [
-                '{{WRAPPER}} .elementor-heading-title,' .
-                    '{{WRAPPER}} .elementor-heading-title>a' => 'color: {{VALUE}}',
-            ]]
-        );
-
-        $this->update_control(
-            'title_hover_color',
-            ['selectors' => [
-                '{{WRAPPER}} .elementor-heading-title:hover,' .
-                    '{{WRAPPER}} .elementor-heading-title:hover>a' => 'color: {{VALUE}}',
-            ]]
+            ['recursive' => true,],
         );
     }
 
@@ -139,6 +105,6 @@ class PostTitle extends Widget_Heading
      */
     public function render()
     {
-        return parent::render();
+        parent::render();
     }
 }

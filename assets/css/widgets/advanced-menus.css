@@ -228,20 +228,6 @@
 	display: none
 }
 
-.afeb-advanced-menu ul ul a,
-.afeb-advanced-menu ul ul a:active,
-.afeb-advanced-menu ul ul a:focus,
-.afeb-advanced-menu ul ul a:hover {
-	border-left: 16px solid transparent
-}
-
-.afeb-advanced-menu ul ul ul a,
-.afeb-advanced-menu ul ul ul a:active,
-.afeb-advanced-menu ul ul ul a:focus,
-.afeb-advanced-menu ul ul ul a:hover {
-	border-left: 24px solid transparent
-}
-
 .afeb-advanced-menu ul ul ul ul a,
 .afeb-advanced-menu ul ul ul ul a:active,
 .afeb-advanced-menu ul ul ul ul a:focus,

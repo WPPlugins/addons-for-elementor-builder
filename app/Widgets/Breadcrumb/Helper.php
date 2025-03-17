@@ -70,14 +70,27 @@ class Helper
                 $output .= $before . esc_html(get_the_time('Y')) . $after;
             } elseif (is_single() && !is_attachment()) {
                 if (get_post_type() != 'post') {
-                    $post_type = get_post_type_object(get_post_type());
-                    $slug = $post_type->rewrite;
-                    if ($options['disable_item_link'] == 'yes') {
-                        $output .= '<a>' . (isset($post_type->labels) ? esc_html($post_type->labels->singular_name) : '') . '</a> ' . $delimiter . ' ';
-                    } else if (isset($slug['slug']) && trim($slug['slug'])) {
-                        $output .= '<a href="' . esc_url($homeLink . '/' . $slug['slug']) . '/">' . (isset($post_type->labels) ?  esc_html($post_type->labels->singular_name) : '') . '</a> ' . $delimiter . ' ';
+
+                    // woocommerce
+                    $category = get_the_terms(get_the_ID(), 'product_cat');
+                    $label = '';
+                    $link = '';
+
+                    if (is_array($category) && count($category) > 0) {
+                        $label = (isset($category[0]->name) ?  esc_html($category[0]->name) : '');
+
+                        if ($options['disable_item_link'] == 'no')
+                            $link = 'href="' . esc_url($homeLink . '?product_cat=' . $category[0]->slug) . '"';
+                    } else {
+                        $post_type = get_post_type_object(get_post_type());
+                        $slug = $post_type->rewrite;
+                        $label = (isset($post_type->labels) ?  esc_html($post_type->labels->singular_name) : '');
+
+                        if ($options['disable_item_link'] == 'no')
+                            $link = 'href="' . esc_url($homeLink . '?post_type=' . $slug['slug']) . '"';
                     }
 
+                    $output .= '<a ' . $link . '>' . $label . '</a> ' . $delimiter . ' ';
                     $output .= $before . esc_html(get_the_title()) . $after;
                 } else {
                     $cat = get_the_category();

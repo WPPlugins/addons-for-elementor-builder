@@ -179,7 +179,7 @@ class Popup extends Document
             $this->CHelper->raw_html($obj, 'use_dsply_cndtn', Strs::msgs('use_dsply_cndtn'), 'elementor-panel-alert elementor-panel-alert-info', $cndtn);
             $this->CHelper->slct($obj, 'ppup_opn_evnt', esc_html__('Open Event', 'addons-for-elementor-builder'), Helper::get_array([
                 '' => esc_html__('Not Selected', 'addons-for-elementor-builder'),
-                'load' => esc_html__('On Page Load(s)', 'addons-for-elementor-builder'),
+                'load' => esc_html__('On Page Load', 'addons-for-elementor-builder'),
                 'exit' => esc_html__('On Exit', 'addons-for-elementor-builder')
             ]));
             $this->CHelper->num($obj, 'ppup_opn_dly', esc_html__('Open Delay (Sec)', 'addons-for-elementor-builder'), 0, null, 0.1, 1, '', '', ['ppup_opn_evnt' => 'load']);

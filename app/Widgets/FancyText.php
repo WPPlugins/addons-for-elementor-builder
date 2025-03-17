@@ -3,7 +3,8 @@
 namespace AFEB\Widgets;
 
 use AFEB\Assets;
-use AFEB\Controls\CHelper;
+use AFEB\Controls\CHelper as Helper;
+use AFEB\Controls\Helper as CHelper;
 use Elementor\Repeater;
 use Elementor\Widget_Base;
 
@@ -25,9 +26,14 @@ class FancyText extends Widget_Base
     private $assets;
 
     /**
+     * @var Helper
+     */
+    private $helper;
+
+    /**
      * @var CHelper
      */
-    private $CHelper;
+    private $controls;
 
     /**
      * @var HTMLTag
@@ -43,7 +49,8 @@ class FancyText extends Widget_Base
     {
         parent::__construct($data, $args);
         $this->assets = new Assets();
-        $this->CHelper = new CHelper();
+        $this->helper = new Helper();
+        $this->controls = new CHelper($this);
         $this->assets->fancy_text_style();
         $this->assets->fancy_text_script();
     }
@@ -115,16 +122,16 @@ class FancyText extends Widget_Base
      */
     public function register_controls()
     {
-        $this->CHelper->add_cnt_sctn($this, 'cs1', esc_html__('Fancy Text', 'addons-for-elementor-builder'), function ($obj) {
-            $this->CHelper->txt($obj, 'ft_prfx_txt', esc_html__('Prefix Text', 'addons-for-elementor-builder'), esc_html__('This is the ', 'addons-for-elementor-builder'));
+        $this->helper->add_cnt_sctn($this, 'cs1', esc_html__('Fancy Text', 'addons-for-elementor-builder'), function ($obj) {
+            $this->helper->txt($obj, 'ft_prfx_txt', esc_html__('Prefix Text', 'addons-for-elementor-builder'), esc_html__('This is the ', 'addons-for-elementor-builder'));
             $items = new Repeater();
-            $this->CHelper->txt($items, 'txt', esc_html__('Text', 'addons-for-elementor-builder'), esc_html__('First string', 'addons-for-elementor-builder'));
-            $this->CHelper->rptr($obj, 'ft_fnctxt', $items->get_controls(), [['txt' => esc_html__('First string', 'addons-for-elementor-builder')]], 'txt');
-            $this->CHelper->txt($obj, 'ft_sfx_txt', 'Suffix Text', 'of the sentence.');
+            $this->helper->txt($items, 'txt', esc_html__('Text', 'addons-for-elementor-builder'), esc_html__('First string', 'addons-for-elementor-builder'));
+            $this->helper->rptr($obj, 'ft_fnctxt', $items->get_controls(), [['txt' => esc_html__('First string', 'addons-for-elementor-builder')]], 'txt');
+            $this->helper->txt($obj, 'ft_sfx_txt', 'Suffix Text', 'of the sentence.');
         });
-        $this->CHelper->add_cnt_sctn($this, 'cs2', esc_html__('Settings', 'addons-for-elementor-builder'), function ($obj) {
-            $this->CHelper->falmnt($obj, 'ft_almnt', '{{WRAPPER}} .afeb-fancy-text');
-            $this->CHelper->slct($obj, 'ft_efct', esc_html__('Effect', 'addons-for-elementor-builder'), [
+        $this->helper->add_cnt_sctn($this, 'cs2', esc_html__('Settings', 'addons-for-elementor-builder'), function ($obj) {
+            $this->helper->falmnt($obj, 'ft_almnt', '{{WRAPPER}} .afeb-fancy-text');
+            $this->helper->slct($obj, 'ft_efct', esc_html__('Effect', 'addons-for-elementor-builder'), [
                 'typing' => esc_html__('Typing', 'addons-for-elementor-builder'),
                 'rotate-1' => esc_html__('Skew', 'addons-for-elementor-builder'),
                 // 'rotate-2' => esc_html__('Flip VR', 'addons-for-elementor-builder'),
@@ -135,14 +142,14 @@ class FancyText extends Widget_Base
                 // 'scale' => esc_html__('Scale', 'addons-for-elementor-builder'),
                 'push' => esc_html__('Push', 'addons-for-elementor-builder')
             ], 'typing');
-            $this->CHelper->slct($obj, 'ft_crsr', esc_html__('Cursor', 'addons-for-elementor-builder'), [
+            $this->helper->slct($obj, 'ft_crsr', esc_html__('Cursor', 'addons-for-elementor-builder'), [
                 '_' => esc_html__('Underline', 'addons-for-elementor-builder'),
                 '|' => esc_html__('Pipe', 'addons-for-elementor-builder'),
                 'custom' => esc_html__('Custom', 'addons-for-elementor-builder')
             ], '_', ['ft_efct' => ['typing', 'clip']]);
-            $this->CHelper->txt($obj, 'ft_cstm_crsr', esc_html__('Custom Cursor', 'addons-for-elementor-builder'), '', '', 'dai', ['ft_efct' => ['typing', 'clip'], 'ft_crsr' => 'custom']);
-            $this->CHelper->num($obj, 'ft_anim_dur', esc_html__('Animation Duration', 'addons-for-elementor-builder'), 0.1, 8, 0.1, 0.2, '', '', ['ft_efct' => ['typing', 'clip']]);
-            $this->CHelper->num($obj, 'ft_anim_dly', esc_html__('Animation Delay', 'addons-for-elementor-builder'), 0.1, 8, 0.1, 2);
+            $this->helper->txt($obj, 'ft_cstm_crsr', esc_html__('Custom Cursor', 'addons-for-elementor-builder'), '', '', 'dai', ['ft_efct' => ['typing', 'clip'], 'ft_crsr' => 'custom']);
+            $this->helper->num($obj, 'ft_anim_dur', esc_html__('Animation Duration', 'addons-for-elementor-builder'), 0.1, 8, 0.1, 0.2, '', '', ['ft_efct' => ['typing', 'clip']]);
+            $this->helper->num($obj, 'ft_anim_dly', esc_html__('Animation Delay', 'addons-for-elementor-builder'), 0.1, 8, 0.1, 2);
             $this->HTML_TG = [
                 'h1' => 'H1',
                 'h2' => 'H2',
@@ -154,7 +161,7 @@ class FancyText extends Widget_Base
                 'div' => 'DIV',
                 'p' => 'P'
             ];
-            $this->CHelper->slct($obj, 'ft_html_tg', esc_html__('HTML Tag', 'addons-for-elementor-builder'), $this->HTML_TG, 'h2');
+            $this->helper->slct($obj, 'ft_html_tg', esc_html__('HTML Tag', 'addons-for-elementor-builder'), $this->HTML_TG, 'h2');
         });
         do_action('afeb/widget/content/after_render_content_section', $this);
         /**
@@ -163,9 +170,9 @@ class FancyText extends Widget_Base
          *
          */
         $slctr = '{{WRAPPER}} .afeb-fancy-prefix-text';
-        $this->CHelper->add_stl_sctn($this, 'ss1', esc_html__('Prefix Text', 'addons-for-elementor-builder'), function ($obj, $opt) {
-            $this->CHelper->clr($obj, 'prfx_clr', $opt[0], esc_html__('Color', 'addons-for-elementor-builder'));
-            $this->CHelper->typo($obj, 'prfx_typo', $opt[0], esc_html__('Typography', 'addons-for-elementor-builder'));
+        $this->helper->add_stl_sctn($this, 'ss1', esc_html__('Prefix Text', 'addons-for-elementor-builder'), function ($obj, $opt) {
+            $this->helper->clr($obj, 'prfx_clr', $opt[0], esc_html__('Color', 'addons-for-elementor-builder'));
+            $this->helper->typo($obj, 'prfx_typo', $opt[0], esc_html__('Typography', 'addons-for-elementor-builder'));
         }, [$slctr]);
         /**
          *
@@ -173,11 +180,21 @@ class FancyText extends Widget_Base
          *
          */
         $slctr = '{{WRAPPER}} .afeb-fancy-anim-text';
-        $this->CHelper->add_stl_sctn($this, 'ss2', esc_html__('Fluid Text', 'addons-for-elementor-builder'), function ($obj, $opt) {
-            $this->CHelper->bg_grp_ctrl($obj, 'txt_bg', $opt[0]);
-            $this->CHelper->clr($obj, 'txt_clr', $opt[0], esc_html__('Text Color', 'addons-for-elementor-builder'));
-            $this->CHelper->typo($obj, 'txt_typo', $opt[0] . ' *', esc_html__('Typography', 'addons-for-elementor-builder'));
-            $this->CHelper->res_pad($obj, 'txt_pad', $opt[0]);
+        $this->helper->add_stl_sctn($this, 'ss2', esc_html__('Fluid Text', 'addons-for-elementor-builder'), function ($obj, $opt) {
+            $this->helper->bg_grp_ctrl($obj, 'txt_bg', $opt[0]);
+            $this->helper->clr($obj, 'txt_clr', $opt[0], esc_html__('Text Color', 'addons-for-elementor-builder'));
+            $this->helper->typo($obj, 'txt_typo', $opt[0] . ' *', esc_html__('Typography', 'addons-for-elementor-builder'));
+            $this->helper->res_pad($obj, 'txt_pad', $opt[0]);
+            $this->controls->border([
+                'name' => 'txt_brdr',
+                'selector' => $opt[0],
+            ]);
+            $this->controls->responsive()->border_radius('txt_brdr_rdus', [
+                'size_units' => ['px', '%'],
+                'selectors' => [
+                    $opt[0] => 'border-radius: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
+                ],
+            ]);
         }, [$slctr]);
         /**
          *
@@ -185,9 +202,9 @@ class FancyText extends Widget_Base
          *
          */
         $slctr = '{{WRAPPER}} .afeb-fancy-suffix-text';
-        $this->CHelper->add_stl_sctn($this, 'ss3', esc_html__('Suffix Text', 'addons-for-elementor-builder'), function ($obj, $opt) {
-            $this->CHelper->clr($obj, 'sfx_clr', $opt[0], esc_html__('Color', 'addons-for-elementor-builder'));
-            $this->CHelper->typo($obj, 'sfx_typo', $opt[0], esc_html__('Typography', 'addons-for-elementor-builder'));
+        $this->helper->add_stl_sctn($this, 'ss3', esc_html__('Suffix Text', 'addons-for-elementor-builder'), function ($obj, $opt) {
+            $this->helper->clr($obj, 'sfx_clr', $opt[0], esc_html__('Color', 'addons-for-elementor-builder'));
+            $this->helper->typo($obj, 'sfx_typo', $opt[0], esc_html__('Typography', 'addons-for-elementor-builder'));
         }, [$slctr]);
     }
 

@@ -4,8 +4,6 @@ namespace AFEB\Widgets\TemplateBuilder;
 
 use AFEB\Modules\DynamicTags\Tags\Post\PostContent as PostContentTag;
 use Elementor\Plugin;
-use Elementor\Utils;
-use Elementor\Widget_Heading;
 
 if (!defined('ABSPATH')) {
     exit;
@@ -17,7 +15,7 @@ if (!defined('ABSPATH')) {
  * @class PostContent
  * @version 1.3.0
  */
-class PostContent extends Widget_Heading
+class PostContent extends RenderContent
 {
     /**
      * Get widget name
@@ -79,6 +77,26 @@ class PostContent extends Widget_Heading
         return ['content', 'post'];
     }
 
+    protected function is_url(): bool
+    {
+        return false;
+    }
+
+    protected function is_html_tag(): bool
+    {
+        return false;
+    }
+
+    protected function is_hover_controls(): bool
+    {
+        return false;
+    }
+
+    protected function is_text_for_global_settings(): bool
+    {
+        return true;
+    }
+
     /**
      * Register PostContent widget controls
      *
@@ -86,49 +104,17 @@ class PostContent extends Widget_Heading
      */
     public function register_controls()
     {
-        parent::register_controls();
+        parent::controls($this);
 
         $post_content = new PostContentTag();
         $dynamic_tag_name = $post_content->get_name();
 
         $this->update_control(
-            'title',
+            'text_render',
             [
                 'dynamic' => ['default' => Plugin::instance()->dynamic_tags->tag_data_to_tag_text(null, $dynamic_tag_name),],
             ],
-            ['recursive' => true,]
-        );
-
-        $this->update_control(
-            'header_size',
-            ['default' => 'div',]
-        );
-
-        if (! Utils::has_pro()) {
-            $this->update_control(
-                Utils::ANIMATED_HEADLINE . '_promotion',
-                [
-                    'condition' => [
-                        'condition' => 'no'
-                    ],
-                ]
-            );
-        }
-
-        $this->update_control(
-            'title_color',
-            ['selectors' => [
-                '{{WRAPPER}} .elementor-heading-title,' .
-                    '{{WRAPPER}} .elementor-heading-title>a' => 'color: {{VALUE}}',
-            ]]
-        );
-
-        $this->update_control(
-            'title_hover_color',
-            ['selectors' => [
-                '{{WRAPPER}} .elementor-heading-title:hover,' .
-                    '{{WRAPPER}} .elementor-heading-title:hover>a' => 'color: {{VALUE}}',
-            ]]
+            ['recursive' => true,],
         );
     }
 
@@ -139,6 +125,6 @@ class PostContent extends Widget_Heading
      */
     public function render()
     {
-        return parent::render();
+        parent::render();
     }
 }

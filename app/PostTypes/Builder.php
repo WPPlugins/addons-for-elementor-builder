@@ -63,7 +63,10 @@ class Builder extends PostTypes
         add_action('elementor/dynamic_tags/after_render', [$this, 'restore_current_query']);
         add_action('wp', function () {
             add_action('get_header', [$this, 'get_header']);
+            add_action('elementor/page_templates/canvas/before_content', [$this, 'get_canvas_header']);
+
             add_action('get_footer', [$this, 'get_footer']);
+            add_action('elementor/page_templates/canvas/after_content', [$this, 'get_canvas_footer']);
         });
         add_action('template_include', [$this, 'output'], 9999);
         add_action('elementor/page_templates/canvas/afeb_print_content', [$this, 'print_content'], 9999);
@@ -99,7 +102,7 @@ class Builder extends PostTypes
             'hierarchical' => false,
             'labels' => [
                 'name' => esc_html__('Template Builder', 'addons-for-elementor-builder'),
-                'singular_name' => esc_html__('Template(s)', 'addons-for-elementor-builder'),
+                'singular_name' => esc_html__('Templates', 'addons-for-elementor-builder'),
                 'add_new' => esc_html__('Add Template', 'addons-for-elementor-builder'),
                 'add_new_item' => esc_html__('Add New Template', 'addons-for-elementor-builder'),
                 'new_item' => esc_html__('New Template', 'addons-for-elementor-builder'),
@@ -132,7 +135,7 @@ class Builder extends PostTypes
         register_post_type(self::BUILDER_POST_TYPE, apply_filters('afeb/builder/register_post_type/args', $args));
     }
 
-    public function get_header($name)
+    public function get_header($name, $canvas = false)
     {
         $matched_conditions = (new DisplayConditions())->find_matched_results(self::BUILDER_POST_TYPE);
         $headers = get_posts([
@@ -147,6 +150,9 @@ class Builder extends PostTypes
 
         $id = isset($headers[0]->ID) ? $headers[0]->ID : '';
         $page_settings = get_post_meta($id, '_elementor_page_settings', true);
+
+        if ($canvas && empty($page_settings['include_in_canvas_page']))
+            return;
 
         if (is_int($id) && !empty($page_settings['enable_display_conditons'])) {
             require AFEB_ABSPATH . '/html/admin/menus/builder/editor/header/tpl.php';
@@ -167,7 +173,12 @@ class Builder extends PostTypes
         }
     }
 
-    public function get_footer($name)
+    public function get_canvas_header()
+    {
+        $this->get_header('', true);
+    }
+
+    public function get_footer($name, $canvas = false)
     {
         $matched_conditions = (new DisplayConditions())->find_matched_results(self::BUILDER_POST_TYPE);
         $footers = get_posts([
@@ -182,6 +193,9 @@ class Builder extends PostTypes
 
         $id = isset($footers[0]->ID) ? $footers[0]->ID : '';
         $page_settings = get_post_meta($id, '_elementor_page_settings', true);
+
+        if ($canvas && empty($page_settings['include_in_canvas_page']))
+            return;
 
         if (is_int($id) && !empty($page_settings['enable_display_conditons'])) {
             echo Helper::get_page_as_element($id);
@@ -200,6 +214,11 @@ class Builder extends PostTypes
             locate_template($templates, true);
             ob_get_clean();
         }
+    }
+
+    public function get_canvas_footer()
+    {
+        $this->get_footer('', true);
     }
 
     /**
@@ -507,7 +526,7 @@ class Builder extends PostTypes
 
         if (did_action('elementor/loaded')) {
             $id = intval($post->ID);
-            $link = esc_url(admin_url('admin.php') . "/post.php?post={$id}&action=elementor");
+            $link = esc_url(admin_url('post.php') . "?post={$id}&action=elementor");
             $output['edit'] = sprintf('<a href="%s" aria-label="">%s</a>', $link, esc_html__('Edit with Elementor', 'addons-for-elementor-builder'));
         }
 

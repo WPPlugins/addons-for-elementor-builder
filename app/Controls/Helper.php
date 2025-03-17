@@ -12,6 +12,7 @@ use Elementor\Group_Control_Box_Shadow;
 use Elementor\Group_Control_Css_Filter;
 use Elementor\Group_Control_Image_Size;
 use Elementor\Group_Control_Text_Shadow;
+use Elementor\Group_Control_Text_Stroke;
 use Elementor\Group_Control_Typography;
 use Elementor\Utils;
 
@@ -326,6 +327,14 @@ class Helper
         ], $args));
     }
 
+    public function text_stroke(array $args)
+    {
+        $this->widget->add_group_control(Group_Control_Text_Stroke::get_type(), $this->merge([
+            'name' => 'text_stroke',
+            'selector' => '{{WRAPPER}}',
+        ], $args));
+    }
+
     public function typography(array $args)
     {
         $this->widget->add_group_control(Group_Control_Typography::get_type(), $this->merge([
@@ -337,28 +346,33 @@ class Helper
         ], $args));
     }
 
-    public function text_align(string $id, array $args = [])
+    public function alignment(string $id, array $args = [])
     {
+        $options = [
+            'left' => [
+                'title' => esc_html__('Left', 'addons-for-elementor-builder'),
+                'icon' => 'eicon-text-align-left',
+            ],
+            'center' => [
+                'title' => esc_html__('Center', 'addons-for-elementor-builder'),
+                'icon' => 'eicon-text-align-center',
+            ],
+            'right' => [
+                'title' => esc_html__('Right', 'addons-for-elementor-builder'),
+                'icon' => 'eicon-text-align-right',
+            ],
+        ];
+
+        if (!empty($args['justify'])) {
+            $options['justify'] = [
+                'title' => esc_html__('Justified', 'addons-for-elementor-builder'),
+                'icon' => 'eicon-text-align-justify',
+            ];
+        }
+
         $this->choose($id, $this->merge([
             'label' => esc_html__('Alignment', 'addons-for-elementor-builder'),
-            'options' => [
-                'left' => [
-                    'title' => esc_html__('Left', 'addons-for-elementor-builder'),
-                    'icon' => 'eicon-text-align-left',
-                ],
-                'center' => [
-                    'title' => esc_html__('Center', 'addons-for-elementor-builder'),
-                    'icon' => 'eicon-text-align-center',
-                ],
-                'right' => [
-                    'title' => esc_html__('Right', 'addons-for-elementor-builder'),
-                    'icon' => 'eicon-text-align-right',
-                ],
-                /*'justify' => [
-                    'title' => esc_html__('Justified', 'addons-for-elementor-builder'),
-                    'icon' => 'eicon-text-align-justify',
-                ],*/
-            ],
+            'options' => $options,
             'selectors' => [
                 '{{WRAPPER}}' => 'text-align: {{VALUE}};',
             ],

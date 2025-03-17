@@ -100,6 +100,7 @@ class Dashboard extends Menus
                 $this->assets->fontawesome_style();
                 $this->assets->jq_dialog_style();
                 wp_enqueue_script('jquery-effects-scale');
+                $this->assets->templates_kit_script();
                 $this->assets->component_script();
             });
 

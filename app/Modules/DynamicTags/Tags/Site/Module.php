@@ -31,6 +31,7 @@ class Module extends ElModule
     public function get_tag_classes_names()
     {
         return apply_filters('afeb/tags/site_tags', [
+            'InternalURL',
             'PageTitle',
             'SiteTagLine',
             'SiteTitle',

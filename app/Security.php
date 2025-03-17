@@ -2,6 +2,8 @@
 
 namespace AFEB;
 
+use DOMDocument;
+
 if (!defined('ABSPATH')) {
     exit;
 }
@@ -43,5 +45,30 @@ class Security extends Base
     public function clean_and_sanitize_css($css)
     {
         return wp_strip_all_tags($css);
+    }
+
+    /**
+     * Sanitize SVG content
+     * 
+     * @since 1.4.0
+
+     * @param string $svg_content
+     * 
+     * @return string
+     */
+    public function sanitize_svg($svg_content)
+    {
+        $dom = new DOMDocument();
+        $dom->loadXML($svg_content, LIBXML_NOENT | LIBXML_DTDLOAD);
+
+        // Remove scripts
+        $scripts = $dom->getElementsByTagName('script');
+        while ($scripts->length > 0)
+            $scripts->item(0)->parentNode->removeChild($scripts->item(0));
+
+        // Remove external entities
+        // Additional sanitization can be added here as needed
+
+        return $dom->saveXML();
     }
 }

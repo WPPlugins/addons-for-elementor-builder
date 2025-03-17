@@ -4,8 +4,6 @@ namespace AFEB\Widgets\TemplateBuilder;
 
 use AFEB\Modules\DynamicTags\Tags\Site\PageTitle as PageTitleTag;
 use Elementor\Plugin;
-use Elementor\Utils;
-use Elementor\Widget_Heading;
 
 if (!defined('ABSPATH')) {
     exit;
@@ -17,7 +15,7 @@ if (!defined('ABSPATH')) {
  * @class PageTitle
  * @version 1.3.0
  */
-class PageTitle extends Widget_Heading
+class PageTitle extends RenderContent
 {
     /**
      * Get widget name
@@ -81,54 +79,22 @@ class PageTitle extends Widget_Heading
 
     protected function register_controls()
     {
-        parent::register_controls();
+        parent::controls($this);
 
         $page_title = new PageTitleTag();
         $dynamic_tag_name = $page_title->get_name();
 
         $this->update_control(
-            'title',
+            'text_render',
             [
                 'dynamic' => ['default' => Plugin::instance()->dynamic_tags->tag_data_to_tag_text(null, $dynamic_tag_name),],
             ],
-            ['recursive' => true,]
-        );
-
-        $this->update_control(
-            'header_size',
-            ['default' => 'h1',]
-        );
-
-        if (! Utils::has_pro()) {
-            $this->update_control(
-                Utils::ANIMATED_HEADLINE . '_promotion',
-                [
-                    'condition' => [
-                        'condition' => 'no'
-                    ],
-                ]
-            );
-        }
-
-        $this->update_control(
-            'title_color',
-            ['selectors' => [
-                '{{WRAPPER}} .elementor-heading-title,' .
-                    '{{WRAPPER}} .elementor-heading-title>a' => 'color: {{VALUE}}',
-            ]]
-        );
-
-        $this->update_control(
-            'title_hover_color',
-            ['selectors' => [
-                '{{WRAPPER}} .elementor-heading-title:hover,' .
-                    '{{WRAPPER}} .elementor-heading-title:hover>a' => 'color: {{VALUE}}',
-            ]]
+            ['recursive' => true,],
         );
     }
 
     public function render()
     {
-        return parent::render();
+        parent::render();
     }
 }

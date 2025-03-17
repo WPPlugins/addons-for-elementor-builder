@@ -79,8 +79,8 @@ class Popup extends PostTypes
             'has_archive' => false,
             'hierarchical' => false,
             'labels' => [
-                'name' => esc_html__('Popup(s)', 'addons-for-elementor-builder'),
-                'singular_name' => esc_html__('Popup(s)', 'addons-for-elementor-builder'),
+                'name' => esc_html__('Popups', 'addons-for-elementor-builder'),
+                'singular_name' => esc_html__('Popups', 'addons-for-elementor-builder'),
                 'all_items' => esc_html__('All Popups', 'addons-for-elementor-builder'),
                 'add_new' => esc_html__('New Popup', 'addons-for-elementor-builder'),
                 'add_new_item' => esc_html__('New Popup', 'addons-for-elementor-builder'),
@@ -240,7 +240,7 @@ class Popup extends PostTypes
 
         if (did_action('elementor/loaded')) {
             $id = intval($post->ID);
-            $link = esc_url(admin_url('admin.php') . "/post.php?post={$id}&action=elementor");
+            $link = esc_url(admin_url('post.php') . "?post={$id}&action=elementor");
             $output['edit'] = sprintf('<a href="%s" aria-label="">%s</a>', $link, esc_html__('Edit with Elementor', 'addons-for-elementor-builder'));
         }
 

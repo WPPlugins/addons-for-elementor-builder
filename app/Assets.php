@@ -143,6 +143,30 @@ class Assets extends Base
     }
 
     /**
+     * Style of Form Builder widget
+     * 
+     * @since 1.4.0
+     */
+    public function form_builder_style()
+    {
+        $handle = 'afeb-form-builder-style';
+        wp_register_style($handle, $this->assets_url('css/widgets/form-builder.min.css'), [], AFEB_VERSION);
+        wp_enqueue_style($handle);
+    }
+
+    /**
+     * Script of Form Builder widget
+     * 
+     * @since 1.4.0
+     */
+    public function form_builder_script()
+    {
+        $handle = 'afeb-form-builder-script';
+        wp_register_script($handle, $this->assets_url('js/form-builder.min.js'), ['jquery'], AFEB_VERSION, [], true);
+        wp_enqueue_script($handle);
+    }
+
+    /**
      * Elementor editor style
      * 
      * @since 1.0.0
@@ -233,7 +257,6 @@ class Assets extends Base
         wp_register_style($handle, $this->assets_url('css/widgets/rtl/alert-box.min.css'), [], AFEB_VERSION);
         wp_enqueue_style($handle);
     }
-
 
     /**
      * Script of Alert Box widget
@@ -906,6 +929,30 @@ class Assets extends Base
     }
 
     /**
+     * Script of Sticky package
+     * 
+     * @since 1.4.0
+     */
+    public function sticky_pkg_script()
+    {
+        $handle = 'afeb-sticky-pkg-script';
+        wp_register_script($handle, $this->assets_url('packages/sticky/sticky.min.js'), ['jquery'], AFEB_VERSION, [], true);
+        wp_enqueue_script($handle);
+    }
+
+    /**
+     * Script of Sticky extension
+     * 
+     * @since 1.4.0
+     */
+    public function sticky_script()
+    {
+        $handle = 'afeb-sticky-script';
+        wp_register_script($handle, $this->assets_url('js/sticky.min.js'), ['jquery'], AFEB_VERSION, [], true);
+        wp_enqueue_script($handle);
+    }
+
+    /**
      * Script of Howler package
      * 
      * @since 1.0.0
@@ -1007,6 +1054,19 @@ class Assets extends Base
     {
         $handle = 'afeb-tabs-script';
         wp_register_script($handle, $this->assets_url('js/tabs.min.js'), ['jquery'], AFEB_VERSION, [], true);
+        wp_enqueue_script($handle);
+    }
+
+    /**
+     * Script of Templates Kit Improt
+     * 
+     * @since 1.0.0
+     */
+    public function templates_kit_script()
+    {
+        $handle = 'afeb-templates-kit-script';
+        wp_register_script($handle, $this->assets_url('js/templates-kit.min.js'), ['jquery'], AFEB_VERSION, [], true);
+        $this->localize_script($handle);
         wp_enqueue_script($handle);
     }
 

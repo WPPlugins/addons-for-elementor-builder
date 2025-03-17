@@ -283,10 +283,10 @@ class Offcanvas extends Widget_Base
                     'transition: translate3d({{SIZE}}{{UNIT}}, 0, 0);'
             ];
             $size = ['px' => ['min' => 180, 'max' => 1000], 'vw' => ['min' => 10, 'max' => 100]];
-            $this->CHelper->sldr($obj, 'ofcnvs_wdt', esc_html__('Width', 'addons-for-elementor-builder'), $slctr, $size, ['px', 'vw']);
+            $this->CHelper->res_sldr($obj, 'ofcnvs_wdt', esc_html__('Width', 'addons-for-elementor-builder'), $slctr, $size, ['px', 'vw']);
             $slctr = [$opt[0] => 'height: {{SIZE}}{{UNIT}}'];
             $size = ['px' => ['min' => 180, 'max' => 500], 'vh' => ['min' => 10, 'max' => 100]];
-            $this->CHelper->sldr($obj, 'ofcnvs_hght', esc_html__('Height', 'addons-for-elementor-builder'), $slctr, $size, ['px', 'vh']);
+            $this->CHelper->res_sldr($obj, 'ofcnvs_hght', esc_html__('Height', 'addons-for-elementor-builder'), $slctr, $size, ['px', 'vh']);
             $this->CHelper->res_pad($obj, 'ofcnvs_pad', $opt[0], [], [], '', null, 0, '');
             $this->CHelper->brdr($obj, 'ofcnvs_brdr', $opt[0], '');
             $this->CHelper->brdr_rdus($obj, 'ofcnvs_rdus', [$opt[0] => CHelper::FILL_BR_RADIUS], [], [], '', null, 0, '');

@@ -46,6 +46,10 @@
     background-image: url(../../img/widgets/fancy-text.svg)
 }
 
+.afeb-iconsvg-form-builder::before {
+    background-image: url(../../img/widgets/form-builder.svg)
+}
+
 .afeb-iconsvg-going-up:before {
     background-image: url(../../img/widgets/going-up.svg)
 }

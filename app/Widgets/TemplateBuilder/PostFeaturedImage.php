@@ -82,6 +82,11 @@ class PostFeaturedImage extends Widget_Image
     {
         parent::register_controls();
 
+        $this->update_control(
+            'section_title',
+            ['label' => esc_html__('Featured Image', 'addons-for-elementor-builder'),]
+        );
+
         $featured_image = new FeaturedImage();
         $dynamic_tag_name = $featured_image->get_name();
 

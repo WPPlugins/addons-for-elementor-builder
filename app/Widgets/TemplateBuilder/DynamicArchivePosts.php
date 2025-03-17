@@ -88,6 +88,6 @@ class DynamicArchivePosts extends DynamicGridCarousel
 
     public function render()
     {
-        return parent::render();
+        parent::render();
     }
 }

@@ -45,7 +45,7 @@ $widgets = new Widgets();
         <div class="afeb-element-search-section afeb-col-lg-4 <?php echo $count > 2 ? 'afeb-mr-top-20' : ''; ?>">
             <div class="afeb-box-section afeb-element-section">
                 <div class="afeb-box-header">
-                    <img src="<?php echo esc_url($this->assets_url('img/widgets/' . strtolower(str_replace('_', '-', $widget_key)) . '.svg')); ?>" alt="<?php echo (isset($widget['title']) && trim($widget['title'])) ? esc_attr(trim($widget['title'])) : ''; ?>">
+                    <img class="afeb-element-search-img" src="<?php echo esc_url($this->assets_url('img/widgets/' . strtolower(str_replace('_', '-', $widget_key)) . '.svg')); ?>" alt="<?php echo (isset($widget['title']) && trim($widget['title'])) ? esc_attr(trim($widget['title'])) : ''; ?>">
                     <h2 class="afeb-element-search-text">
                         <?php
                         $title = isset($widget['title']) && trim($widget['title']) ? trim($widget['title']) : '';

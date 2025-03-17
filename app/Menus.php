@@ -4,7 +4,9 @@ namespace AFEB;
 
 use AFEB\Menus\Dashboard;
 use AFEB\PostTypes\Builder;
+use AFEB\PostTypes\Forms;
 use AFEB\PostTypes\Popup;
+use AFEB\PostTypes\Submissions;
 
 if (!defined('ABSPATH')) {
     exit;
@@ -74,11 +76,13 @@ class Menus extends Base
         add_menu_page(esc_html__('Vertex Addons', 'addons-for-elementor-builder'), esc_html__('Vertex Addons', 'addons-for-elementor-builder'), 'manage_options', self::MENUS_SLUG, '', '', '25.3');
         add_submenu_page(self::MENUS_SLUG, esc_html__('Dashboard', 'addons-for-elementor-builder'), esc_html__('Dashboard', 'addons-for-elementor-builder'), 'manage_options', self::MENUS_SLUG, [$this->dashboard, 'output']);
         add_submenu_page(self::MENUS_SLUG, esc_html__('Widgets', 'addons-for-elementor-builder'), esc_html__('Widgets', 'addons-for-elementor-builder'), 'manage_options', 'admin.php?page=' . self::MENUS_SLUG . '&tab=widgets', '', '30.3');
-        if (count($widgets->trdpt_widgets()) > 0) add_submenu_page(self::MENUS_SLUG, esc_html__('3rd Party Widgets', 'addons-for-elementor-builder'), esc_html__('3rd Party Widgets', 'addons-for-elementor-builder'), 'manage_options', 'admin.php?page=' . self::MENUS_SLUG . '&tab=3rdpt-widgets', '', '40.3');
-        add_submenu_page(self::MENUS_SLUG, esc_html__('Extensions', 'addons-for-elementor-builder'), esc_html__('Extensions', 'addons-for-elementor-builder'), 'manage_options', 'admin.php?page=' . self::MENUS_SLUG . '&tab=extensions', '', '50.3');
-        add_submenu_page(self::MENUS_SLUG, esc_html__('Settings', 'addons-for-elementor-builder'), esc_html__('Settings', 'addons-for-elementor-builder'), 'manage_options', 'admin.php?page=' . self::MENUS_SLUG . '&tab=settings', '', '60.3');
-        add_submenu_page(self::MENUS_SLUG, esc_html__('Template Builder', 'addons-for-elementor-builder'), esc_html__('Template Builder', 'addons-for-elementor-builder'), 'manage_options', 'edit.php?post_type=' . Builder::BUILDER_POST_TYPE, '', '70.3');
-        add_submenu_page(self::MENUS_SLUG, esc_html__('Popup', 'addons-for-elementor-builder'), esc_html__('Popup', 'addons-for-elementor-builder'), 'manage_options', 'edit.php?post_type=' . Popup::POPUP_POST_TYPE, '', '80.3');
+        if (count($widgets->trdpt_widgets()) > 0) add_submenu_page(self::MENUS_SLUG, esc_html__('3rd Party Widgets', 'addons-for-elementor-builder'), esc_html__('3rd Party Widgets', 'addons-for-elementor-builder'), 'manage_options', 'admin.php?page=' . self::MENUS_SLUG . '&tab=3rdpt-widgets', '', '35.3');
+        add_submenu_page(self::MENUS_SLUG, esc_html__('Extensions', 'addons-for-elementor-builder'), esc_html__('Extensions', 'addons-for-elementor-builder'), 'manage_options', 'admin.php?page=' . self::MENUS_SLUG . '&tab=extensions', '', '40.3');
+        add_submenu_page(self::MENUS_SLUG, esc_html__('Templates Kit', 'addons-for-elementor-builder'), esc_html__('Templates Kit', 'addons-for-elementor-builder'), 'manage_options', 'admin.php?page=' . self::MENUS_SLUG . '&tab=templates-kit', '', '45.3');
+        add_submenu_page(self::MENUS_SLUG, esc_html__('Template Builder', 'addons-for-elementor-builder'), esc_html__('Template Builder', 'addons-for-elementor-builder'), 'manage_options', 'edit.php?post_type=' . Builder::BUILDER_POST_TYPE, '', '50.3');
+        add_submenu_page(self::MENUS_SLUG, esc_html__('Popup', 'addons-for-elementor-builder'), esc_html__('Popup', 'addons-for-elementor-builder'), 'manage_options', 'edit.php?post_type=' . Popup::POPUP_POST_TYPE, '', '55.3');
+        add_submenu_page(self::MENUS_SLUG, esc_html__('Submissions', 'addons-for-elementor-builder'), esc_html__('Submissions', 'addons-for-elementor-builder'), 'manage_options', 'edit.php?post_type=' . Submissions::SUBMISSIONS_POST_TYPE, '', '60.3');
+        add_submenu_page(self::MENUS_SLUG, esc_html__('Settings', 'addons-for-elementor-builder'), esc_html__('Settings', 'addons-for-elementor-builder'), 'manage_options', 'admin.php?page=' . self::MENUS_SLUG . '&tab=settings', '', '65.3');
         // add_submenu_page(self::MENUS_SLUG, esc_html__('Go Pro', 'addons-for-elementor-builder'), esc_html__('Go Pro', 'addons-for-elementor-builder'), 'manage_options', 'admin.php?page=' . self::MENUS_SLUG . '&tab=go-pro', '', '60.3');
     }
 
@@ -98,6 +102,7 @@ class Menus extends Base
             if (isset($_GET['tab']) && $_GET['tab'] == 'widgets') $submenu_file = 'admin.php?page=afeb&tab=widgets';
             if (isset($_GET['tab']) && $_GET['tab'] == '3rdpt-widgets') $submenu_file = 'admin.php?page=afeb&tab=3rdpt-widgets';
             if (isset($_GET['tab']) && $_GET['tab'] == 'extensions') $submenu_file = 'admin.php?page=afeb&tab=extensions';
+            if (isset($_GET['tab']) && $_GET['tab'] == 'templates-kit') $submenu_file = 'admin.php?page=afeb&tab=templates-kit';
             if (isset($_GET['tab']) && $_GET['tab'] == 'settings') $submenu_file = 'admin.php?page=afeb&tab=settings';
             if (isset($_GET['tab']) && $_GET['tab'] == 'go-pro') $submenu_file = 'admin.php?page=afeb&tab=go-pro';
 

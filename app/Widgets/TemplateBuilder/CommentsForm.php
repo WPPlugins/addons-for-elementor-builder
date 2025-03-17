@@ -886,7 +886,7 @@ class CommentsForm extends Widget_Base
             'label' => esc_html__('Comments Form Fields', 'addons-for-elementor-builder'),
         ], function () {
             $this->controls->heading('comments_form_fields_logged_in_as', [
-                'label' => esc_html__('Logged In AS', 'addons-for-elementor-builder'),
+                'label' => esc_html__('Logged In As', 'addons-for-elementor-builder'),
             ]);
 
             $this->controls->text_color('comments_form_fields_logged_in_as_color', [

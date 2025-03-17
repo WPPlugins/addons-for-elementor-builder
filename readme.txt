@@ -5,7 +5,7 @@ Tags: elementor, elementor page builder, elementor addons, elementor widget, ele
 Requires at least: 4.0.0
 Requires PHP: 7.2
 Tested up to: 6.7
-Stable tag: 1.3.0
+Stable tag: 1.4.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -22,8 +22,8 @@ Vertex Addons For Elementor Builder is designed to enhance your page-building ex
 
 == Key Features ==
 
-*  +37 Essential Free Widgets: A comprehensive collection of versatile and customizable widgets, including News Ticker, Testimonial Carousel, Countdown, and more.
-*  Custom Extensions: Extend Elementor's capabilities with advanced features like Wrapper Link, Scroll to Top, and Custom CSS/JS.
+*  +38 Essential Free Widgets: A comprehensive collection of versatile and customizable widgets, including News Ticker, Testimonial Carousel, Countdown, and more.
+*  Custom Extensions: Extend Elementor's capabilities with advanced features like Wrapper Link, Scroll to Top, Sticky and Custom CSS/JS.
 *  Responsive & User-Friendly: Ensure that your website looks great on all devices with fully responsive designs.
 *  Lightweight & Fast: Built with performance in mind, Vertex Addons ensures your website stays fast without unnecessary bloat.
 *  Highly Customizable: Fine-tune the appearance and behavior of each widget with advanced styling and layout options.
@@ -50,6 +50,7 @@ Countdown Widget
 Dynamic Archive Posts Widget
 Dynamic Grid/Carousel Widget
 Fancy Text Widget
+Form Builder Widget
 Hotspot Widget
 Login, Register Widget
 Lottie Widget
@@ -81,10 +82,12 @@ Timeline Widget
 *  Custom CSS/JS: Easily add custom CSS or JavaScript to extend functionality.
 *  Wrapper Link: Wrap entire sections or widgets in clickable links.
 *  Scroll to Top: Add a smooth scroll-to-top button to improve user experience.
+*  Sticky: Create eye-catching sticky element effects.
 
 == Free Other Features ==
 
-*  Dynamic Tags (Post Title, Post Excerpt, Post Content, Post Date, etc)
+*  Templates Kit Demo Importer
+*  Dynamic Tags (Post Title, Post Excerpt, Post Content, Post Date, Internal Link, etc)
 *  Advanced Popup Builder
 *  Advanced Template Builder (Header, Footer, Archive, Dynamic loop Item And Single Template)
 
@@ -133,6 +136,28 @@ Currently, Vertex Addons is designed for Elementor, but we plan to expand to oth
 6. Wrapper Link
 
 == Changelog ==
+
+= 1.4.0 =
+* Added : Templates Kit Demo Importer
+* Added : Form Builder Widget
+* Added : Dynamic Internal Links
+* Added : FAQ schema for Accordion Widget
+* Added : Sticky Element Extension
+* Improved : Dynamic Grid/Carousel Widget Query
+* Improved : Improving the Breadcrumb Widget for WooCommerce
+* Improved : Rewriting the structure of template builder widgets
+* Improved : Advanced menu styles
+* Fixed : Fixed an issue related to editing with Elementor URL in the template and popup builder post type.
+* Fixed : Fixed some issues related to the Dynamic Grid/Carousel widget.
+* Fixed : Fixed some other minor issues related to Sound Player, Login|Register, Comments Form, etc.
+
+= 1.3.0 =
+* Added : Conditional display for Popup Builder
+* Added : Dynamic Tags (Post Title, Post Excerpt, Post Content, Post Date, etc)
+* Added : Template Builder (Header, Footer, Archive, Dynamic loop Item And Single Template)
+* Added : Template Builder Widgets (Post Title, Post Excerpt, Comments Form, Author Box, etc)
+* Improved : News Ticker Widget
+* Improved : Fancy Text Widget
 
 = 1.2.0 =
 * Added : Advanced Popup Builder

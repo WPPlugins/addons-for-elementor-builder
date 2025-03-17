@@ -104,13 +104,18 @@ class Helper extends Base
         // Elementor Not Installed
         if (!class_exists(Plugin::class)) return $return;
 
-        if (!isset($afeb_elementor_settings['kit_settings'])) {
-            $kit = Plugin::$instance->documents->get(Plugin::$instance->kits_manager->get_active_id(), false);
-            $afeb_elementor_settings['kit_settings'] = $kit->get_settings();
-        }
+        $kit = Plugin::instance()->kits_manager->get_active_kit();
+        $active_kit_id = $kit->get_id();
 
-        if (isset($afeb_elementor_settings['kit_settings'][$setting_id]))
-            $return = $afeb_elementor_settings['kit_settings'][$setting_id];
+        if ($active_kit_id) {
+            if (!isset($afeb_elementor_settings['kit_settings'])) {
+                $kit = Plugin::$instance->documents->get($active_kit_id, false);
+                $afeb_elementor_settings['kit_settings'] = $kit->get_settings();
+            }
+
+            if (isset($afeb_elementor_settings['kit_settings'][$setting_id]))
+                $return = $afeb_elementor_settings['kit_settings'][$setting_id];
+        }
 
         return apply_filters('afeb/elementor/settings/' . $setting_id, $return);
     }
@@ -309,6 +314,48 @@ class Helper extends Base
         }
 
         return $title;
+    }
+
+    /**
+     * Disable Extra Image Sizes
+     * 
+     * @since 1.4.0
+     */
+    public static function disable_extra_image_sizes($new_sizes, $image_meta, $attachment_id)
+    {
+        $all_attachments = get_option('st_attachments', []);
+
+        // If the cron job is already scheduled, bail
+        if (in_array($attachment_id, $all_attachments, true))
+            return $new_sizes;
+
+        $all_attachments[] = $attachment_id;
+
+        update_option('st_attachments', $all_attachments, 'no');
+
+        // Return blank array of sizes to not generate any sizes in this request
+        return [];
+    }
+
+    /**
+     * Regenerate Extra Image Sizes
+     * 
+     * @since 1.4.0
+     */
+    public static function regenerate_extra_image_sizes()
+    {
+        $all_attachments = get_option('st_attachments', []);
+
+        if (empty($all_attachments))
+            return;
+
+        foreach ($all_attachments as $attachment_id) {
+            $file = get_attached_file($attachment_id);
+            if (false !== $file)
+                wp_generate_attachment_metadata($attachment_id, $file);
+        }
+
+        update_option('st_attachments', [], 'no');
     }
 
     /**

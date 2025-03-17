@@ -4,6 +4,7 @@ namespace AFEB;
 
 use AFEB\PostTypes\Builder;
 use AFEB\PostTypes\Popup;
+use AFEB\PostTypes\Submissions;
 
 if (!defined('ABSPATH')) {
     exit;
@@ -26,5 +27,6 @@ class PostTypes extends Base
     {
         (new Popup())->init();
         (new Builder())->init();
+        (new Submissions())->init();
     }
 }

@@ -186,9 +186,6 @@ class AuthorBox extends Widget_Base
 
                 ],
                 'separator' => 'before',
-                'dynamic' => [
-                    'active' => true,
-                ],
                 'ai' => [
                     'active' => false,
                 ],

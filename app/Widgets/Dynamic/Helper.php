@@ -23,13 +23,18 @@ class Helper
      *
      * @since 1.3.0
      */
-    public function render_items($settings = [], $context)
+    public function render_items($context, $settings = [])
     {
         $document_id = !empty($settings['dgrd_tmp']) ? intval($settings['dgrd_tmp']) : false;
         $msg = '';
 
         if ($document_id === false)
-            $msg = esc_html__('Please select a template to continue', 'addons-for-elementor-builder');
+            $msg = esc_html__('Please select a template to continue.', 'addons-for-elementor-builder');
+
+        $document_states  = get_post_field('post_status', $document_id);
+
+        if ($document_states !== 'publish')
+            $msg = esc_html__('This template is not available. Please use another template to continue.', 'addons-for-elementor-builder');
 
         if (trim($msg)) {
             echo wp_kses(AFEBHelper::front_notice($msg, 'error'), AFEBHelper::allowed_tags(['div']));
@@ -154,38 +159,95 @@ class Helper
     public function get_query($settings = [])
     {
         $args = [
-            'orderby' => !empty($settings['dgrd_ordrby']) ?
-                sanitize_text_field($settings['dgrd_ordrby']) : 'date',
-
-            'order' => !empty($settings['dgrd_ordr']) ?
-                sanitize_text_field($settings['dgrd_ordr']) : 'DESC',
-
+            'post_status' => 'publish',
             'posts_per_page' => $settings['dgrd_lyt'] == 'carousel' ?
                 (!empty($settings['dgrd_sldr_num_of_sldr']) ?
                     intval($settings['dgrd_sldr_num_of_sldr']) : -1)
                 : (!empty($settings['dgrd_itm_pr_pge']) ?
                     intval($settings['dgrd_itm_pr_pge']) : -1),
-
-            'paged' => get_query_var('paged') ?
-                get_query_var('paged') : get_query_var('page')
+            'orderby' => !empty($settings['dgrd_ordrby']) ? sanitize_text_field($settings['dgrd_ordrby']) : 'date',
+            'order' => !empty($settings['dgrd_ordr']) ? sanitize_text_field($settings['dgrd_ordr']) : 'DESC',
+            'paged' => get_query_var('paged') ? get_query_var('paged') : get_query_var('page')
         ];
 
         switch ($settings['dgrd_src']) {
             case 'posts':
                 $args['post_type'] = 'post';
-                $args['post__in'] = !empty($settings['dgrd_slct_pst']) ? $settings['dgrd_slct_pst'] : [''];
+
+                if (isset($settings['dgrd_slct']) && $settings['dgrd_slct'] == 'manual')
+                    $args['post__in'] = !empty($settings['dgrd_slct_pst']) ? $settings['dgrd_slct_pst'] : [''];
+
+                $args['ignore_sticky_posts'] = 1;
+                $tax_query = [];
+
+                if (!empty($settings['dgrd_cat_include'])) {
+
+                    $term = is_array($settings['dgrd_cat_include']) ?
+                        $settings['dgrd_cat_include'] : explode(',', str_replace(', ', ',', $settings['dgrd_cat_include'],));
+                    $term = map_deep($term, 'intval');
+                    $tax_query[] = [
+                        'taxonomy' => 'category',
+                        'field' => 'term_id',
+                        'terms' => $term
+                    ];
+                }
+
+                if (!empty($settings['dgrd_cat_exclude'])) {
+
+                    $term = is_array($settings['dgrd_cat_exclude']) ?
+                        $settings['dgrd_cat_exclude'] : explode(',', str_replace(', ', ',', $settings['dgrd_cat_exclude'],));
+                    $term = map_deep($term, 'intval');
+                    $tax_query[] = [
+                        'taxonomy' => 'category',
+                        'field' => 'term_id',
+                        'terms' => $term,
+                        'operator' => 'NOT IN',
+                    ];
+                }
+
+                if (!empty($settings['dgrd_tag_include'])) {
+
+                    $term = is_array($settings['dgrd_tag_include']) ?
+                        $settings['dgrd_tag_include'] : explode(',', str_replace(', ', ',', $settings['dgrd_tag_include'],));
+                    $term = map_deep($term, 'intval');
+                    $tax_query[] = [
+                        'taxonomy' => 'post_tag',
+                        'field' => 'term_id',
+                        'terms' => $term,
+                    ];
+                }
+
+                if (!empty($settings['dgrd_tag_exclude'])) {
+
+                    $term = is_array($settings['dgrd_tag_exclude']) ?
+                        $settings['dgrd_tag_exclude'] : explode(',', str_replace(', ', ',', $settings['dgrd_tag_exclude'],));
+                    $term = map_deep($term, 'intval');
+                    $tax_query[] = [
+                        'taxonomy' => 'post_tag',
+                        'field' => 'term_id',
+                        'terms' => $term,
+                        'operator' => 'NOT IN',
+                    ];
+                }
+
+                if (count($tax_query) > 0)
+                    $args['tax_query'] = $tax_query;
+                break;
+            case 'pages':
+                $args['post_type'] = 'page';
+
+                if (isset($settings['dgrd_slct']) && $settings['dgrd_slct'] == 'manual')
+                    $args['post__in'] = !empty($settings['dgrd_slct_pge']) ? $settings['dgrd_slct_pge'] : [''];
+
                 $args['ignore_sticky_posts'] = 1;
                 break;
             case 'archive':
                 global $wp_query;
                 $args = wp_parse_args($args, $wp_query->query_vars);
-                if (!is_archive()) $args['post_type'] = '-1';
                 break;
         };
 
         $query = new WP_Query($args);
-
-        wp_reset_postdata();
         wp_reset_query();
 
         return $query;
@@ -218,6 +280,8 @@ class Helper
 
                 $index++;
             }
+
+            wp_reset_query();
 
             $wp_query->queried_object = $default_object;
         }

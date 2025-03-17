@@ -121,14 +121,4 @@ class ArchiveTitle extends Base_Tag
 
         echo wp_kses_post($title);
     }
-
-    /**
-     * Render ArchiveTitle tag output on the frontend
-     *
-     * @since 1.3.0
-     */
-    private function render_loop_taxonomy()
-    {
-        $this->render_taxonomy_content_by_key('name');
-    }
 }

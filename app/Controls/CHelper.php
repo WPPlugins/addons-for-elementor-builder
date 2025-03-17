@@ -91,7 +91,7 @@ class CHelper extends Helper
 	 * @since 1.0.1
 	 * 
 	 * @param array $args
-	 * @param array $condition(s)
+	 * @param array $conditions
 	 */
 	public function set_conditions(
 		$args = [],

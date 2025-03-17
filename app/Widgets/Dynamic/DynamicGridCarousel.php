@@ -4,6 +4,7 @@ namespace AFEB\Widgets\Dynamic;
 
 use AFEB\Assets;
 use AFEB\Controls\CHelper;
+use AFEB\Helper as AFEBHelper;
 use Elementor\Widget_Base;
 
 if (!defined('ABSPATH')) {
@@ -148,9 +149,31 @@ class DynamicGridCarousel extends Widget_Base
         $this->CHelper->add_cnt_sctn($this, 'cs2', esc_html__('Query', 'addons-for-elementor-builder'), function ($obj) {
             $this->CHelper->slct($obj, 'dgrd_src', esc_html__('Source', 'addons-for-elementor-builder'), [
                 'posts' => esc_html__('Posts', 'addons-for-elementor-builder'),
-                'archive' => esc_html__('Archive', 'addons-for-elementor-builder'),
+                'pages' => esc_html__('Pages', 'addons-for-elementor-builder'),
+                'archive' => esc_html__('Current Query', 'addons-for-elementor-builder'),
             ], 'posts');
-            $this->CHelper->dslct2($obj, 'dgrd_slct_pst', esc_html__('Select Posts', 'addons-for-elementor-builder'), 'get_posts_by_type', 'post', 'lbc', ['dgrd_src' => 'posts'], 1);
+            $this->CHelper->slct($obj, 'dgrd_slct', esc_html__('Selection', 'addons-for-elementor-builder'), [
+                'dynamic' => esc_html__('Dynamic', 'addons-for-elementor-builder'),
+                'manual' => esc_html__('Manual', 'addons-for-elementor-builder'),
+            ], 'dynamic', ['dgrd_src' => ['posts', 'pages']]);
+            $this->CHelper->dslct2($obj, 'dgrd_slct_pst', esc_html__('Select Posts', 'addons-for-elementor-builder'), 'get_posts_by_type', 'post', 'lbc', ['dgrd_src' => 'posts', 'dgrd_slct' => 'manual'], 1);
+            $this->CHelper->dslct2($obj, 'dgrd_slct_pge', esc_html__('Select Pages', 'addons-for-elementor-builder'), 'get_posts_by_type', 'page', 'lbc', ['dgrd_src' => 'pages', 'dgrd_slct' => 'manual'], 1);
+            $obj->start_controls_tabs('dgrd_tax_tbs');
+            /**
+             * Categories
+             */
+            $this->CHelper->add_tb($obj, 'dgrd_cat_tb', esc_html__('Categories', 'addons-for-elementor-builder'), function ($obj) {
+                $this->CHelper->slct2($obj, 'dgrd_cat_include', esc_html__('Include', 'addons-for-elementor-builder'), AFEBHelper::get_terms_by_tax('category'), [], 1, 1, ['dgrd_src' => 'posts']);
+                $this->CHelper->slct2($obj, 'dgrd_cat_exclude', esc_html__('Exclude', 'addons-for-elementor-builder'), AFEBHelper::get_terms_by_tax('category'), [], 1, 1, ['dgrd_src' => 'posts']);
+            }, [], ['dgrd_src' => 'posts']);
+            /**
+             * Tags
+             */
+            $this->CHelper->add_tb($obj, 'dgrd_tag_tb', esc_html__('Tags', 'addons-for-elementor-builder'), function ($obj) {
+                $this->CHelper->slct2($obj, 'dgrd_tag_include', esc_html__('Include', 'addons-for-elementor-builder'), AFEBHelper::get_terms_by_tax('post_tag'), [], 1, 1, ['dgrd_src' => 'posts']);
+                $this->CHelper->slct2($obj, 'dgrd_tag_exclude', esc_html__('Exclude', 'addons-for-elementor-builder'), AFEBHelper::get_terms_by_tax('post_tag'), [], 1, 1, ['dgrd_src' => 'posts']);
+            }, [], ['dgrd_src' => 'posts']);
+            $obj->end_controls_tabs();
             $this->CHelper->slct($obj, 'dgrd_ordrby', esc_html__('Sort By', 'addons-for-elementor-builder'), [
                 'title' => esc_html__('Title', 'addons-for-elementor-builder'),
                 'ID' => esc_html__('ID', 'addons-for-elementor-builder'),
@@ -159,9 +182,7 @@ class DynamicGridCarousel extends Widget_Base
                 'comment_count' => esc_html__('Comment Count', 'addons-for-elementor-builder'),
                 'rand' => esc_html__('Random', 'addons-for-elementor-builder'),
                 'modified' => esc_html__('Modified', 'addons-for-elementor-builder'),
-                'name' => esc_html__('Name', 'addons-for-elementor-builder'),
                 'parent' => esc_html__('Parent ID', 'addons-for-elementor-builder'),
-                'type' => esc_html__('Type', 'addons-for-elementor-builder')
             ], 'date');
             $this->CHelper->chse($obj, 'dgrd_ordr', esc_html__('Order', 'addons-for-elementor-builder'), [
                 'ASC' => ['title' => esc_html__('Ascending', 'addons-for-elementor-builder'), 'icon' => 'eicon-arrow-up'],
@@ -428,7 +449,7 @@ class DynamicGridCarousel extends Widget_Base
         $wid = $this->get_id();
 ?>
         <div <?php $this->render_attrs($settings, $wid); ?>>
-            <?php $helper->render_items($settings, $this); ?>
+            <?php $helper->render_items($this, $settings); ?>
         </div>
 <?php
     }

@@ -41,20 +41,22 @@ class DisplayConditions
 	 */
 	public function actions()
 	{
-		$id = !empty($_REQUEST['post']) ? intval($_REQUEST['post']) : -1;
-		$template_type = get_post_meta($id, '_elementor_template_type', true);
-		$document_type = get_post_meta($id, '_afeb_document_type', true);
-
-		if (($template_type == 'afeb-builder' &&
-				$document_type !== 'dynamic-loop-item') ||
-			$template_type == 'afeb-popup'
-		) add_action('elementor/documents/register_controls', [$this, 'register_controls']);
+		add_action('elementor/documents/register_controls', [$this, 'register_controls']);
 	}
 
 	public function register_controls($context)
 	{
-		$id = !empty($_REQUEST['post']) ? intval($_REQUEST['post']) : -1;
-		$document_type = get_post_meta($id, '_afeb_document_type', true);
+		global $post;
+		$template_type = get_post_meta($post->ID, '_elementor_template_type', true);
+		$document_type = get_post_meta($post->ID, '_afeb_document_type', true);
+
+		if (
+			($template_type != 'afeb-builder' &&
+				$template_type != 'afeb-popup') ||
+			$document_type === 'dynamic-loop-item'
+		) {
+			return;
+		}
 
 		$slug = '';
 
@@ -63,17 +65,23 @@ class DisplayConditions
 
 		$this->controls = new CHelper($context);
 		$this->controls->tab_advanced_section("display_condition{$slug}_advanced_section", [
-			'label' => esc_html__('Display Condition(s)', 'addons-for-elementor-builder')
+			'label' => esc_html__('Display Conditions', 'addons-for-elementor-builder')
 		], function () {
 			$this->controls->yn_switcher('enable_display_conditons', [
 				'label' => esc_html__('Enable Display Conditons', 'addons-for-elementor-builder'),
 			]);
 
+			global $post;
+			$document_type = get_post_meta($post->ID, '_afeb_document_type', true);
+
+			if ($document_type == 'header' || $document_type == 'footer') {
+				$this->controls->yn_switcher('include_in_canvas_page', [
+					'label' => esc_html__('Include in Canvas pages', 'addons-for-elementor-builder'),
+				]);
+			}
+
 			$repeater = new Repeater();
 			$repeater_controls = new CHelper($repeater);
-
-			$id = !empty($_REQUEST['post']) ? intval($_REQUEST['post']) : -1;
-			$document_type = get_post_meta($id, '_afeb_document_type', true);
 
 			$repeater_controls->hidden('include_conditon', [
 				'default' => 'yes',
@@ -173,7 +181,7 @@ class DisplayConditions
 			}
 
 			$this->controls->repeater('display_condition', [
-				'label' => esc_html__('Condition(s)', 'addons-for-elementor-builder'),
+				'label' => esc_html__('Conditions', 'addons-for-elementor-builder'),
 				'fields' => $repeater->get_controls(),
 				'default' => [],
 				'condition' => [

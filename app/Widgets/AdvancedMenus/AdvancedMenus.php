@@ -187,7 +187,7 @@ class AdvancedMenus extends Widget_Base
                 'frontend_available' => true,
             ]);
 
-            $this->controls->responsive()->text_align('align_items', [
+            $this->controls->responsive()->alignment('align_items', [
                 'selectors' => [
                     '{{WRAPPER}} .afeb-advanced-menu-layout-vertical>ul>li>a,' .
                         '{{WRAPPER}} .afeb-advanced-menu-layout-horizontal' => 'justify-content: {{VALUE}};',
@@ -259,7 +259,7 @@ class AdvancedMenus extends Widget_Base
                     'fit-to-section' => esc_html__('Fit to Section', 'addons-for-elementor-builder'),
                     'full-width' => esc_html__('Full Width', 'addons-for-elementor-builder'),
                 ],
-                'default' => 'fit-to-section',
+                'default' => 'full-width',
                 'prefix_class' => 'afeb-advanced-menu-',
                 'frontend_available' => true,
                 'condition' => [
@@ -383,7 +383,7 @@ class AdvancedMenus extends Widget_Base
                 ],
             ]);
 
-            $this->controls->responsive()->text_align('toggle_align', [
+            $this->controls->responsive()->alignment('toggle_align', [
                 'default' => 'center',
                 'selectors_dictionary' => [
                     'left' => 'margin: 0px auto 0px 0px',
@@ -541,7 +541,9 @@ class AdvancedMenus extends Widget_Base
             $this->controls->background([
                 'name' => 'dropdown_bg',
                 'exclude' => ['image'],
-                'selector' => '{{WRAPPER}} .afeb-advanced-menu-main .afeb-advanced-menu ul, {{WRAPPER}} .afeb-advanced-menu-dropdown .afeb-advanced-menu ul',
+                'selector' => '{{WRAPPER}} .afeb-advanced-menu-main .afeb-advanced-menu ul,' .
+                    '{{WRAPPER}} .afeb-advanced-menu-dropdown .afeb-advanced-menu ul,' .
+                    '{{WRAPPER}} .afeb-advanced-menu-dropdown.afeb-advanced-menu-container',
             ]);
 
             $this->controls->responsive()->margin('dropdown_margin', [
@@ -571,6 +573,7 @@ class AdvancedMenus extends Widget_Base
                     '{{WRAPPER}} .afeb-advanced-menu-main .afeb-advanced-menu ul' => 'border-radius: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
                     '{{WRAPPER}} .afeb-advanced-menu-main .afeb-advanced-menu ul li:first-child a' => 'border-top-left-radius: {{TOP}}{{UNIT}}; border-top-right-radius: {{RIGHT}}{{UNIT}};',
                     '{{WRAPPER}} .afeb-advanced-menu-main .afeb-advanced-menu ul li:last-child a' => 'border-bottom-right-radius: {{BOTTOM}}{{UNIT}}; border-bottom-left-radius: {{LEFT}}{{UNIT}};',
+                    '{{WRAPPER}} .afeb-advanced-menu-dropdown.afeb-advanced-menu-container' => 'border-radius: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};'
                 ],
             ]);
 
@@ -599,6 +602,20 @@ class AdvancedMenus extends Widget_Base
                                     '{{WRAPPER}} .afeb-advanced-menu-dropdown .afeb-advanced-menu ul>li>a' => 'color: {{VALUE}}',
                             ],
                         ]);
+
+                        $this->controls->border([
+                            'name' => 'dropdown_item_border',
+                            'selector' => '{{WRAPPER}} .afeb-advanced-menu-main .afeb-advanced-menu ul li,' .
+                                '{{WRAPPER}} .afeb-advanced-menu-dropdown .afeb-advanced-menu ul li',
+                        ]);
+
+                        $this->controls->responsive()->border_radius('dropdown_item_border_radius', [
+                            'size_units' => ['px', '%'],
+                            'selectors' => [
+                                '{{WRAPPER}} .afeb-advanced-menu-main .afeb-advanced-menu ul li,' .
+                                    '{{WRAPPER}} .afeb-advanced-menu-dropdown .afeb-advanced-menu ul li' => 'border-radius: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
+                            ],
+                        ]);
                     },
                 ],
                 'dropdown_item_hover' => [
@@ -618,6 +635,20 @@ class AdvancedMenus extends Widget_Base
                                     '{{WRAPPER}} .afeb-advanced-menu-dropdown .afeb-advanced-menu ul>li:hover>a' => 'color: {{VALUE}}',
                             ],
                         ]);
+
+                        $this->controls->border([
+                            'name' => 'dropdown_item_border_hover',
+                            'selector' => '{{WRAPPER}} .afeb-advanced-menu-main .afeb-advanced-menu ul>li:hover>a,' .
+                                '{{WRAPPER}} .afeb-advanced-menu-dropdown .afeb-advanced-menu ul>li:hover>a',
+                        ]);
+
+                        $this->controls->responsive()->border_radius('dropdown_item_border_radius_hover', [
+                            'size_units' => ['px', '%'],
+                            'selectors' => [
+                                '{{WRAPPER}} .afeb-advanced-menu-main .afeb-advanced-menu ul>li:hover>a,' .
+                                    '{{WRAPPER}} .afeb-advanced-menu-dropdown .afeb-advanced-menu ul>li:hover>a' => 'border-radius: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
+                            ],
+                        ]);
                     },
                 ],
                 'dropdown_item_active' => [
@@ -635,6 +666,20 @@ class AdvancedMenus extends Widget_Base
                             'selectors' => [
                                 '{{WRAPPER}} .afeb-advanced-menu-main .afeb-advanced-menu ul>li a.current' => 'color: {{VALUE}}',
                                 '{{WRAPPER}} .afeb-advanced-menu-dropdown a.current' => 'color: {{VALUE}}'
+                            ],
+                        ]);
+
+                        $this->controls->border([
+                            'name' => 'dropdown_item_border_active',
+                            'selector' => '{{WRAPPER}} .afeb-advanced-menu-main .afeb-advanced-menu ul>li a.current,' .
+                                '{{WRAPPER}} .afeb-advanced-menu-dropdown a.current',
+                        ]);
+
+                        $this->controls->responsive()->border_radius('dropdown_item_border_radius_active', [
+                            'size_units' => ['px', '%'],
+                            'selectors' => [
+                                '{{WRAPPER}} .afeb-advanced-menu-main .afeb-advanced-menu ul>li a.current,' .
+                                    '{{WRAPPER}} .afeb-advanced-menu-dropdown a.current' => 'border-radius: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
                             ],
                         ]);
                     },
@@ -663,20 +708,6 @@ class AdvancedMenus extends Widget_Base
                 'selectors' => [
                     '{{WRAPPER}} .afeb-advanced-menu-main .afeb-advanced-menu ul li a,' .
                         '{{WRAPPER}} .afeb-advanced-menu-dropdown .afeb-advanced-menu ul li a' => 'padding: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
-                ],
-            ]);
-
-            $this->controls->border([
-                'name' => 'dropdown_item_border',
-                'selector' => '{{WRAPPER}} .afeb-advanced-menu-main .afeb-advanced-menu ul li,' .
-                    '{{WRAPPER}} .afeb-advanced-menu-dropdown .afeb-advanced-menu ul li',
-            ]);
-
-            $this->controls->responsive()->border_radius('dropdown_item_border_radius', [
-                'size_units' => ['px', '%'],
-                'selectors' => [
-                    '{{WRAPPER}} .afeb-advanced-menu-main .afeb-advanced-menu ul li,' .
-                        '{{WRAPPER}} .afeb-advanced-menu-dropdown .afeb-advanced-menu ul li' => 'border-radius: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
                 ],
             ]);
 

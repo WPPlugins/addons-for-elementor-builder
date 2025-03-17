@@ -170,7 +170,32 @@ class NewsTicker extends Widget_Base
          *
          */
         $this->CHelper->add_cnt_sctn($this, 'cs3', esc_html__('Query', 'addons-for-elementor-builder'), function ($obj) {
-            $this->CHelper->dslct2($obj, 'nt_slct_pst', esc_html__('Select Posts', 'addons-for-elementor-builder'), 'get_posts_by_type', 'post', 'lbc', [], 1);
+            $this->CHelper->slct($obj, 'nt_src', esc_html__('Source', 'addons-for-elementor-builder'), [
+                'posts' => esc_html__('Posts', 'addons-for-elementor-builder'),
+                'pages' => esc_html__('Pages', 'addons-for-elementor-builder'),
+            ], 'posts');
+            $this->CHelper->slct($obj, 'nt_slct', esc_html__('Source', 'addons-for-elementor-builder'), [
+                'dynamic' => esc_html__('Dynamic', 'addons-for-elementor-builder'),
+                'manual' => esc_html__('Manual', 'addons-for-elementor-builder'),
+            ], 'dynamic', ['nt_src' => ['posts', 'pages']]);
+            $this->CHelper->dslct2($obj, 'nt_slct_pst', esc_html__('Select Posts', 'addons-for-elementor-builder'), 'get_posts_by_type', 'post', 'lbc', ['nt_src' => 'posts', 'nt_slct' => 'manual'], 1);
+            $this->CHelper->dslct2($obj, 'nt_slct_pge', esc_html__('Select Pages', 'addons-for-elementor-builder'), 'get_posts_by_type', 'page', 'lbc', ['nt_src' => 'pages', 'nt_slct' => 'manual'], 1);
+            $obj->start_controls_tabs('nt_tax_tbs');
+            /**
+             * Categories
+             */
+            $this->CHelper->add_tb($obj, 'nt_cat_tb', esc_html__('Categories', 'addons-for-elementor-builder'), function ($obj) {
+                $this->CHelper->slct2($obj, 'nt_cat_include', esc_html__('Include', 'addons-for-elementor-builder'), Helper::get_terms_by_tax('category'), [], 1, 1, ['nt_src' => 'posts']);
+                $this->CHelper->slct2($obj, 'nt_cat_exclude', esc_html__('Exclude', 'addons-for-elementor-builder'), Helper::get_terms_by_tax('category'), [], 1, 1, ['nt_src' => 'posts']);
+            }, [], ['nt_src' => 'posts']);
+            /**
+             * Tags
+             */
+            $this->CHelper->add_tb($obj, 'nt_tag_tb', esc_html__('Tags', 'addons-for-elementor-builder'), function ($obj) {
+                $this->CHelper->slct2($obj, 'nt_tag_include', esc_html__('Include', 'addons-for-elementor-builder'), Helper::get_terms_by_tax('post_tag'), [], 1, 1, ['nt_src' => 'posts']);
+                $this->CHelper->slct2($obj, 'nt_tag_exclude', esc_html__('Exclude', 'addons-for-elementor-builder'), Helper::get_terms_by_tax('post_tag'), [], 1, 1, ['nt_src' => 'posts']);
+            }, [], ['nt_src' => 'posts']);
+            $obj->end_controls_tabs();
             $this->CHelper->slct($obj, 'nt_ordrby', esc_html__('Sort By', 'addons-for-elementor-builder'), [
                 'title' => esc_html__('Title', 'addons-for-elementor-builder'),
                 'ID' => esc_html__('ID', 'addons-for-elementor-builder'),
@@ -439,12 +464,8 @@ class NewsTicker extends Widget_Base
      */
     public function get_query($settings = [])
     {
-        $post_ids = !empty($settings['nt_slct_pst']) ? $settings['nt_slct_pst'] : [''];
-
         $args = [
             'post_status' => 'publish',
-            'post_type' => 'post',
-            'post__in' => $post_ids,
             'ignore_sticky_posts' => 1,
             'posts_per_page' => -1,
             'orderby' => !empty($settings['nt_ordrby']) ?
@@ -453,9 +474,77 @@ class NewsTicker extends Widget_Base
                 sanitize_text_field($settings['nt_ordr']) : 'DESC'
         ];
 
-        $query = new WP_Query($args);
+        switch ($settings['nt_src']) {
+            case 'posts':
+                $args['post_type'] = 'post';
 
-        wp_reset_postdata();
+                if (isset($settings['nt_slct']) && $settings['nt_slct'] == 'manual')
+                    $args['post__in'] = !empty($settings['nt_slct_pst']) ? $settings['nt_slct_pst'] : [''];
+
+                $tax_query = [];
+
+                if (!empty($settings['nt_cat_include'])) {
+
+                    $term = is_array($settings['nt_cat_include']) ?
+                        $settings['nt_cat_include'] : explode(',', str_replace(', ', ',', $settings['nt_cat_include'],));
+                    $term = map_deep($term, 'intval');
+                    $tax_query[] = [
+                        'taxonomy' => 'category',
+                        'field' => 'term_id',
+                        'terms' => $term
+                    ];
+                }
+
+                if (!empty($settings['nt_cat_exclude'])) {
+
+                    $term = is_array($settings['nt_cat_exclude']) ?
+                        $settings['nt_cat_exclude'] : explode(',', str_replace(', ', ',', $settings['nt_cat_exclude'],));
+                    $term = map_deep($term, 'intval');
+                    $tax_query[] = [
+                        'taxonomy' => 'category',
+                        'field' => 'term_id',
+                        'terms' => $term,
+                        'operator' => 'NOT IN',
+                    ];
+                }
+
+                if (!empty($settings['nt_tag_include'])) {
+
+                    $term = is_array($settings['nt_tag_include']) ?
+                        $settings['nt_tag_include'] : explode(',', str_replace(', ', ',', $settings['nt_tag_include'],));
+                    $term = map_deep($term, 'intval');
+                    $tax_query[] = [
+                        'taxonomy' => 'post_tag',
+                        'field' => 'term_id',
+                        'terms' => $term,
+                    ];
+                }
+
+                if (!empty($settings['nt_tag_exclude'])) {
+
+                    $term = is_array($settings['nt_tag_exclude']) ?
+                        $settings['nt_tag_exclude'] : explode(',', str_replace(', ', ',', $settings['nt_tag_exclude'],));
+                    $term = map_deep($term, 'intval');
+                    $tax_query[] = [
+                        'taxonomy' => 'post_tag',
+                        'field' => 'term_id',
+                        'terms' => $term,
+                        'operator' => 'NOT IN',
+                    ];
+                }
+
+                if (count($tax_query) > 0)
+                    $args['tax_query'] = $tax_query;
+                break;
+            case 'pages':
+                $args['post_type'] = 'page';
+
+                if (isset($settings['nt_slct']) && $settings['nt_slct'] == 'manual')
+                    $args['post__in'] = !empty($settings['nt_slct_pge']) ? $settings['nt_slct_pge'] : [''];
+                break;
+        };
+
+        $query = new WP_Query($args);
         wp_reset_query();
 
         return $query;

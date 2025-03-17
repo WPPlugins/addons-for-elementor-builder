@@ -795,7 +795,7 @@ class LoginRegister extends Widget_Base
             $this->CHelper->add_tb($obj, 'lgn_rgstr_reg_frm_opt_tab', esc_html__('Register', 'addons-for-elementor-builder'), function ($obj) {
                 $user_roles = current_user_can('administrator') ? $this->Helper->get_user_roles() : ['' => esc_html__('Default', 'addons-for-elementor-builder')];
                 $this->CHelper->slct($obj, 'reg_usr_rol', esc_html__('New User Role', 'addons-for-elementor-builder'), $user_roles);
-                $this->CHelper->slct($obj, 'aftr_reg_act_lbc', esc_html__('After Register Action(s)', 'addons-for-elementor-builder'), [
+                $this->CHelper->slct($obj, 'aftr_reg_act_lbc', esc_html__('After Register Actions', 'addons-for-elementor-builder'), [
                     '' => esc_html__('None', 'addons-for-elementor-builder'),
                     'redirect' => esc_html__('Redirect', 'addons-for-elementor-builder'),
                     'auto_login' => esc_html__('Auto Login', 'addons-for-elementor-builder')
@@ -817,7 +817,7 @@ class LoginRegister extends Widget_Base
              * ResetPassword
              */
             $this->CHelper->add_tb($obj, 'lgn_rgstr_crp_frm_opt_tab', esc_html__('ResetPassword', 'addons-for-elementor-builder'), function ($obj) {
-                $this->CHelper->slct($obj, 'aftr_crp_act_lbc', esc_html__('After Register Action(s)', 'addons-for-elementor-builder'), [
+                $this->CHelper->slct($obj, 'aftr_crp_act_lbc', esc_html__('After Register Actions', 'addons-for-elementor-builder'), [
                     '' => esc_html__('None', 'addons-for-elementor-builder'),
                     'redirect' => esc_html__('Redirect', 'addons-for-elementor-builder'),
                     'auto_login' => esc_html__('Auto Login', 'addons-for-elementor-builder')
@@ -1398,22 +1398,22 @@ class LoginRegister extends Widget_Base
                 $settings['lp_frm'] = '';
                 $settings['lp_sgnin_frm'] = '';
 
-                switch ($settings['reg_itm_sgnin_act_lbc']) {
+                switch (!empty($settings['reg_itm_sgnin_act_lbc']) ? $settings['reg_itm_sgnin_act_lbc'] : '') {
                     case 'custom_url':
-                        $settings['lgn_url'] = $settings['reg_itm_sgnin_cstm_url']['url'];
-                        $settings['lgn_atts'] = $settings['reg_itm_sgnin_cstm_url']['is_external'] ? ' target="_blank"' : '';
-                        $settings['lgn_atts'] .= $settings['reg_itm_sgnin_cstm_url']['nofollow'] ? ' rel="nofollow"' : '';
+                        $settings['lgn_url'] = isset($settings['reg_itm_sgnin_cstm_url']['url']) ? $settings['reg_itm_sgnin_cstm_url']['url'] : '';
+                        $settings['lgn_atts'] = isset($settings['reg_itm_sgnin_cstm_url']['is_external']) ? ' target="_blank"' : '';
+                        $settings['lgn_atts'] .= isset($settings['reg_itm_sgnin_cstm_url']['nofollow']) ? ' rel="nofollow"' : '';
                         break;
                     case 'signin_form':
                         $settings['lgn_url'] = '';
                         $settings['sgnin_frm'] = 'afeb-show-signin-form';
                         break;
                 }
-                switch ($settings['lgn_itm_sgnup_act_lbc']) {
+                switch (!empty($settings['lgn_itm_sgnup_act_lbc']) ? $settings['lgn_itm_sgnup_act_lbc'] : '') {
                     case 'custom_url':
-                        $settings['reg_url'] = $settings['lgn_itm_sgnup_cstm_url']['url'];
-                        $settings['reg_atts'] = $settings['lgn_itm_sgnup_cstm_url']['is_external'] ? ' target="_blank"' : '';
-                        $settings['reg_atts'] .= $settings['lgn_itm_sgnup_cstm_url']['nofollow'] ? ' rel="nofollow"' : '';
+                        $settings['reg_url'] = isset($settings['lgn_itm_sgnup_cstm_url']['url']) ? $settings['lgn_itm_sgnup_cstm_url']['url'] : '';
+                        $settings['reg_atts'] = isset($settings['lgn_itm_sgnup_cstm_url']['is_external']) ? ' target="_blank"' : '';
+                        $settings['reg_atts'] .= isset($settings['lgn_itm_sgnup_cstm_url']['nofollow']) ? ' rel="nofollow"' : '';
                         break;
                     case 'signup_form':
                         $settings['reg_url'] = '';
@@ -1430,11 +1430,11 @@ class LoginRegister extends Widget_Base
                         }
                         break;
                 }
-                switch ($settings['lp_itm_act_lbc']) {
+                switch (!empty($settings['lp_itm_act_lbc']) ? $settings['lp_itm_act_lbc'] : '') {
                     case 'custom_url':
-                        $settings['lp_url'] = $settings['lp_itm_cstm_url']['url'];
-                        $settings['lp_atts'] = $settings['lp_itm_cstm_url']['is_external'] ? ' target="_blank"' : '';
-                        $settings['lp_atts'] .= $settings['lp_itm_cstm_url']['nofollow'] ? ' rel="nofollow"' : '';
+                        $settings['lp_url'] = isset($settings['lp_itm_cstm_url']['url']) ? $settings['lp_itm_cstm_url']['url'] : '';
+                        $settings['lp_atts'] = isset($settings['lp_itm_cstm_url']['is_external']) ? ' target="_blank"' : '';
+                        $settings['lp_atts'] .= isset($settings['lp_itm_cstm_url']['nofollow']) ? ' rel="nofollow"' : '';
                         break;
                     case 'lp_form':
                         $settings['lp_url'] = '';
@@ -1451,11 +1451,11 @@ class LoginRegister extends Widget_Base
                         }
                         break;
                 }
-                switch ($settings['lp_itm_sgnin_act_lbc']) {
+                switch (!empty($settings['lp_itm_sgnin_act_lbc']) ? $settings['lp_itm_sgnin_act_lbc'] : '') {
                     case 'custom_url':
-                        $settings['lp_lgn_url'] = $settings['lp_itm_sgnin_cstm_url']['url'];
-                        $settings['lp_lgn_atts'] = $settings['lp_itm_sgnin_cstm_url']['is_external'] ? ' target="_blank"' : '';
-                        $settings['lp_lgn_atts'] .= $settings['lp_itm_sgnin_cstm_url']['nofollow'] ? ' rel="nofollow"' : '';
+                        $settings['lp_lgn_url'] = isset($settings['lp_itm_sgnin_cstm_url']['url']) ? $settings['lp_itm_sgnin_cstm_url']['url'] : '';
+                        $settings['lp_lgn_atts'] = isset($settings['lp_itm_sgnin_cstm_url']['is_external']) ? ' target="_blank"' : '';
+                        $settings['lp_lgn_atts'] .= isset($settings['lp_itm_sgnin_cstm_url']['nofollow']) ? ' rel="nofollow"' : '';
                         break;
                     case 'signin_form':
                         $settings['lp_lgn_url'] = '';
@@ -1541,7 +1541,11 @@ class LoginRegister extends Widget_Base
                         $options['frm_typ'] = 'login';
                         $options['show_login_frm'] = !empty($_GET['afeb-login']) ? 'display:block;' : '';
                         $this->login_form($settings, $options);
-                        if (!empty($settings['lgn_itm_sh_sgnup_lnk']) && $settings['lgn_itm_sgnup_act_lbc'] == 'signup_form') :
+                        if (
+                            !empty($settings['lgn_itm_sh_sgnup_lnk']) &&
+                            (isset($settings['lgn_itm_sgnup_act_lbc']) &&
+                                $settings['lgn_itm_sgnup_act_lbc'] == 'signup_form')
+                        ):
                             $options['frm_typ'] = 'register';
                             $options['show_reg_frm'] = !empty($_GET['afeb-register']) ? 'display:block;' : '';
                             $this->register_form($settings, $options);
@@ -1592,15 +1596,14 @@ class LoginRegister extends Widget_Base
      */
     public function login_form($settings = [], $options = [])
     { ?>
-
         <form id="afeb-login-form-<?php echo esc_attr($options['widget_id']); ?>" class="afeb-login-form" action="" method="post" style="<?php echo esc_attr($options['show_login_frm']); ?>">
-            <?php foreach ($settings['lgn_itms_rpt'] as $item) : ?>
+            <?php foreach ($settings['lgn_itms_rpt'] as $item): ?>
                 <div class="afeb-lr-form-group <?php printf('elementor-repeater-item-%s', esc_attr($item['_id'])); ?>">
-                    <?php if (!empty($item['lgn_itm_lbl'])) : ?>
+                    <?php if (!empty($item['lgn_itm_lbl'])): ?>
                         <label for="afeb-login-<?php echo esc_attr(strtolower($item['lgn_itms'])); ?>">
                             <?php echo esc_html($item['lgn_itm_lbl']); ?>
                             <?php if (!empty($item['lgn_itm_hlp_desc'])): ?><span class="afeb-help-description far fa-question-circle"></span><?php endif; ?>
-                            <?php if (!empty($item['lgn_itm_sh_rqurd'])) : ?>
+                            <?php if (!empty($item['lgn_itm_sh_rqurd'])): ?>
                                 <span class="afeb-requared-mark">*</span>
                             <?php endif; ?>
                             <?php if (!empty($item['lgn_itm_hlp_desc_txt'])): ?><div class="afeb-help-description-text"><?php echo esc_html($item['lgn_itm_hlp_desc_txt']); ?></div><?php endif; ?>
@@ -1611,14 +1614,14 @@ class LoginRegister extends Widget_Base
                         <?php $type = $item['lgn_itms'] == 'Password' ? 'password' : 'text'; ?>
                         <span class="afeb-lr-form-icon"><?php Icons_Manager::render_icon($item['lgn_itm_ic']); ?></span>
                         <input type="<?php echo esc_attr($type); ?>" name="afeb-login-<?php echo esc_attr(strtolower($item['lgn_itms'])); ?>" id="afeb-login-<?php echo esc_attr(strtolower($item['lgn_itms'])); ?>" class="afeb-lr-form-control" <?php echo $placeholder; ?>>
-                        <?php if (!empty($item['lgn_itm_pv_ic'])) : ?>
+                        <?php if (!empty($item['lgn_itm_pv_ic'])): ?>
                             <span class="afeb-password-visibility far fa-eye"></span>
                         <?php endif; ?>
                     </div>
                 </div>
             <?php endforeach; ?>
             <?php $this->security_input_field($settings); ?>
-            <?php if (!empty($settings['lgn_itm_sh_rm'])) : ?>
+            <?php if (!empty($settings['lgn_itm_sh_rm'])): ?>
                 <div class="afeb-lr-form-remember-box">
                     <input id="afeb-rememberme" type="checkbox" name="afeb-rememberme" value="forever" <?php echo !empty($settings['lgn_itm_rm_chkd']) ? 'checked' : ''; ?>>
                     <label for="afeb-rememberme"><?php echo esc_html($settings['lgn_itm_rm_txt']); ?></label>
@@ -1626,23 +1629,23 @@ class LoginRegister extends Widget_Base
             <?php endif; ?>
             <?php $this->common_hidden_fields_requared($settings, $options); ?>
             <div class="afeb-lr-form-footer-box">
-                <?php if (!empty($settings['lgn_itm_sh_sgnup_lnk'])) : ?>
+                <?php if (!empty($settings['lgn_itm_sh_sgnup_lnk']) && !empty($settings['lgn_itm_sgnup_txt'])): ?>
                     <a <?php echo $settings['sgnup_frm'] ? 'class="' . esc_attr($settings['sgnup_frm']) . '"' : ''; ?><?php echo $settings['reg_url'] ? 'href="' . esc_url($settings['reg_url']) . '"' : ''; ?><?php echo esc_attr($settings['reg_atts']); ?>><?php echo esc_html($settings['lgn_itm_sgnup_txt']); ?></a>
                 <?php endif; ?>
-                <?php if ($settings['frm_typ'] != 'login' && empty($settings['lgn_itm_sh_sgnup_lnk']) && !empty($settings['reg_itm_sgnin_back_btn_txt']) && empty($settings['lgn_frm_prev'])) : ?>
+                <?php if ($settings['frm_typ'] != 'login' && empty($settings['lgn_itm_sh_sgnup_lnk']) && !empty($settings['reg_itm_sgnin_back_btn_txt']) && empty($settings['lgn_frm_prev'])): ?>
                     <a class="afeb-show-signup-form"><?php echo esc_html($settings['reg_itm_sgnin_back_btn_txt']); ?></a>
                 <?php endif; ?>
-                <?php if (!empty($settings['lp_itm_sh_lnk'])) : ?>
+                <?php if (!empty($settings['lp_itm_sh_lnk']) && !empty($settings['lp_itm_txt'])): ?>
                     <a <?php echo $settings['lp_frm'] ? 'class="' . esc_attr($settings['lp_frm']) . '"' : ''; ?><?php echo $settings['lp_url'] ? 'href="' . esc_url($settings['lp_url']) . '"' : ''; ?><?php echo esc_attr($settings['lp_atts']); ?>><?php echo esc_html($settings['lp_itm_txt']); ?></a>
                 <?php endif; ?>
-                <?php if ($settings['frm_typ'] != 'login' && !empty($settings['lp_itm_sgnin_back_btn_txt']) && empty($settings['lp_itm_sh_lnk']) && empty($settings['lgn_frm_prev'])) : ?>
+                <?php if ($settings['frm_typ'] != 'login' && !empty($settings['lp_itm_sgnin_back_btn_txt']) && empty($settings['lp_itm_sh_lnk']) && empty($settings['lgn_frm_prev'])): ?>
                     <a class="afeb-show-lp-form"><?php echo esc_html($settings['lp_itm_sgnin_back_btn_txt']); ?></a>
                 <?php endif; ?>
             </div>
             <?php
             if (($this->is_editor == 'yes' && !empty($settings['succ_msg_bx_prev'])))
                 $_COOKIE['afeb_login_success_' . $options['widget_id']] = CHelper::$LIM;
-            if (!empty($_COOKIE['afeb_login_success_' . $options['widget_id']])) : ?>
+            if (!empty($_COOKIE['afeb_login_success_' . $options['widget_id']])): ?>
                 <div class="afeb-lr-form-succ-box">
                     <?php echo esc_html($_COOKIE['afeb_login_success_' . $options['widget_id']]); ?>
                 </div>

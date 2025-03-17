@@ -48,14 +48,14 @@ class Builder extends Document
         $this->widgets = new Widgets();
 
         add_action('elementor/widgets/register', function ($widgets_manager) {
-            $id = !empty($_REQUEST['post']) ? intval($_REQUEST['post']) : -1;
-            $document_type = get_post_meta($id, '_afeb_document_type', true);
             $options = get_option('afeb-widgets-status', []);
-            $widgets = array_replace_recursive($this->widgets->get_template_builder_widgets($document_type), $options);
+            $widgets = $this->widgets->get_template_builder_widgets();
+            $widgets = array_replace_recursive($widgets, $options);
 
             $this->widgets->register_widgets($widgets, $widgets_manager, 'TemplateBuilder');
 
-            $document_type = str_replace('-', '_', $document_type);
+            $post_id = !empty($_REQUEST['post']) ? intval($_REQUEST['post']) : -1;
+            $document_type = str_replace('-', '_', get_post_meta($post_id, '_afeb_document_type', true));
             do_action("afeb/widgets/after_register_{$document_type}_widgets", $widgets_manager);
         });
     }

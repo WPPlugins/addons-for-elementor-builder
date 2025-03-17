@@ -32,6 +32,11 @@ class Base
     const AFEB_URL = 'https://vertexaddons.com';
 
     /**
+     * "Vertex Addons for Elementor" Demo URL
+     */
+    const AFEB_DEMO_URL = 'https://demo.vertexaddons.com';
+
+    /**
      * Return WP Plugin Dir Path
      * 
      * @since 1.0.0

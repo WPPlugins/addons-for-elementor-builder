@@ -141,6 +141,11 @@ class Widgets extends Base
                 'title' => esc_html__('Fancy Text', 'addons-for-elementor-builder'),
                 'status' => 1
             ],
+            'Form_Builder' => [
+                'title' => esc_html__('Form Builder', 'addons-for-elementor-builder'),
+                'status' => 1,
+                'nsp' => 1
+            ],
             'Hotspot' => [
                 'title' => esc_html__('Hotspot', 'addons-for-elementor-builder'),
                 'status' => 1
@@ -298,7 +303,7 @@ class Widgets extends Base
     }
 
     /**
-     * Get themplate builder widgets
+     * Get template builder widgets
      *
      * @since 1.3.0
      * 
@@ -311,10 +316,8 @@ class Widgets extends Base
         $template_builder_widgets = $this->template_builder_widgets();
         $widgets = [];
 
-        foreach ($template_builder_widgets as $widget_key => $widget) {
-            if (isset($widget['categories']) && strpos($widget['categories'], $category) !== false)
-                $widgets[$widget_key] = $widget;
-        }
+        foreach ($template_builder_widgets as $widget_key => $widget)
+            $widgets[$widget_key] = $widget;
 
         return $widgets;
     }
@@ -697,9 +700,8 @@ class Widgets extends Base
 
             if (!empty($widget_data)) {
                 $widget = Plugin::instance()->elements_manager->create_element_instance($widget_data);
-                if ($widget) {
+                if ($widget)
                     $settings = $widget->get_settings_for_display();
-                }
             }
         }
 
