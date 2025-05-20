@@ -4,9 +4,9 @@ namespace AFEB\Widgets;
 
 use AFEB\Assets;
 use AFEB\Controls\CHelper;
+use AFEB\Controls\Helper as New_Helper;
 use AFEB\Helper;
 use AFEB\Strs;
-use AFEB\Widgets;
 use Elementor\Icons_Manager;
 use Elementor\Widget_Base;
 
@@ -33,6 +33,11 @@ class Offcanvas extends Widget_Base
     private $CHelper;
 
     /**
+     * @var CHelper
+     */
+    private $controls;
+
+    /**
      * Offcanvas Constructor
      * 
      * @since 1.2.0
@@ -42,6 +47,7 @@ class Offcanvas extends Widget_Base
         parent::__construct($data, $args);
         $this->assets = new Assets();
         $this->CHelper = new CHelper();
+        $this->controls = new New_Helper($this);
         $this->assets->offcanvas_style();
         $this->assets->offcanvas_script();
     }
@@ -106,6 +112,9 @@ class Offcanvas extends Widget_Base
         return ['offcanvas', 'menu', 'navigator', esc_html__('Offcanvas', 'addons-for-elementor-builder')];
     }
 
+    public function fit_content_option() {}
+    public function position_option() {}
+
     /**
      * Register Offcanvas widget controls
      *
@@ -114,8 +123,13 @@ class Offcanvas extends Widget_Base
     public function register_controls()
     {
         $this->CHelper->add_cnt_sctn($this, 'cs1', esc_html__('Offcanvas', 'addons-for-elementor-builder'), function ($obj) {
-            $this->CHelper->slct($obj, 'ofcnvs_slct_temp', Strs::lbls('tmplt'), Widgets::get_templates(), '-1');
             $this->CHelper->raw_html($obj, 'use_dsply_cndtn', Strs::msgs('tmplt_desc'), 'elementor-panel-alert elementor-panel-alert-info');
+            $this->controls->dynamic_select('ofcnvs_slct_temp', [
+                'label' => esc_html__('Choose a template', 'addons-for-elementor-builder'),
+                'options' => 'get_posts_by_type',
+                'query_slug' => 'elementor_library',
+                'default' => '-1',
+            ]);
         });
         /**
          *
@@ -146,12 +160,32 @@ class Offcanvas extends Widget_Base
                 'left' => ['title' => esc_html__('Left', 'addons-for-elementor-builder'), 'icon'  => 'eicon-h-align-left'],
                 'right' => ['title' => esc_html__('Right', 'addons-for-elementor-builder'), 'icon'  => 'eicon-h-align-right']
             ], [], 0, 'left');
+            $this->position_option();
+            $opt = '{{WRAPPER}} .afeb-offcanvas-nav';
+            $slctr = [
+                $opt => 'width: {{SIZE}}{{UNIT}}',
+                $opt . '.afeb-offcanvas-nav-left' => '-webkit-transform: translateX(-{{SIZE}}{{UNIT}});' .
+                    'transform: translateX(-{{SIZE}}{{UNIT}});' .
+                    '-webkit-transition: translate3d(-{{SIZE}}{{UNIT}}, 0, 0);' .
+                    'transition: translate3d(-{{SIZE}}{{UNIT}}, 0, 0);',
+                $opt . '.afeb-offcanvas-nav-right' => '-webkit-transform: translateX({{SIZE}}{{UNIT}});' .
+                    'transform: translateX({{SIZE}}{{UNIT}});' .
+                    '-webkit-transition: translate3d({{SIZE}}{{UNIT}}, 0, 0);' .
+                    'transition: translate3d({{SIZE}}{{UNIT}}, 0, 0);'
+            ];
+            $size = ['px' => ['min' => 180, 'max' => 1000], 'vw' => ['min' => 10, 'max' => 100]];
+            $this->CHelper->res_sldr($obj, 'ofcnvs_wdt', esc_html__('Width', 'addons-for-elementor-builder'), $slctr, $size, ['px', 'vw']);
+            $this->fit_content_option();
+            $slctr = [$opt => 'height: {{SIZE}}{{UNIT}}'];
+            $size = ['px' => ['min' => 180, 'max' => 500], 'vh' => ['min' => 10, 'max' => 100]];
+            $this->CHelper->res_sldr($obj, 'ofcnvs_hght', esc_html__('Height', 'addons-for-elementor-builder'), $slctr, $size, ['px', 'vh'], ['fit_content!' => 'yes']);
             $this->CHelper->slct($obj, 'anim', esc_html__('Animations', 'addons-for-elementor-builder'), [
                 'slide' => esc_html__('Slide', 'addons-for-elementor-builder'),
                 'none' => esc_html__('None', 'addons-for-elementor-builder')
             ], 'slide');
             $size = ['px' => ['min' => 100, 'max' => 1000]];
-            $this->CHelper->sldr($obj, 'anim_spd', esc_html__('Slow Motion Speed', 'addons-for-elementor-builder'), [], $size, ['px'], ['anim!' => 'none'], 500);
+            $this->CHelper->sldr($obj, 'anim_spd', esc_html__('Duration', 'addons-for-elementor-builder'), [], $size, ['px'], ['anim!' => 'none'], 500);
+            if (!defined('AFEBP_LITE_VS')) $this->CHelper->hddn($obj, 'fit_content', '', '');
             $this->CHelper->yn_swtchr($obj, 'ovrly', esc_html__('Overlay', 'addons-for-elementor-builder'), 1);
             $this->CHelper->yn_swtchr($obj, 'esc_cls', esc_html__('Close on Press ESC', 'addons-for-elementor-builder'), 1);
             $this->CHelper->yn_swtchr($obj, 'any_wr_cls', esc_html__('Click anywhere to Close', 'addons-for-elementor-builder'), 1);
@@ -271,22 +305,6 @@ class Offcanvas extends Widget_Base
         $ofcnvs_slctr = '{{WRAPPER}} .afeb-offcanvas-nav';
         $this->CHelper->add_stl_sctn($this, 'ss4', esc_html__('Offcanvas', 'addons-for-elementor-builder'), function ($obj, $opt) {
             $this->CHelper->bg_grp_ctrl($obj, 'ofcnvs_bg', $opt[0], [], []);
-            $slctr = [
-                $opt[0] => 'width: {{SIZE}}{{UNIT}}',
-                $opt[0] . '.afeb-offcanvas-nav-left' => '-webkit-transform: translateX(-{{SIZE}}{{UNIT}});' .
-                    'transform: translateX(-{{SIZE}}{{UNIT}});' .
-                    '-webkit-transition: translate3d(-{{SIZE}}{{UNIT}}, 0, 0);' .
-                    'transition: translate3d(-{{SIZE}}{{UNIT}}, 0, 0);',
-                $opt[0] . '.afeb-offcanvas-nav-right' => '-webkit-transform: translateX({{SIZE}}{{UNIT}});' .
-                    'transform: translateX({{SIZE}}{{UNIT}});' .
-                    '-webkit-transition: translate3d({{SIZE}}{{UNIT}}, 0, 0);' .
-                    'transition: translate3d({{SIZE}}{{UNIT}}, 0, 0);'
-            ];
-            $size = ['px' => ['min' => 180, 'max' => 1000], 'vw' => ['min' => 10, 'max' => 100]];
-            $this->CHelper->res_sldr($obj, 'ofcnvs_wdt', esc_html__('Width', 'addons-for-elementor-builder'), $slctr, $size, ['px', 'vw']);
-            $slctr = [$opt[0] => 'height: {{SIZE}}{{UNIT}}'];
-            $size = ['px' => ['min' => 180, 'max' => 500], 'vh' => ['min' => 10, 'max' => 100]];
-            $this->CHelper->res_sldr($obj, 'ofcnvs_hght', esc_html__('Height', 'addons-for-elementor-builder'), $slctr, $size, ['px', 'vh']);
             $this->CHelper->res_pad($obj, 'ofcnvs_pad', $opt[0], [], [], '', null, 0, '');
             $this->CHelper->brdr($obj, 'ofcnvs_brdr', $opt[0], '');
             $this->CHelper->brdr_rdus($obj, 'ofcnvs_rdus', [$opt[0] => CHelper::FILL_BR_RADIUS], [], [], '', null, 0, '');

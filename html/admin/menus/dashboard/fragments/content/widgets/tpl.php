@@ -35,14 +35,32 @@ $widgets = new Widgets();
 <!-- Start Elements Section -->
 <form class="afeb-row" action="" method="post">
     <?php
+    $widget_type = 'widget';
     $count = 0;
-    $widgets = array_merge($widgets->widgets(), $widgets->template_builder_widgets());
+    $widgets = array_merge(
+        $widgets->widgets(),
+        ['separate' => [
+            'type' => 'template-builder',
+            'title' => __('Template Builder Widgets', 'addons-for-elementor-builder')
+        ]],
+        $widgets->template_builder_widgets()
+    );
     $widgets_array = array_replace_recursive($widgets, get_option('afeb-widgets-status', []));
 
     foreach ($widgets_array as $widget_key => $widget) :
+
+        if ($widget_key == 'separate') {
+            $widget_type = $widget['type'];
     ?>
+            <div class="afeb-element-separate-section afeb-col-lg-12 afeb-mr-top-40 afeb-mr-bottom-30">
+                <h2><?php echo esc_html($widget['title']); ?></h2>
+            </div>
+        <?php
+            continue;
+        }
+        ?>
         <!-- Start Element Section -->
-        <div class="afeb-element-search-section afeb-col-lg-4 <?php echo $count > 2 ? 'afeb-mr-top-20' : ''; ?>">
+        <div class="afeb-element-search-section afeb-col-lg-4 <?php echo $count > 2 ? 'afeb-mr-top-20' : ''; ?>" data-widget-type="<?php echo esc_attr($widget_type); ?>">
             <div class="afeb-box-section afeb-element-section">
                 <div class="afeb-box-header">
                     <img class="afeb-element-search-img" src="<?php echo esc_url($this->assets_url('img/widgets/' . strtolower(str_replace('_', '-', $widget_key)) . '.svg')); ?>" alt="<?php echo (isset($widget['title']) && trim($widget['title'])) ? esc_attr(trim($widget['title'])) : ''; ?>">

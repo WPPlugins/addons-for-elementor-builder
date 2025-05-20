@@ -154,6 +154,7 @@ class AdvancedMenus extends Widget_Base
         $this->controls->tab_content_section('advanced_menus_content_section', [
             'label' => esc_html__('Advanced Menus', 'addons-for-elementor-builder')
         ], function () {
+
             $this->controls->select('menu', [
                 'label' => esc_html__('Select Menu', 'addons-for-elementor-builder'),
                 'options' => $this->Helper->get_nav_menus(),
@@ -161,30 +162,23 @@ class AdvancedMenus extends Widget_Base
                 'save_default' => true,
                 'description' => sprintf(
                     /* translators: 1: Link opening tag, 2: Link closing tag. */
-                    esc_html__('Go to the %1$sMenus screen%2$s to manage your menus.', 'addons-for-elementor-builder'),
+                    esc_html__('Go to the %1$sAppearance > Menus%2$s to manage your menus.', 'addons-for-elementor-builder'),
                     sprintf('<a href="%s" target="_blank">', admin_url('nav-menus.php')),
                     '</a>'
                 ),
             ]);
-        });
-        /**
-         *
-         * Settings
-         *
-         */
-        $this->controls->tab_content_section('settings_content_section', [
-            'label' => esc_html__('Settings', 'addons-for-elementor-builder')
-        ], function () {
 
             $this->controls->select('layout', [
-                'label' => esc_html__('Layout', 'addons-for-elementor-builder'),
+                'label' => esc_html__('Mode', 'addons-for-elementor-builder'),
                 'options' => [
-                    'horizontal' => esc_html__('Horizontal', 'addons-for-elementor-builder'),
-                    'vertical' => esc_html__('Vertical', 'addons-for-elementor-builder'),
-                    'dropdown' => esc_html__('Dropdown', 'addons-for-elementor-builder'),
+                    'horizontal' => esc_html__('Horizontal Menu', 'addons-for-elementor-builder'),
+                    'vertical' => esc_html__('Vertical Menu', 'addons-for-elementor-builder'),
+                    'dropdown' => esc_html__('Toggle Menu', 'addons-for-elementor-builder'),
                 ],
                 'default' => 'horizontal',
                 'frontend_available' => true,
+                'separator' => 'before',
+                'condition' => ['menu!' => 'default',]
             ]);
 
             $this->controls->responsive()->alignment('align_items', [
@@ -192,9 +186,7 @@ class AdvancedMenus extends Widget_Base
                     '{{WRAPPER}} .afeb-advanced-menu-layout-vertical>ul>li>a,' .
                         '{{WRAPPER}} .afeb-advanced-menu-layout-horizontal' => 'justify-content: {{VALUE}};',
                 ],
-                'condition' => [
-                    'layout!' => 'dropdown',
-                ]
+                'condition' => ['menu!' => 'default', 'layout!' => 'dropdown',]
             ]);
 
             $this->controls->select('pointer', [
@@ -206,37 +198,29 @@ class AdvancedMenus extends Widget_Base
                     'doubleline' => esc_html('Double Line', 'addons-for-elementor-builder')
                 ],
                 'default' => 'underline',
-                'condition' => [
-                    'layout!' => 'dropdown',
-                ],
+                'condition' => ['menu!' => 'default', 'layout!' => 'dropdown',],
             ]);
 
             $icon_prefix = Icons_Manager::is_migration_allowed() ? 'fas ' : 'fa ';
             $this->controls->icons('submenu_icon', [
                 'label' => esc_html__('Submenu Indicator', 'addons-for-elementor-builder'),
                 'separator' => 'before',
-                'default' => [
-                    'value' => $icon_prefix . 'fa-caret-down',
-                    'library' => 'fa-solid',
-                ],
-                'recommended' => [
-                    'fa-solid' => [
-                        'chevron-down',
-                        'angle-down',
-                        'caret-down',
-                        'plus',
-                    ],
-                ],
+                'default' => ['value' => $icon_prefix . 'fa-caret-down', 'library' => 'fa-solid',],
+                'recommended' => ['fa-solid' => ['chevron-down', 'angle-down', 'caret-down', 'plus',],],
                 'exclude_inline_options' => ['svg'],
                 'frontend_available' => true,
+                'condition' => ['menu!' => 'default',],
             ]);
-
-            $this->controls->heading('heading_mobile_dropdown', [
-                'separator' => 'before',
-                'condition' => [
-                    'layout!' => 'dropdown',
-                ],
-            ]);
+        });
+        /**
+         *
+         * Toggle Menu
+         *
+         */
+        $this->controls->tab_content_section('toggle_menu_content_section', [
+            'label' => esc_html__('Toggle Menu', 'addons-for-elementor-builder'),
+            'condition' => ['menu!' => 'default',]
+        ], function () {
 
             $this->controls->select('dropdown', [
                 'label' => esc_html__('Breakpoint', 'addons-for-elementor-builder'),
@@ -247,9 +231,7 @@ class AdvancedMenus extends Widget_Base
                 ],
                 'default' => 'tablet',
                 'prefix_class' => 'afeb-advanced-menu-dropdown-',
-                'condition' => [
-                    'layout!' => 'dropdown',
-                ],
+                'condition' => ['layout!' => 'dropdown',],
             ]);
 
             $this->controls->select('width', [
@@ -262,9 +244,21 @@ class AdvancedMenus extends Widget_Base
                 'default' => 'full-width',
                 'prefix_class' => 'afeb-advanced-menu-',
                 'frontend_available' => true,
-                'condition' => [
-                    'dropdown!' => 'none',
-                    'toggle' => 'burger'
+                'conditions' => [
+                    'relation' => 'or',
+                    'terms' => [
+                        [
+                            'relation' => 'and',
+                            'terms' => [['name' => 'layout', 'operator' => '==', 'value' => 'dropdown',],],
+                        ],
+                        [
+                            'relation' => 'and',
+                            'terms' => [
+                                ['name' => 'layout', 'operator' => '!=', 'value' => 'dropdown',],
+                                ['name' => 'dropdown', 'operator' => '!=', 'value' => 'none',],
+                            ],
+                        ],
+                    ],
                 ],
             ]);
 
@@ -278,8 +272,21 @@ class AdvancedMenus extends Widget_Base
                 'prefix_class' => 'afeb-advanced-menu-toggle-container elementor-nav-menu--',
                 'render_type' => 'template',
                 'frontend_available' => true,
-                'condition' => [
-                    'dropdown!' => 'none',
+                'conditions' => [
+                    'relation' => 'or',
+                    'terms' => [
+                        [
+                            'relation' => 'and',
+                            'terms' => [['name' => 'layout', 'operator' => '==', 'value' => 'dropdown',],],
+                        ],
+                        [
+                            'relation' => 'and',
+                            'terms' => [
+                                ['name' => 'layout', 'operator' => '!=', 'value' => 'dropdown',],
+                                ['name' => 'dropdown', 'operator' => '!=', 'value' => 'none',],
+                            ],
+                        ],
+                    ],
                 ],
             ]);
 
@@ -289,6 +296,22 @@ class AdvancedMenus extends Widget_Base
             $this->controls->tabs('toggle_icon', [
                 'normal' => [
                     'label' => esc_html__('Normal', 'addons-for-elementor-builder'),
+                    'conditions' => [
+                        'relation' => 'or',
+                        'terms' => [
+                            [
+                                'relation' => 'and',
+                                'terms' => [['name' => 'layout', 'operator' => '==', 'value' => 'dropdown',],],
+                            ],
+                            [
+                                'relation' => 'and',
+                                'terms' => [
+                                    ['name' => 'layout', 'operator' => '!=', 'value' => 'dropdown',],
+                                    ['name' => 'dropdown', 'operator' => '!=', 'value' => 'none',],
+                                ],
+                            ],
+                        ],
+                    ],
                     'callback' => function () {
 
                         $this->controls->icons('toggle_icon_normal', [
@@ -299,87 +322,124 @@ class AdvancedMenus extends Widget_Base
                                         'label' => esc_html__('Default', 'addons-for-elementor-builder'),
                                         'icon' => 'eicon-menu-bar',
                                     ],
-                                    'icon' => [
-                                        'icon' => 'eicon-star',
-                                    ],
+                                    'icon' => ['icon' => 'eicon-star',],
                                 ],
                             ],
                             'recommended' => [
-                                'fa-solid' => [
-                                    'plus-square',
-                                    'plus',
-                                    'plus-circle',
-                                    'bars',
-                                ],
-                                'fa-regular' => [
-                                    'plus-square',
-                                ],
+                                'fa-solid' => ['plus-square', 'plus', 'plus-circle', 'bars',],
+                                'fa-regular' => ['plus-square',],
                             ],
-                            'condition' => [
-                                'toggle' => 'burger',
+                            'conditions' => [
+                                'relation' => 'or',
+                                'terms' => [
+                                    [
+                                        'relation' => 'and',
+                                        'terms' => [['name' => 'layout', 'operator' => '==', 'value' => 'dropdown',],],
+                                    ],
+                                    [
+                                        'relation' => 'and',
+                                        'terms' => [
+                                            ['name' => 'layout', 'operator' => '!=', 'value' => 'dropdown',],
+                                            ['name' => 'dropdown', 'operator' => '!=', 'value' => 'none',],
+                                        ],
+                                    ],
+                                ],
                             ],
                         ]);
                     },
-                    'condition' => [
-                        'toggle' => 'burger',
-                    ],
                 ],
                 'hover' => [
                     'label' => esc_html__('Hover', 'addons-for-elementor-builder'),
+                    'conditions' => [
+                        'relation' => 'or',
+                        'terms' => [
+                            [
+                                'relation' => 'and',
+                                'terms' => [['name' => 'layout', 'operator' => '==', 'value' => 'dropdown',],],
+                            ],
+                            [
+                                'relation' => 'and',
+                                'terms' => [
+                                    ['name' => 'layout', 'operator' => '!=', 'value' => 'dropdown',],
+                                    ['name' => 'dropdown', 'operator' => '!=', 'value' => 'none',],
+                                ],
+                            ],
+                        ],
+                    ],
                     'callback' => function () {
 
                         $this->controls->hover_animation('toggle_icon_hover_animation', [
                             'frontend_available' => true,
                             'render_type' => 'template',
-                            'condition' => [
-                                'toggle' => 'burger',
+                            'conditions' => [
+                                'relation' => 'or',
+                                'terms' => [
+                                    [
+                                        'relation' => 'and',
+                                        'terms' => [['name' => 'layout', 'operator' => '==', 'value' => 'dropdown',],],
+                                    ],
+                                    [
+                                        'relation' => 'and',
+                                        'terms' => [
+                                            ['name' => 'layout', 'operator' => '!=', 'value' => 'dropdown',],
+                                            ['name' => 'dropdown', 'operator' => '!=', 'value' => 'none',],
+                                        ],
+                                    ],
+                                ],
                             ],
                         ]);
                     },
-                    'condition' => [
-                        'toggle' => 'burger',
-                    ],
                 ],
                 'active' => [
                     'label' => esc_html__('Active', 'addons-for-elementor-builder'),
+                    'conditions' => [
+                        'relation' => 'or',
+                        'terms' => [
+                            [
+                                'relation' => 'and',
+                                'terms' => [['name' => 'layout', 'operator' => '==', 'value' => 'dropdown',],],
+                            ],
+                            [
+                                'relation' => 'and',
+                                'terms' => [
+                                    ['name' => 'layout', 'operator' => '!=', 'value' => 'dropdown',],
+                                    ['name' => 'dropdown', 'operator' => '!=', 'value' => 'none',],
+                                ],
+                            ],
+                        ],
+                    ],
                     'callback' => function () {
 
                         $this->controls->icons('toggle_icon_active', [
                             'fa4compatibility' => 'icon',
                             'skin_settings' => [
                                 'inline' => [
-                                    'none' => [
-                                        'label' => esc_html__('Default', 'addons-for-elementor-builder'),
-                                        'icon' => 'eicon-close',
-                                    ],
-                                    'icon' => [
-                                        'icon' => 'eicon-star',
-                                    ],
+                                    'none' => ['label' => esc_html__('Default', 'addons-for-elementor-builder'), 'icon' => 'eicon-close',],
+                                    'icon' => ['icon' => 'eicon-star',],
                                 ],
                             ],
                             'recommended' => [
-                                'fa-solid' => [
-                                    'window-close',
-                                    'times-circle',
-                                    'times',
-                                    'minus-square',
-                                    'minus-circle',
-                                    'minus',
-                                ],
-                                'fa-regular' => [
-                                    'window-close',
-                                    'times-circle',
-                                    'minus-square',
-                                ],
+                                'fa-solid' => ['window-close', 'times-circle', 'times', 'minus-square', 'minus-circle', 'minus',],
+                                'fa-regular' => ['window-close', 'times-circle', 'minus-square',],
                             ],
-                            'condition' => [
-                                'toggle' => 'burger',
+                            'conditions' => [
+                                'relation' => 'or',
+                                'terms' => [
+                                    [
+                                        'relation' => 'and',
+                                        'terms' => [['name' => 'layout', 'operator' => '==', 'value' => 'dropdown',],],
+                                    ],
+                                    [
+                                        'relation' => 'and',
+                                        'terms' => [
+                                            ['name' => 'layout', 'operator' => '!=', 'value' => 'dropdown',],
+                                            ['name' => 'dropdown', 'operator' => '!=', 'value' => 'none',],
+                                        ],
+                                    ],
+                                ],
                             ],
                         ]);
                     },
-                    'condition' => [
-                        'toggle' => 'burger',
-                    ],
                 ],
             ]);
 
@@ -390,14 +450,24 @@ class AdvancedMenus extends Widget_Base
                     'center' => 'margin: 0px auto',
                     'right' => 'margin: 0px 0px 0px auto',
                 ],
-                'selectors' => [
-                    '{{WRAPPER}} .afeb-advanced-menu-toggle' => '{{VALUE}}',
-                ],
-                'condition' => [
-                    'toggle!' => '',
-                    'dropdown!' => 'none',
-                ],
                 'separator' => 'before',
+                'selectors' => ['{{WRAPPER}} .afeb-advanced-menu-toggle' => '{{VALUE}}',],
+                'conditions' => [
+                    'relation' => 'or',
+                    'terms' => [
+                        [
+                            'relation' => 'and',
+                            'terms' => [['name' => 'layout', 'operator' => '==', 'value' => 'dropdown',],],
+                        ],
+                        [
+                            'relation' => 'and',
+                            'terms' => [
+                                ['name' => 'layout', 'operator' => '!=', 'value' => 'dropdown',],
+                                ['name' => 'dropdown', 'operator' => '!=', 'value' => 'none',],
+                            ],
+                        ],
+                    ],
+                ],
             ]);
         });
         do_action('afeb/widget/content/after_render_content_section', $this);
@@ -408,9 +478,7 @@ class AdvancedMenus extends Widget_Base
          */
         $this->controls->tab_style_section('main_menu_style_section', [
             'label' => esc_html__('Main Menu', 'addons-for-elementor-builder'),
-            'condition' => [
-                'layout!' => 'dropdown',
-            ],
+            'condition' => ['layout!' => 'dropdown',],
         ], function () {
             /**
              * Tabs
@@ -467,12 +535,12 @@ class AdvancedMenus extends Widget_Base
                         $this->controls->background([
                             'name' => 'menu_item_bg_active',
                             'exclude' => ['image'],
-                            'selector' => '{{WRAPPER}} .afeb-advanced-menu>li>a.current',
+                            'selector' => '{{WRAPPER}} .afeb-advanced-menu>li:not(li.current-menu-parent)>a.current',
                         ]);
 
                         $this->controls->text_color('menu_item_color_active', [
                             'selectors' => [
-                                '{{WRAPPER}} .afeb-advanced-menu>li>a.current' => 'color: {{VALUE}}; fill: {{VALUE}};',
+                                '{{WRAPPER}} .afeb-advanced-menu>li:not(li.current-menu-parent)>a.current' => 'color: {{VALUE}}; fill: {{VALUE}};',
                             ],
                         ]);
                     },
@@ -526,13 +594,9 @@ class AdvancedMenus extends Widget_Base
          *
          */
         $this->controls->tab_style_section('dropdown_style_section', [
-            'label' => esc_html__('Dropdown', 'addons-for-elementor-builder'),
+            'label' => esc_html__('Sub Menus', 'addons-for-elementor-builder'),
+            'condition' => ['layout!' => 'dropdown',],
         ], function () {
-
-            $this->controls->raw_html('dropdown_description', [
-                'raw' => esc_html__('On desktop, this will affect the submenu. On mobile, this will affect the entire menu.', 'addons-for-elementor-builder'),
-                'content_classes' => 'elementor-descriptor',
-            ]);
 
             $this->controls->heading('heading_dropdown', [
                 'label' => esc_html__('Box', 'addons-for-elementor-builder')
@@ -546,13 +610,13 @@ class AdvancedMenus extends Widget_Base
                     '{{WRAPPER}} .afeb-advanced-menu-dropdown.afeb-advanced-menu-container',
             ]);
 
-            $this->controls->responsive()->margin('dropdown_margin', [
+            /*$this->controls->responsive()->margin('dropdown_margin', [
                 'size_units' => ['px', 'em', '%'],
                 'selectors' => [
                     '{{WRAPPER}} .afeb-advanced-menu-main .afeb-advanced-menu ul,' .
                         '{{WRAPPER}} .afeb-advanced-menu-dropdown .afeb-advanced-menu ul' => 'margin: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
                 ],
-            ]);
+            ]);*/
 
             $this->controls->responsive()->padding('dropdown_padding', [
                 'size_units' => ['px', 'em', '%'],
@@ -658,13 +722,13 @@ class AdvancedMenus extends Widget_Base
                         $this->controls->background([
                             'name' => 'dropdown_item_bg_active',
                             'exclude' => ['image'],
-                            'selector' => '{{WRAPPER}} .afeb-advanced-menu-main .afeb-advanced-menu ul>li a.current,' .
+                            'selector' => '{{WRAPPER}} .afeb-advanced-menu-main .afeb-advanced-menu ul>li:not(li.current-menu-parent) a.current,' .
                                 '{{WRAPPER}} .afeb-advanced-menu-dropdown a.current',
                         ]);
 
                         $this->controls->text_color('dropdown_item_color_active', [
                             'selectors' => [
-                                '{{WRAPPER}} .afeb-advanced-menu-main .afeb-advanced-menu ul>li a.current' => 'color: {{VALUE}}',
+                                '{{WRAPPER}} .afeb-advanced-menu-main .afeb-advanced-menu ul>lili:not(li.current-menu-parent) a.current' => 'color: {{VALUE}}',
                                 '{{WRAPPER}} .afeb-advanced-menu-dropdown a.current' => 'color: {{VALUE}}'
                             ],
                         ]);
@@ -788,17 +852,167 @@ class AdvancedMenus extends Widget_Base
 
             $this->controls->responsive()->border_radius('toggle_button_border_radius', [
                 'size_units' => ['px', '%'],
-                'selectors' => [
-                    '{{WRAPPER}} .afeb-advanced-menu-toggle' => 'border-radius: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
-                ],
+                'selectors' => ['{{WRAPPER}} .afeb-advanced-menu-toggle' => 'border-radius: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',],
             ]);
 
             $this->controls->box_shadow([
                 'name' => 'toggle_button_box_shadow',
-                'exclude' => [
-                    'box_shadow_position',
-                ],
+                'exclude' => ['box_shadow_position',],
                 'selector' => '{{WRAPPER}} .afeb-advanced-menu-toggle',
+            ]);
+        });
+        /**
+         *
+         * Toggle Menu Styles
+         *
+         */
+        $this->controls->tab_style_section('toggle_menu_style_section', [
+            'label' => esc_html__('Toggle Menu', 'addons-for-elementor-builder'),
+        ], function () {
+            /**
+             * Tabs
+             */
+            $this->controls->tabs('toggle_menu_tab_style', [
+                'toggle_menu_item_normal' => [
+                    'label' => esc_html__('Normal', 'addons-for-elementor-builder'),
+                    'callback' => function () {
+
+                        $this->controls->background([
+                            'name' => 'toggle_menu_item_bg',
+                            'exclude' => ['image'],
+                            'selector' => '{{WRAPPER}} .afeb-advanced-menu-toggle-dropdown .afeb-advanced-menu>li>a'
+                        ]);
+
+                        $this->controls->text_color('toggle_menu_item_color', [
+                            'selectors' => ['{{WRAPPER}} .afeb-advanced-menu-toggle-dropdown .afeb-advanced-menu>li>a' => 'color: {{VALUE}} !important; fill: {{VALUE}} !important;',],
+                        ]);
+                    },
+                ],
+                'toggle_menu_item_hover' => [
+                    'label' => esc_html__('Hover', 'addons-for-elementor-builder'),
+                    'callback' => function () {
+
+                        $this->controls->background([
+                            'name' => 'toggle_menu_item_bg_hover',
+                            'exclude' => ['image'],
+                            'selector' => '{{WRAPPER}} .afeb-advanced-menu-toggle-dropdown .afeb-advanced-menu>li>a:hover',
+                        ]);
+
+                        $this->controls->text_color('toggle_menu_item_color_hover', [
+                            'selectors' => ['{{WRAPPER}} .afeb-advanced-menu-toggle-dropdown .afeb-advanced-menu>li>a:hover' => 'color: {{VALUE}} !important; fill: {{VALUE}} !important;',],
+                        ]);
+                    },
+                ],
+                'toggle_menu_item_active' => [
+                    'label' => esc_html__('Active', 'addons-for-elementor-builder'),
+                    'callback' => function () {
+
+                        $this->controls->background([
+                            'name' => 'toggle_menu_item_bg_active',
+                            'exclude' => ['image'],
+                            'selector' => '{{WRAPPER}} .afeb-advanced-menu-toggle-dropdown .afeb-advanced-menu>li:not(li.current-menu-parent)>a.current'
+                        ]);
+
+                        $this->controls->text_color('toggle_menu_item_color_active', [
+                            'selectors' => ['{{WRAPPER}} .afeb-advanced-menu-toggle-dropdown .afeb-advanced-menu>li:not(li.current-menu-parent)>a.current' => 'color: {{VALUE}} !important; fill: {{VALUE}} !important;',],
+                        ]);
+                    },
+                ],
+            ]);
+
+            $this->controls->divider('toggle_menu_style_controls');
+
+            $this->controls->typography([
+                'name' => 'toggle_menu_typography',
+                'selector' => '{{WRAPPER}} .afeb-advanced-menu-toggle-dropdown .afeb-advanced-menu>li.afeb-advanced-menu-item>a'
+            ]);
+
+            $this->controls->responsive()->padding('toggle_menu_item_padding', [
+                'size_units' => ['px', 'em', '%'],
+                'selectors' => [
+                    '{{WRAPPER}} .afeb-advanced-menu-toggle-dropdown .afeb-advanced-menu>li>a' => 'padding: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}} !important;',
+                ],
+            ]);
+
+            $this->controls->responsive()->border_radius('toggle_menu_border_radius', [
+                'size_units' => ['px', '%'],
+                'selectors' => [
+                    '{{WRAPPER}} .afeb-advanced-menu-toggle-dropdown' => 'border-radius: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}} !important;'
+                ],
+            ]);
+        });
+        /**
+         *
+         * Toggle Sub Menu Styles
+         *
+         */
+        $this->controls->tab_style_section('toggle_sub_menu_style_section', [
+            'label' => esc_html__('Toggle Sub Menus', 'addons-for-elementor-builder'),
+        ], function () {
+            /**
+             * Tabs
+             */
+            $this->controls->tabs('toggle_sub_menu_tab_style', [
+                'toggle_sub_menu_item_normal' => [
+                    'label' => esc_html__('Normal', 'addons-for-elementor-builder'),
+                    'callback' => function () {
+
+                        $this->controls->background([
+                            'name' => 'toggle_sub_menu_item_bg',
+                            'exclude' => ['image'],
+                            'selector' => '{{WRAPPER}} .afeb-advanced-menu-toggle-dropdown .afeb-advanced-menu ul>li',
+                        ]);
+
+                        $this->controls->text_color('toggle_sub_menu_item_color', [
+                            'selectors' => ['{{WRAPPER}} .afeb-advanced-menu-toggle-dropdown .afeb-advanced-menu ul>li>a' => 'color: {{VALUE}}; fill: {{VALUE}};',],
+                        ]);
+                    },
+                ],
+                'toggle_sub_menu_item_hover' => [
+                    'label' => esc_html__('Hover', 'addons-for-elementor-builder'),
+                    'callback' => function () {
+
+                        $this->controls->background([
+                            'name' => 'toggle_sub_menu_item_bg_hover',
+                            'exclude' => ['image'],
+                            'selector' => '{{WRAPPER}} .afeb-advanced-menu-toggle-dropdown .afeb-advanced-menu ul>li:hover>a',
+                        ]);
+
+                        $this->controls->text_color('toggle_sub_menu_item_color_hover', [
+                            'selectors' => ['{{WRAPPER}} .afeb-advanced-menu-toggle-dropdown .afeb-advanced-menu ul>li:hover>a' => 'color: {{VALUE}} !important; fill: {{VALUE}} !important;',],
+                        ]);
+                    },
+                ],
+                'toggle_sub_menu_item_active' => [
+                    'label' => esc_html__('Active', 'addons-for-elementor-builder'),
+                    'callback' => function () {
+
+                        $this->controls->background([
+                            'name' => 'toggle_sub_menu_item_bg_active',
+                            'exclude' => ['image'],
+                            'selector' => '{{WRAPPER}} .afeb-advanced-menu-toggle-dropdown .afeb-advanced-menu ul>li a.current[href^="http"]',
+                        ]);
+
+                        $this->controls->text_color('toggle_sub_menu_item_color_active', [
+                            'selectors' => ['{{WRAPPER}} .afeb-advanced-menu-toggle-dropdown .afeb-advanced-menu ul>li a.current[href^="http"]' => 'color: {{VALUE}} !important; fill: {{VALUE}} !important;',],
+                        ]);
+                    },
+                ],
+            ]);
+
+            $this->controls->divider('toggle_sub_menu_style_controls');
+
+            $this->controls->typography([
+                'name' => 'toggle_sub_menu_typography',
+                'selector' => '{{WRAPPER}} .afeb-advanced-menu-toggle-dropdown .afeb-advanced-menu ul li',
+                'fields_options' => [
+                    'text_decoration' => ['selectors' => ['{{WRAPPER}} .afeb-advanced-menu-toggle-dropdown .afeb-advanced-menu ul li a' => 'text-decoration: {{VALUE}};',],],
+                ],
+            ]);
+
+            $this->controls->responsive()->padding('toggle_sub_menu_item_padding', [
+                'size_units' => ['px', 'em', '%'],
+                'selectors' => ['{{WRAPPER}} .afeb-advanced-menu-toggle-dropdown .afeb-advanced-menu ul li a' => 'padding: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}} !important;',],
             ]);
         });
     }
@@ -858,7 +1072,8 @@ class AdvancedMenus extends Widget_Base
                 $this->add_render_attribute('main-menu', 'class', "afeb-advanced-menu-{$pointer}-pointer");
             endif;
 ?>
-            <nav <?php $this->print_render_attribute_string('main-menu'); ?>>
+            <nav <?php $this->print_render_attribute_string('main-menu'); ?>
+                style="opacity: 0;position: fixed;z-index: -99999">
                 <?php echo $menu_html; ?>
             </nav>
         <?php
@@ -866,7 +1081,8 @@ class AdvancedMenus extends Widget_Base
 
         $this->menu_helper->render_toggle_menu($this);
         ?>
-        <nav class="afeb-advanced-menu-dropdown afeb-advanced-menu-container" aria-hidden="true">
+        <nav class="afeb-advanced-menu-dropdown afeb-advanced-menu-toggle-dropdown afeb-advanced-menu-container"
+            style="opacity: 0;position: fixed;z-index: -99999" aria-hidden="true">
             <?php echo $dropdown_menu_html; ?>
         </nav>
 <?php

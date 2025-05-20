@@ -1,69 +1,74 @@
 jQuery(function ($) {
     'use strict';
 
-    if (typeof elementor != 'undefined' && elementor.hooks) {
+    if (typeof elementor !== 'undefined' && elementor.hooks) {
         elementor.hooks.addAction('panel/open_editor/widget/afeb_form_builder', function (panel, model, view) {
 
-            elementor.channels.editor.on('section:activated', function (sectionName, editor) {
-                update_dynamic_options(view);
+            const customIdFieldSelector = 'input[data-setting="field_id"]';
+            const shortcodeFieldSelector = '.afeb-form-field-shortcode';
+
+            // When a section in the Elementor panel is activated, update field options
+            elementor.channels.editor.on('section:activated', function () {
+                updateDynamicOptions(view);
             });
 
-            view.listenTo(view.model.get('settings').get('form_fields'), 'add change remove', function (e) {
-                update_dynamic_options(view);
+            // Listen for changes in form fields and update options accordingly
+            view.listenTo(view.model.get('settings').get('form_fields'), 'add change remove', function () {
+                updateDynamicOptions(view);
             });
 
-            function update_dynamic_options() {
-                let form_fields_model = view.model.get('settings').get('form_fields');
-                let options = { 'none': 'None' };
-                let prev_field_id;
+            /**
+             * Updates field IDs and associated shortcode values
+             */
+            function updateDynamicOptions(view) {
+                const formFields = view.model.get('settings').get('form_fields');
+                const options = { 'none': 'None' };
+                let prevFieldId = null;
 
-                form_fields_model.each(function (field, index) {
-                    let field_label = field.get('field_label');
-                    let field_id = field.get('field_id');
+                formFields.each(function (field) {
+                    const fieldLabel = field.get('field_label');
+                    const fieldId = field.get('field_id');
+                    const fieldUid = field.attributes._id;
 
-                    if (prev_field_id == field_id) {
-                        $('#elementor-panel').find(':input[value=' + field.attributes._id + ']').closest('.elementor-repeater-fields').find(':input[data-setting="field_id"]').val(field.attributes._id);
-                        $('#elementor-panel').find(':input[value=' + field.attributes._id + ']').closest('.elementor-repeater-fields').find('.afeb-form-field-shortcode').val('id=["' + field.attributes._id + '"]');
-                        field.attributes.field_id = field.attributes._id;
+                    // Ensure field_id is unique and not empty
+                    if (!fieldId || prevFieldId === fieldId) {
+                        setFieldIdAndShortcode(fieldUid);
+                        field.attributes.field_id = fieldUid;
                     }
 
-                    prev_field_id = field_id;
-
-                    if (!field_id) {
-                        $('#elementor-panel').find(':input[value=' + field.attributes._id + ']').closest('.elementor-repeater-fields').find(':input[data-setting="field_id"]').val(field.attributes._id);
-                        $('#elementor-panel').find(':input[value=' + field.attributes._id + ']').closest('.elementor-repeater-fields').find('.afeb-form-field-shortcode').val('id=["' + field.attributes._id + '"]');
-                        field.attributes.field_id = field.attributes._id;
-                    }
-
-                    options[field_id] = field_label;
+                    prevFieldId = fieldId;
+                    options[fieldId] = fieldLabel;
                 });
-            };
+            }
 
-            // Change the selector below to match the field_id field in your repeater
-            const custom_id_field_selector = 'input[data-setting="field_id"]';
+            /**
+             * Sets the field_id input and the shortcode input for a field
+             */
+            function setFieldIdAndShortcode(fieldUid) {
+                const $fieldGroup = $('#elementor-panel')
+                    .find(`:input[value="${fieldUid}"]`)
+                    .closest('.elementor-repeater-fields');
 
-            // Change the selector below to match the shortcode field in your repeater
-            const shortcode_field_selector = '.afeb-form-field-shortcode';
+                if ($fieldGroup.length) {
+                    $fieldGroup.find(':input[data-setting="field_id"]').val(fieldUid);
+                    $fieldGroup.find('.afeb-form-field-shortcode').val(`[id=["${fieldUid}"]`);
+                }
+            }
 
-            // Listen for changes in the field_id field
-            $('#elementor-panel').on('input', custom_id_field_selector, function () {
+            // Automatically update shortcode when field_id is changed
+            $('#elementor-panel').on('input', customIdFieldSelector, function () {
+                const newFieldId = $(this).val();
+                const $shortcodeField = $(this).closest('.elementor-repeater-fields').find(shortcodeFieldSelector);
 
-                // Get the new field_id value
-                const new_field_id = $(this).val();
+                if ($shortcodeField.length) {
+                    const currentShortcode = $shortcodeField.val() || '';
+                    const match = currentShortcode.match(/\[id="[^"]*"\]/);
+                    const updatedShortcode = match
+                        ? currentShortcode.replace(match[0], `[id="${newFieldId}"]`)
+                        : `[id="${newFieldId}"]`;
 
-                // Find the corresponding shortcode field in the same repeater item
-                const shortcode_field = $(this).closest('.elementor-repeater-fields').find(shortcode_field_selector);
-
-                // Update the shortcode with the new field_id value
-                let updated_shortcode;
-                const current_shortcode = shortcode_field.val();
-                const match = current_shortcode.match(/\[id="[^"]*"\]/);
-
-                if (match) updated_shortcode = current_shortcode.replace(match[0], `[id="${new_field_id}"]`);
-                else updated_shortcode = `[id="${new_field_id}"]`;
-
-                // Set the updated shortcode in the shortcode field
-                shortcode_field.val(updated_shortcode);
+                    $shortcodeField.val(updatedShortcode);
+                }
             });
         });
     }
@@ -71,125 +76,155 @@ jQuery(function ($) {
 
 (function ($, elementor) {
     'use strict';
-    let afeb_widgetFormBuilder = function ($scope, $) {
 
-        var afeb_form_content = {};
-        var afeb_current_tab = 0;
+    const afebWidgetFormBuilder = function ($scope) {
 
-        let init = function ($scope, $) {
-            $scope.find('.afeb-button').on('click', function (e) {
+        const init = function () {
+            $scope.find('.afeb-form-field-button').on('click', function (e) {
                 e.preventDefault();
 
-                afeb_form_content = {};
-                create_form_content($scope);
+                const radioNames = [];
+                const uncheckedGroups = [];
 
-                if (validate_form($scope))
-                    $(this).closest('form').trigger('submit');
-            });
-        }
+                // Remove any previous hidden radio inputs
+                $scope.find('.afeb-form-field-option-radio-hidden').remove();
 
-        let create_form_content = function ($scope) {
-            $scope.find(
-                '.afeb-form-field,' +
-                '.afeb-form-field-type-radio,' +
-                '.afeb-form-field-type-checkbox,' +
-                '.afeb-step-input'
-            ).each(function () {
-                let label = $(this).prev('label') ? $(this).prev('label').text().trim() : '';
-
-                if ($(this).prop('tagName').toLowerCase() !== 'textarea') {
-                    if ($(this).hasClass('afeb-select-wrap')) {
-                        let selectValue = Array.isArray($(this).find('select').val()) ?
-                            $(this).find('select').val().join(', ') : $(this).find('select').val();
-
-                        afeb_form_content[$(this).find('select').attr('id').replace('-', '_')] = ['select', selectValue, label];
-                    } else if ($(this).hasClass('afeb-form-field-type-radio') ||
-                        $(this).hasClass('afeb-form-field-type-checkbox')) {
-                        let array_values = [];
-                        let checked_field = $(this).find('input');
-                        let type = $(this).hasClass('afeb-form-field-type-radio') ?
-                            'radio' : 'checkbox';
-                        let input_label = $(this).find('.afeb-form-field-label').text().trim();
-
-                        checked_field.each(function () {
-                            array_values.push([$(this).val(), $(this).is(':checked'), $(this).attr('name'), $(this).attr('id')]);
-                        });
-
-                        if (checked_field.length > 0)
-                            afeb_form_content[$(this).find('.afeb-form-field-option').data('key').replace('-', '_')] = [type, array_values, input_label];
-                    } else if ($(this).hasClass('afeb-step-input')) {
-                        afeb_form_content[$(this).attr('id').replace('-', '_')] = [$(this).attr('type'), '', $(this).val(), label];
-                    } else {
-                        afeb_form_content[$(this).attr('id').replace('-', '_')] = [$(this).attr('type'), $(this).val(), label];
-                    }
-                } else {
-                    afeb_form_content[$(this).attr('id').replace('-', '_')] = [$(this).prop('tagName').toLowerCase(), $(this).val(), label];
-                }
-            });
-        }
-
-        let validate_form = function ($scope) {
-            let valid = true;
-            let step_tab = $scope.find(".afeb-step-tab");
-            let types = ['text', 'email', 'password', 'file', 'url', 'tel', 'number', 'date', 'datetime-local', 'time', 'week', 'month', 'color']; // radio checkbox ?
-
-            if (!(step_tab.length > 0)) {
-                step_tab = $scope.find('.afeb-form-fields-wrap');
-                afeb_current_tab = 0;
-            }
-
-            step_tab.eq(afeb_current_tab).find('input, select, textarea').each(function () {
-                let type = $(this).attr('type');
-                let required_field = $(this).closest('.afeb-field-group').find('.afeb-form-field').attr('required') === 'required' ||
-                    $(this).closest('.afeb-field-group').find('.afeb-form-field-textual').attr('required') === 'required';
-
-                if (type !== undefined && $.inArray(type, types) !== -1 && $(this).val() === '' && required_field) {
-                    $(this).addClass("afeb-form-error");
-                    valid = false;
-                } else if (type === 'radio' || type === 'checkbox') {
-                    let required_option = $(this).closest('.afeb-field-group').find('.afeb-form-field-option input').attr('required') === 'required';
-
-                    if (required_option && step_tab.eq(afeb_current_tab).find('input[type="' + type + '"]:checked').length === 0) {
-                        $(this).addClass("afeb-form-error");
-                        valid = false;
-                    }
-                } else if (required_field && this.tagName === 'SELECT' && $(this).val().trim() === '') {
-                    $(this).closest('.afeb-select-wrap').addClass('afeb-form-error-wrap');
-                    $(this).addClass("afeb-form-error");
-                    valid = false;
-                } else if (required_field && this.tagName === 'TEXTAREA' && $(this).val().trim() === '') {
-                    $(this).addClass("afeb-form-error");
-                    valid = false;
-                }
-            });
-
-            if (!valid) {
-                step_tab.eq(afeb_current_tab).find('.afeb-form-error, .afeb-form-error-wrap').each(function () {
-                    if (!($(this).closest('.afeb-field-group').find('.afeb-submit-error').length > 0)) {
-                        if ($(this).is('select') || $(this).attr('type') === 'radio' || $(this).attr('type') === 'checkbox') {
-                            $(this).closest('.afeb-field-group').append('<p class="afeb-submit-error">Please fill out this field</p>');
-                        } else {
-                            $(this).closest('.afeb-field-group').append('<p class="afeb-submit-error">Please fill out this field</p>');
-                        }
+                // Collect all radio group names
+                $scope.find('input[type="radio"]').each(function () {
+                    const name = $(this).attr('name');
+                    if (!radioNames.includes(name)) {
+                        radioNames.push(name);
                     }
                 });
+
+                // Detect radio groups that have no checked option
+                $.each(radioNames, function (i, name) {
+                    if ($scope.find(`input[type="radio"][name="${name}"]:checked`).length === 0) {
+                        uncheckedGroups.push(name);
+                    }
+                });
+
+                // Add hidden inputs for unchecked radio groups
+                $.each(uncheckedGroups, function (i, name) {
+                    const parent = $scope.find(`input[type="radio"][name="${name}"]`).closest('.afeb-field-sub-group');
+                    parent.append(`<input class="afeb-form-field-option-radio-hidden" type="hidden" name="${name}">`);
+                });
+
+                // Remove hidden inputs for checked checkboxes
+                $scope.find('input[type="checkbox"]').each(function () {
+                    if ($(this).is(':checked')) {
+                        $(this).parent().find('input[type="hidden"]').remove();
+                    }
+                });
+
+                // Validate and submit the form if valid (and not in editor mode)
+                if (window.afeb_validate_form($scope) && !document.body.classList.contains('elementor-editor-active')) {
+                    $(this).closest('form').trigger('submit');
+                }
+            });
+        };
+
+        /**
+         * Form validation logic
+         */
+        window.afeb_validate_form = function ($scope) {
+            let hasError = false;
+            let $fieldWrap = $scope.find('.afeb-form-fields-wrap > div.afeb-step-tab:not(.afeb-step-tab-hidden)');
+
+            if ($fieldWrap.length === 0) {
+                $fieldWrap = $scope.find('.afeb-form-fields-wrap');
             }
 
-            if (valid) {
-                $scope.find(".afeb-step").eq(afeb_current_tab).addClass("afeb-step-finish");
-            } else {
-                if ($scope.find(".afeb-step").eq(afeb_current_tab).hasClass('afeb-step-finish'))
-                    $scope.find(".afeb-step").eq(afeb_current_tab).removeClass('afeb-step-finish');
+            $fieldWrap.find('input, select, textarea').each(function () {
+                const $input = $(this);
+                const type = $input.attr('type');
+                const value = $input.val().trim();
+                const isRequired = $input.closest('.afeb-field-group')
+                    .find('.afeb-form-field, .afeb-form-field-textual')
+                    .attr('required') === 'required';
+
+                if (!hasError) {
+                    if (value === '' && isRequired) {
+                        const wrapper = $input.prop('tagName') === 'SELECT' ? '.afeb-select-wrap' : '.afeb-field-group';
+                        const message = $scope.find('input[name="empty_error_message"]').val();
+                        $input.closest(wrapper).append(`<p class="afeb-submit-error afeb-required-error">${message}</p>`);
+                        hasError = true;
+                    } else if (value !== '' && type) {
+                        $scope.find('.afeb-submit-error').remove();
+                        const $fieldGroup = $input.closest('.afeb-field-group');
+                        const message = $fieldGroup.find('.afeb-form-error-message').val();
+
+                        switch (type) {
+                            case 'email':
+                                if (!isValidEmail(value)) {
+                                    $fieldGroup.append(`<p class="afeb-submit-error afeb-email-error">${message}</p>`);
+                                    hasError = true;
+                                }
+                                break;
+                            case 'url':
+                                if (!isValidURL(value)) {
+                                    $fieldGroup.append(`<p class="afeb-submit-error afeb-url-error">${message}</p>`);
+                                    hasError = true;
+                                }
+                                break;
+                            case 'number':
+                            case 'tel':
+                                if (!isValidNumber(value)) {
+                                    $fieldGroup.append(`<p class="afeb-submit-error afeb-${type}-error">${message}</p>`);
+                                    hasError = true;
+                                }
+                                break;
+                            case 'date':
+                                if (!isValidDate(value)) {
+                                    $fieldGroup.append(`<p class="afeb-submit-error afeb-date-error">${message}</p>`);
+                                    hasError = true;
+                                }
+                                break;
+                            case 'time':
+                                if (!isValidTime(value)) {
+                                    $fieldGroup.append(`<p class="afeb-submit-error afeb-time-error">${message}</p>`);
+                                    hasError = true;
+                                }
+                                break;
+                        }
+                    }
+                }
+            });
+
+            return !hasError;
+        };
+
+        // Validation helper functions
+
+        const isValidEmail = (email) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+
+        const isValidURL = (url) => {
+            try {
+                return Boolean(new URL(url));
+            } catch {
+                return false;
             }
+        };
 
-            return valid;
-        }
+        const isValidNumber = (num) => /^\d+$/.test(num.trim().replace(/[\s\-\(\)]/g, '').replace(/^\+/, ''));
 
-        init($scope, $);
+        const isValidDate = (dateStr) => {
+            const date = new Date(dateStr);
+            return !isNaN(date.getTime());
+        };
+
+        const isValidTime = (timeStr) => {
+            const regex = /^(?:(?:0?[0-9]|1[0-2]):[0-5][0-9](?::[0-5][0-9])?\s?(?:AM|PM)?)|(?:[01]?[0-9]|2[0-3]):[0-5][0-9](?::[0-5][0-9])?$/i;
+            return regex.test(timeStr);
+        };
+
+        // Initialize form builder functionality
+        init();
     };
 
+    // Hook into Elementor frontend rendering
     jQuery(window).on('elementor/frontend/init', function () {
-        elementorFrontend.hooks.addAction('frontend/element_ready/afeb_form_builder.default', afeb_widgetFormBuilder);
+        elementorFrontend.hooks.addAction('frontend/element_ready/afeb_form_builder.default', afebWidgetFormBuilder);
     });
 
-}(jQuery, window.elementorFrontend));
+})(jQuery, window.elementorFrontend);

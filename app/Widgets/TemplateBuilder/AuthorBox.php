@@ -303,18 +303,9 @@ class AuthorBox extends Widget_Base
             $this->controls->choose('alignment', [
                 'label' => esc_html__('Alignment', 'addons-for-elementor-builder'),
                 'options' => [
-                    'left' => [
-                        'title' => esc_html__('Left', 'addons-for-elementor-builder'),
-                        'icon' => 'eicon-text-align-left',
-                    ],
-                    'center' => [
-                        'title' => esc_html__('Center', 'addons-for-elementor-builder'),
-                        'icon' => 'eicon-text-align-center',
-                    ],
-                    'right' => [
-                        'title' => esc_html__('Right', 'addons-for-elementor-builder'),
-                        'icon' => 'eicon-text-align-right',
-                    ],
+                    'left' => ['title' => esc_html__('Left', 'addons-for-elementor-builder'), 'icon' => 'eicon-text-align-left',],
+                    'center' => ['title' => esc_html__('Center', 'addons-for-elementor-builder'), 'icon' => 'eicon-text-align-center',],
+                    'right' => ['title' => esc_html__('Right', 'addons-for-elementor-builder'), 'icon' => 'eicon-text-align-right',],
                 ],
                 'prefix_class' => 'afeb-author-box-align-',
             ]);
@@ -333,31 +324,15 @@ class AuthorBox extends Widget_Base
                     [
                         'relation' => 'and',
                         'terms' => [
-                            [
-                                'name' => 'source',
-                                'operator' => '===',
-                                'value' => 'current',
-                            ],
-                            [
-                                'name' => 'show_avatar',
-                                'operator' => '===',
-                                'value' => 'yes',
-                            ],
+                            ['name' => 'source', 'operator' => '===', 'value' => 'current',],
+                            ['name' => 'show_avatar', 'operator' => '===', 'value' => 'yes',],
                         ],
                     ],
                     [
                         'relation' => 'and',
                         'terms' => [
-                            [
-                                'name' => 'source',
-                                'operator' => '===',
-                                'value' => 'custom',
-                            ],
-                            [
-                                'name' => 'author_avatar[url]',
-                                'operator' => '!==',
-                                'value' => '',
-                            ],
+                            ['name' => 'source', 'operator' => '===', 'value' => 'custom',],
+                            ['name' => 'author_avatar[url]', 'operator' => '!==', 'value' => '',],
                         ],
                     ],
                 ],
@@ -909,9 +884,7 @@ class AuthorBox extends Widget_Base
             ]);
 
             $this->controls->text_color('bio_color', [
-                'global' => [
-                    'default' => Global_Colors::COLOR_TEXT,
-                ],
+                'global' => ['default' => Global_Colors::COLOR_TEXT,],
                 'selectors' => [
                     '{{WRAPPER}} .afeb-author-box-bio' => 'color: {{VALUE}}',
                 ],

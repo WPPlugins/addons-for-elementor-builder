@@ -1,23 +1,102 @@
 (function ($, elementor) {
+
     'use strict';
-    let afeb_widgetDynamicGridCarousel = function ($scope, $) {
-        let init = function ($scope, $) {
-            let carousel_items = $('.afeb-dynamic-carousel .afeb-dynamic-grid-carousel-items');
 
-            if (carousel_items.find('>div.afeb-error').length !== 0)
-                return;
+    // Utility function to generate animation effects for in and out transitions
+    const getAnimationEffects = (animation, direction) => {
+        let effects = '';
+        const effectPrefix = direction === 'in' ? 'in' : 'out';
 
-            let carousel_item_styles = carousel_items.find('>style').html();
-
-            carousel_items.find('>style').remove();
-            $('head').append('<style>' + carousel_item_styles + '</style>');
-            carousel_items.slick();
+        // Check for custom effects
+        if (animation[`${effectPrefix}_custom_effect`] && animation[`${effectPrefix}_custom_effect`].includes('fade')) {
+            effects += ' fade ';
         }
 
-        init($scope, $);
-    }
+        // Check for scale, translation, and rotation effects
+        const transformProps = ['scale', 'translate_x', 'translate_y', 'translate_z', 'rotate_x', 'rotate_y', 'rotate_z'];
+        transformProps.forEach(prop => {
+            const value = animation[`${effectPrefix}_${prop}`];
+            if (value) {
+                const propertyName = prop.replace('_', '').replace(/x|y|z/, match => match.toUpperCase());
+                if (prop.includes('translate')) {
+                    // Add 'px' for translate effects
+                    effects += ` ${propertyName}(${parseFloat(value)}px) `;
+                } else if (prop.includes('rotate')) {
+                    // Add 'deg' for rotation effects
+                    effects += ` ${propertyName}(${parseFloat(value)}deg) `;
+                } else {
+                    effects += ` ${propertyName}(${parseFloat(value)}) `;
+                }
+            }
+        });
 
-    jQuery(window).on('elementor/frontend/init', function () {
-        elementorFrontend.hooks.addAction('frontend/element_ready/afeb_dynamic_grid_carousel.default', afeb_widgetDynamicGridCarousel);
+        return effects;
+    };
+
+    // Main widget function
+    const afebWidgetDynamicGridCarousel = function ($scope) {
+        const dynamicGridCarousel = $scope.find('.afeb-dynamic-grid-carousel');
+        const itemStyle = $scope.find('.afeb-dynamic-grid-carousel-items > style:first-child').html();
+
+        // Append item styles to head if they exist
+        if (itemStyle) {
+            $scope.find('.afeb-dynamic-grid-carousel-items > style').remove();
+            $('head').append(`<style>${itemStyle}</style>`);
+        }
+
+        const animation = dynamicGridCarousel.data('attrs');
+        let effectsIn = getAnimationEffects(animation, 'in');
+        let effectsOut = getAnimationEffects(animation, 'out');
+
+        // Handle animation effect overrides
+        effectsIn = animation.effect_in !== 'custom' ? animation.effect_in : effectsIn;
+        effectsOut = animation.effect_out !== 'custom' ? animation.effect_out : effectsOut;
+
+        const enableAnimation = animation.enable === 'yes';
+
+        dynamicGridCarousel.attr('style', ''); // Reset inline styles
+
+        // Destroy existing MixitUp instance if exists
+        if (window.afebDynamicGridMixer) {
+            window.afebDynamicGridMixer.destroy();
+        }
+
+        // Initialize MixitUp
+        window.afebDynamicGridMixer = mixitup(dynamicGridCarousel, {
+            selectors: { target: '.afeb-dynamic-grid-carousel-item' },
+            controls: { scope: 'local' },
+            animation: {
+                enable: enableAnimation,
+                duration: animation.duration || 180,
+                applyPerspective: animation.perspective === '',
+                easing: 'ease-in-out',
+                effectsIn,
+                effectsOut,
+                perspectiveDistance: animation.perspective_distance ? `${animation.perspective_distance}px` : '2000px',
+                perspectiveOrigin: '100% 0',
+            },
+            load: { filter: 'none' }
+        });
+
+        // Show the items with animation after initialization
+        window.afebDynamicGridMixer.show();
+
+        // Hide the items when leaving the page (if animation is enabled)
+        if (enableAnimation) {
+            $(window).on('beforeunload', () => window.afebDynamicGridMixer.hide());
+        }
+
+        // Initialize Slick carousel if needed
+        const carouselItems = $('.afeb-dynamic-carousel .afeb-dynamic-grid-carousel-items');
+
+        if (!carouselItems.find('> div.afeb-error').length) {
+            carouselItems.slick();
+        }
+    };
+
+    // Hook into Elementor's frontend initialization
+    jQuery(window).on('elementor/frontend/init', () => {
+        elementorFrontend.hooks.addAction('frontend/element_ready/afeb_dynamic_grid_carousel.default', afebWidgetDynamicGridCarousel);
     });
-}(jQuery, window.elementorFrontend));
+
+})(jQuery, window.elementorFrontend);

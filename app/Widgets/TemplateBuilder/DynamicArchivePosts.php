@@ -82,7 +82,7 @@ class DynamicArchivePosts extends DynamicGridCarousel
 
         $this->update_control(
             'dgrd_src',
-            ['default' => 'archive',],
+            ['default' => 'archive',]
         );
     }
 

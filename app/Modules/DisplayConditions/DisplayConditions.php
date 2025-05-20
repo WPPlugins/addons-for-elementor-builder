@@ -5,6 +5,7 @@ namespace AFEB\Modules\DisplayConditions;
 use AFEB\Controls\Helper as CHelper;
 use AFEB\Db;
 use AFEB\Helper;
+use AFEB\PostTypes\Builder;
 use Elementor\Repeater;
 
 if (!defined('ABSPATH')) {
@@ -314,63 +315,171 @@ class DisplayConditions
 		$slug = ltrim($slug, '_');
 		switch ($slug) {
 			case 'entire':
-				return true;
+				return [
+					'result' => true,
+					'priority' => 100,
+				];
 			case 'sngpge_front_page':
-				return is_front_page();
+				return [
+					'result' => is_front_page(),
+					'priority' => 70,
+				];
 			case 'sngpge_page':
-				if (empty($arg) || $arg == -1) return is_page();
-				return is_page($arg);
+				if (empty($arg) || $arg == -1) {
+					return [
+						'result' => is_page(),
+						'priority' => 60,
+					];
+				}
+
+				return [
+					'result' => is_page($arg),
+					'priority' => 59,
+				];
 			case 'sngpge_page_child':
-				if (empty($arg) || !is_page()) return false;
+				if (empty($arg) || !is_page()) {
+					return [
+						'result' => false,
+						'priority' => -1,
+					];
+				}
 
 				global $post;
 				$parent = intval($arg);
-				return $post->post_parent === $parent;
+				return [
+					'result' => $post->post_parent === $parent,
+					'priority' => 50,
+				];
 			case 'sngpge_page_template':
-				if (empty($arg) || ! is_page()) return false;
+				if (empty($arg) || !is_page()) {
+					return [
+						'result' => false,
+						'priority' => -1,
+					];
+				}
 
 				global $post;
 				$page_template_slug = get_page_template_slug($post->ID);
-				return $page_template_slug === $arg;
+				return [
+					'result' => $page_template_slug === $arg,
+					'priority' => 50,
+				];
 			case 'sngpge_page_404':
-				return is_404();
+				return [
+					'result' => is_404(),
+					'priority' => 0,
+				];
 			case 'sngpst_post':
-				if (empty($arg) || $arg == -1)
-					return is_singular() && get_post_type() == 'post';
-				return is_single($arg);
+				if (empty($arg) || $arg == -1) {
+					return [
+						'result' => is_singular() && get_post_type() == 'post',
+						'priority' => 30,
+					];
+				}
+
+				return [
+					'result' => is_single($arg),
+					'priority' => 29,
+				];
 			case 'sngpst_post_cats':
-				if (empty($arg) || !is_single()) return false;
+				if (empty($arg) || !is_single()) {
+					return [
+						'result' => false,
+						'priority' => -1,
+					];
+				}
 
 				global $post;
-				return in_category($arg, $post);
+				return [
+					'result' => in_category($arg, $post),
+					'priority' => 30,
+				];
 			case 'sngpst_post_tags':
-				if (empty($arg) || !is_single()) return false;
+				if (empty($arg) || !is_single()) {
+					return [
+						'result' => false,
+						'priority' => -1,
+					];
+				}
 
 				global $post;
-				if ($arg == -1) return has_tag('', $post);
-				return has_tag($arg, $post);
+				if ($arg == -1) {
+					return [
+						'result' => has_tag('', $post),
+						'priority' => 30,
+					];
+				}
+
+				return [
+					'result' => has_tag($arg, $post),
+					'priority' => 30,
+				];
 			case 'sng_all':
 			case 'sngpst_post_type':
-				if (empty($arg)) return is_singular();
-				return is_singular($arg);
+				if (empty($arg)) {
+					return [
+						'result' => is_singular(),
+						'priority' => 45,
+					];
+				}
+
+				return [
+					'result' => is_singular($arg),
+					'priority' => 44,
+				];
 			case 'archv_all':
-				return is_archive();
+				return [
+					'result' => is_archive(),
+					'priority' => 10,
+				];
 			case 'archvpst_cpt_post':
-				if (empty($arg))
-					return is_post_type_archive();
+				if (empty($arg)) {
+					return [
+						'result' => is_post_type_archive(),
+						'priority' => 45,
+					];
+				}
 
-				if ($arg == 'post' && get_post_type() == 'post')
-					return is_archive() || is_home();
+				if ($arg == 'post' && get_post_type() == 'post') {
+					return [
+						'result' => is_archive() || is_home(),
+						'priority' => 45,
+					];
+				}
 
-				return is_post_type_archive($arg) || (is_tax() && get_post_type() == $arg);
+				return [
+					'result' => is_post_type_archive($arg) || (is_tax() && get_post_type() == $arg),
+					'priority' => 45,
+				];
 			case 'archvpst_cats':
-				if (empty($arg) || $arg == -1) return is_category();
-				return is_category($arg);
+				if (empty($arg) || $arg == -1) {
+					return [
+						'result' => is_category(),
+						'priority' => 50,
+					];
+				}
+
+				return [
+					'result' => is_category($arg),
+					'priority' => 49,
+				];
 			case 'archvpst_tags':
-				if (empty($arg)) return is_tag();
-				return is_tag($arg);
+				if (empty($arg)) {
+					return [
+						'result' => is_tag(),
+						'priority' => 50,
+					];
+				}
+
+				return [
+					'result' => is_tag($arg),
+					'priority' => 49,
+				];
 			default:
-				return false;
+				return [
+					'result' => false,
+					'priority' => -1,
+				];
 		}
 	}
 
@@ -391,13 +500,16 @@ class DisplayConditions
 		foreach ($conditions as $result_id => $result_data) {
 			$result_conditions = $result_data['conditions'];
 
-			if (empty($result_conditions))
+			if (empty($result_conditions)) {
 				continue;
+			}
 
 			$result_conditions = array_map(function ($condition) {
 				$conditon_sub_group = isset($condition['sub_group']) ? $condition['sub_group'] : '';
 				$conditon_sub_group_value = isset($condition['sub_group_value']) ? $condition['sub_group_value'] : '';
-				$condition['match'] = $this->check_condition($conditon_sub_group, $conditon_sub_group_value);
+				$check_condition = $this->check_condition($conditon_sub_group, $conditon_sub_group_value);
+				$condition['match'] = $check_condition['result'];
+				$condition['priority'] = $check_condition['priority'];
 
 				return $condition;
 			}, $result_conditions);
@@ -405,18 +517,36 @@ class DisplayConditions
 			$includes_matchs = [];
 			$excludes_matchs = [];
 
+			$priority = 100;
 			foreach ($result_conditions as $key => $condition) {
+
+				if ($condition['match'] == true && $condition['priority'] < $priority) {
+					$priority = $condition['priority'];
+				}
+
 				$include_conditon = filter_var($condition['include'], FILTER_VALIDATE_BOOLEAN);
 
-				if ($include_conditon) $includes_matchs[] = $condition['match'];
-				else $excludes_matchs[] = $condition['match'];
+				if ($include_conditon) {
+					$includes_matchs[] = $condition['match'];
+				} else {
+					$excludes_matchs[] = $condition['match'];
+				}
 			}
 
 			$is_included = (!empty($includes_matchs) && in_array(true, $includes_matchs)) ? true : false;
 			$is_excluded = (!empty($excludes_matchs) && in_array(true, $excludes_matchs)) ? true : false;
 
-			if ($is_included && !$is_excluded)
-				$results_id_list[] = $result_id;
+			if ($is_included && !$is_excluded) {
+
+				if ($post_type == Builder::BUILDER_POST_TYPE) {
+					$results_id_list[] = [
+						'id' => $result_id,
+						'priority' => $priority,
+					];
+				} else {
+					$results_id_list[] = $result_id;
+				}
+			}
 		}
 
 		return $results_id_list;

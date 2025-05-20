@@ -3,7 +3,6 @@
 namespace AFEB\Extensions;
 
 use AFEB\Assets;
-use AFEB\Controls\CHelper;
 use AFEB\Extensions;
 use AFEB\Helper;
 use Elementor\Core\Kits\Documents\Kit;
@@ -27,11 +26,6 @@ class GoingUp extends Extensions
     private $assets;
 
     /**
-     * @var CHelper
-     */
-    private $CHelper;
-
-    /**
      * GoingUp Constructor
      * 
      * @since 1.0.4
@@ -39,7 +33,6 @@ class GoingUp extends Extensions
     public function __construct()
     {
         $this->assets = new Assets();
-        $this->CHelper = new CHelper();
         $this->actions();
     }
 
@@ -71,15 +64,6 @@ class GoingUp extends Extensions
     }
 
     /**
-     * Register GoingUp extension controls
-     *
-     * @since 1.0.4
-     * 
-     * @param object $obj
-     */
-    public function register_controls($obj) {}
-
-    /**
      * Render GoingUp extension output on the frontend
      *
      * @since 1.0.4
@@ -87,10 +71,10 @@ class GoingUp extends Extensions
     public function render_output()
     {
         $settings = [];
-        $settings['afeb_gup'] = $this->CHelper->get_elementor_settings('afeb_gup');
-        $settings['afeb_gup_ic'] = $this->CHelper->get_elementor_settings('afeb_gup_ic');
-        $settings['afeb_gup_ttl_sh'] = $this->CHelper->get_elementor_settings('afeb_gup_ttl_sh');
-        $settings['afeb_gup_ttl'] = $this->CHelper->get_elementor_settings('afeb_gup_ttl');
+        $settings['afeb_gup'] = Helper::get_elementor_settings('afeb_gup');
+        $settings['afeb_gup_ic'] = Helper::get_elementor_settings('afeb_gup_ic');
+        $settings['afeb_gup_ttl_sh'] = Helper::get_elementor_settings('afeb_gup_ttl_sh');
+        $settings['afeb_gup_ttl'] = Helper::get_elementor_settings('afeb_gup_ttl');
         if ($settings['afeb_gup'] || Helper::is_edit_mode()) :
             $classes = $settings['afeb_gup_ttl_sh'] == 'yes' && trim($settings['afeb_gup_ttl']) ? 'show-title' : '';
 ?>

@@ -229,20 +229,24 @@ class Submissions extends PostTypes
     public function save($post_id, $post)
     {
         // It's not a Submission
-        if ($post->post_type !== self::SUBMISSIONS_POST_TYPE)
+        if ($post->post_type !== self::SUBMISSIONS_POST_TYPE) {
             return;
+        }
 
         // Nonce is not set!
-        if (!isset($_POST['_afeb_submissions_nonce']))
+        if (!isset($_POST['_afeb_submissions_nonce'])) {
             return;
+        }
 
         // Nonce is not valid!
-        if (!wp_verify_nonce(sanitize_text_field($_POST['_afeb_submissions_nonce']), 'afeb_submissions_cpt'))
+        if (!wp_verify_nonce(sanitize_text_field($_POST['_afeb_submissions_nonce']), 'afeb_submissions_cpt')) {
             return;
+        }
 
         // We don't need to do anything on post auto save
-        if (defined('DOING_AUTOSAVE') and DOING_AUTOSAVE)
+        if (defined('DOING_AUTOSAVE') and DOING_AUTOSAVE) {
             return;
+        }
 
         $form_fields = isset($_POST['afeb-form-fields']) ? $_POST['afeb-form-fields'] : [];
         $db_form_fields = get_post_meta($post_id, 'afeb_form_fields', true);
@@ -265,6 +269,9 @@ class Submissions extends PostTypes
                             break;
                         case 'textarea':
                             $value = sanitize_textarea_field($value);
+                            break;
+                        case 'checkbox':
+                            $value = is_array($value) ? map_deep($value, 'sanitize_text_field') : sanitize_textarea_field($value);
                             break;
                         default:
                             $value = sanitize_text_field($value);

@@ -2,7 +2,6 @@
 
 namespace AFEB\Widgets;
 
-use AFEB\Controls\CHelper;
 use AFEB\Controls\Helper;
 use Elementor\Controls_Manager;
 use Elementor\Group_Control_Image_Size;
@@ -177,39 +176,25 @@ class SiteLogo extends Widget_Base
             $this->controls->responsive()->alignment('align');
             $this->controls->responsive()->slider('width', [
                 'label' => esc_html__('Width', 'addons-for-elementor-builder'),
-                'selectors' => [
-                    '{{WRAPPER}} img' => 'width: {{SIZE}}{{UNIT}};',
-                ],
+                'selectors' => ['{{WRAPPER}} img' => 'width: {{SIZE}}{{UNIT}};',],
             ]);
 
             $this->controls->responsive()->slider('space', [
                 'label' => esc_html__('Max Width', 'addons-for-elementor-builder'),
-                'selectors' => [
-                    '{{WRAPPER}} img' => 'max-width: {{SIZE}}{{UNIT}};',
-                ],
+                'selectors' => ['{{WRAPPER}} img' => 'max-width: {{SIZE}}{{UNIT}};',],
             ]);
 
             $this->controls->responsive()->slider('height', [
                 'label' => esc_html__('Height', 'addons-for-elementor-builder'),
                 'range' => [
-                    'px' => [
-                        'min' => 1,
-                        'max' => 500,
-                    ],
-                    'vh' => [
-                        'min' => 1,
-                        'max' => 100,
-                    ],
+                    'px' => ['min' => 1, 'max' => 500,],
+                    'vh' => ['min' => 1, 'max' => 100,],
                 ],
-                'selectors' => [
-                    '{{WRAPPER}} img' => 'height: {{SIZE}}{{UNIT}};',
-                ],
+                'selectors' => ['{{WRAPPER}} img' => 'height: {{SIZE}}{{UNIT}};',],
             ]);
 
             $this->controls->responsive()->image_fit('object-fit', [
-                'condition' => [
-                    'height[size]!' => '',
-                ],
+                'condition' => ['height[size]!' => '',],
             ]);
 
             $this->controls->responsive()->select('object-position', [
@@ -226,13 +211,8 @@ class SiteLogo extends Widget_Base
                     'bottom right' => esc_html__('Bottom Right', 'addons-for-elementor-builder'),
                 ],
                 'default' => 'center center',
-                'selectors' => [
-                    '{{WRAPPER}} img' => 'object-position: {{VALUE}};',
-                ],
-                'condition' => [
-                    'height[size]!' => '',
-                    'object-fit' => ['cover', 'contain', 'scale-down'],
-                ],
+                'selectors' => ['{{WRAPPER}} img' => 'object-position: {{VALUE}};',],
+                'condition' => ['height[size]!' => '', 'object-fit' => ['cover', 'contain', 'scale-down'],],
             ]);
 
             $this->controls->divider('separator_panel_style');
@@ -341,21 +321,11 @@ class SiteLogo extends Widget_Base
                 'label' => esc_html__('Spacing', 'addons-for-elementor-builder'),
                 'size_units' => ['px', 'em', 'rem', 'custom'],
                 'range' => [
-                    'px' => [
-                        'max' => 100,
-                    ],
-                    'em' => [
-                        'min' => 0,
-                        'max' => 10,
-                    ],
-                    'rem' => [
-                        'min' => 0,
-                        'max' => 10,
-                    ],
+                    'px' => ['max' => 100,],
+                    'em' => ['min' => 0, 'max' => 10,],
+                    'rem' => ['min' => 0, 'max' => 10,],
                 ],
-                'selectors' => [
-                    '{{WRAPPER}} .widget-image-caption' => 'margin-block-start: {{SIZE}}{{UNIT}};',
-                ],
+                'selectors' => ['{{WRAPPER}} .widget-image-caption' => 'margin-block-start: {{SIZE}}{{UNIT}};',],
             ]);
         });
     }

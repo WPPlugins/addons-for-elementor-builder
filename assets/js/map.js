@@ -1,6 +1,6 @@
 (function ($, elementor) {
     'use strict';
-    let afeb_widgetMap = function ($scope, $) {
+    let afeb_widget_map = function ($scope, $) {
         let init = function ($scope, $) {
             let map = $scope.find('.afeb-map');
             if (!map.length) return;
@@ -27,7 +27,7 @@
                     lng: mrkrs[i].lng,
                     title: mrkrs[i].ttl,
                     infoWindow: {
-                        content: mrkrs[i].cntnt
+                        content: '<strong>' + mrkrs[i].ttl + '</strong><br>' + mrkrs[i].cntnt
                     }
                 });
             }
@@ -96,6 +96,6 @@
     }
 
     jQuery(window).on('elementor/frontend/init', function () {
-        elementorFrontend.hooks.addAction('frontend/element_ready/afeb_map.default', afeb_widgetMap);
+        elementorFrontend.hooks.addAction('frontend/element_ready/afeb_map.default', afeb_widget_map);
     });
 }(jQuery, window.elementorFrontend));

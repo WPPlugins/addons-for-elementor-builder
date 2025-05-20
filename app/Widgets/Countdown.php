@@ -4,8 +4,10 @@ namespace AFEB\Widgets;
 
 use AFEB\Assets;
 use AFEB\Controls\CHelper;
+use AFEB\Controls\Helper as New_Helper;
 use AFEB\Helper;
 use AFEB\Strs;
+use Elementor\Core\Kits\Documents\Tabs\Global_Typography;
 use Elementor\Widget_Base;
 
 if (!defined('ABSPATH')) {
@@ -26,9 +28,14 @@ class Countdown extends Widget_Base
     private $assets;
 
     /**
-     * @var CHelper
+     * @var ControlsHelper
      */
     private $CHelper;
+
+    /**
+     * @var CHelper
+     */
+    private $controls;
 
     /**
      * Countdown Constructor
@@ -40,6 +47,8 @@ class Countdown extends Widget_Base
         parent::__construct($data, $args);
         $this->assets = new Assets();
         $this->CHelper = new CHelper();
+        $this->controls = new New_Helper($this);
+
         $this->assets->countdown_style();
         $this->assets->countdown_script();
     }
@@ -162,29 +171,111 @@ class Countdown extends Widget_Base
          * Timer Styles
          *
          */
-        $this->CHelper->add_stl_sctn($this, 'ss1', __('Timer', 'addons-for-elementor-builder'), function ($obj) {
-            $number_slctr = '{{WRAPPER}} .afeb-countdown-number';
-            $label_slctr = '{{WRAPPER}} .afeb-countdown-label';
-            $em_slctr = '{{WRAPPER}} .afeb-countdown-end-message, {{WRAPPER}} .afeb-countdown-end-message>*';
-            $this->CHelper->clr($obj, 'tmr_clr', $number_slctr, __('Timer Color', 'addons-for-elementor-builder'));
-            $this->CHelper->clr($obj, 'txt_clr', $label_slctr, esc_html__('Text Color', 'addons-for-elementor-builder'));
-            $this->CHelper->clr($obj, 'em_clr', $em_slctr, __('End Message Color', 'addons-for-elementor-builder'));
-            $this->CHelper->typo($obj, 'tmr_typo', $number_slctr, __('Timer Typography', 'addons-for-elementor-builder'));
-            $this->CHelper->typo($obj, 'ttl_typo', $label_slctr, __('Text Typography', 'addons-for-elementor-builder'));
-            $this->CHelper->typo($obj, 'em_typo', $em_slctr, __('End Message', 'addons-for-elementor-builder'));
+        $this->controls->tab_style_section('timer_style_section', [
+            'label' => esc_html__('Timer', 'addons-for-elementor-builder'),
+        ], function () {
+
+            $this->controls->tabs('numbers_tabs', [
+                'numbers_tab_item' => [
+                    'label' => esc_html__('Numbers', 'addons-for-elementor-builder'),
+                    'callback' => function () {
+                        $this->controls->color('tmr_clr', [
+                            'label' => esc_html__('Color', 'addons-for-elementor-builder'),
+                            'selectors' => ['{{WRAPPER}} .afeb-countdown-number' => 'color: {{VALUE}};',],
+                        ]);
+
+                        $this->controls->typography([
+                            'name' => 'tmr_typo',
+                            'global' => ['default' => Global_Typography::TYPOGRAPHY_PRIMARY,],
+                            'selector' => '{{WRAPPER}} .afeb-countdown-number',
+                        ]);
+                    },
+                ],
+                'text_tab_item' => [
+                    'label' => esc_html__('Text', 'addons-for-elementor-builder'),
+                    'callback' => function () {
+                        $this->controls->color('txt_clr', [
+                            'label' => esc_html__('Color', 'addons-for-elementor-builder'),
+                            'selectors' => ['{{WRAPPER}} .afeb-countdown-label' => 'color: {{VALUE}};',],
+                        ]);
+
+                        $this->controls->typography([
+                            'name' => 'ttl_typo',
+                            'global' => ['default' => Global_Typography::TYPOGRAPHY_SECONDARY,],
+                            'selector' => '{{WRAPPER}} .afeb-countdown-label',
+                        ]);
+                    },
+                ],
+                'end_message_tab_item' => [
+                    'label' => esc_html__('End Message', 'addons-for-elementor-builder'),
+                    'callback' => function () {
+                        $this->controls->color('em_clr', [
+                            'label' => esc_html__('Color', 'addons-for-elementor-builder'),
+                            'selectors' => ['{{WRAPPER}} .afeb-countdown-end-message, {{WRAPPER}} .afeb-countdown-end-message>*' => 'color: {{VALUE}};',],
+                        ]);
+
+                        $this->controls->typography([
+                            'name' => 'em_typo',
+                            'global' => ['default' => Global_Typography::TYPOGRAPHY_TEXT,],
+                            'selector' => '{{WRAPPER}} .afeb-countdown-end-message, {{WRAPPER}} .afeb-countdown-end-message>*',
+                        ]);
+                    },
+                ],
+            ]);
+
+            $this->controls->divider('separator_timer_section');
+
+            $this->controls->responsive()->slider('horizontal_spacing', [
+                'label' => esc_html__('Horizontal Spacing', 'addons-for-elementor-builder'),
+                'size_units' => ['px', '%', 'custom'],
+                'default' => ['unit' => '%'],
+                'range' => [
+                    'px' => ['min' => 65, 'max' => 500,],
+                    '%' => ['min' => 8, 'max' => 100,],
+                ],
+                'selectors' => ['{{WRAPPER}} .afeb-countdown-timer li' => 'width: {{SIZE}}{{UNIT}}',],
+            ]);
+
+            $this->controls->responsive()->slider('vertical_spacing', [
+                'label' => esc_html__('Vertical Spacing', 'addons-for-elementor-builder'),
+                'size_units' => ['px', 'custom'],
+                'range' => [
+                    'px' => ['min' => 0, 'max' => 200,],
+                ],
+                'selectors' => [
+                    '{{WRAPPER}} .afeb-countdown-number' => 'margin-bottom: {{SIZE}}{{UNIT}}',
+                    '{{WRAPPER}} .afeb-countdown-label' => 'margin-top: {{SIZE}}{{UNIT}}',
+                ],
+            ]);
         });
         /**
          *
          * Box Styles
          *
          */
-        $cdown_slctr = '{{WRAPPER}} .afeb-countdown';
-        $this->CHelper->add_stl_sctn($this, 'ss2', esc_html__('Box', 'addons-for-elementor-builder'), function ($obj, $opt) {
-            $this->CHelper->bg_grp_ctrl($obj, 'bx_bg', $opt[0]);
-            $this->CHelper->res_pad($obj, 'bx_pad', $opt[0]);
-            $this->CHelper->brdr_rdus($obj, 'bx_rdus', $opt[0]);
-            $this->CHelper->bx_shdo($obj, 'bx_shdo', $opt[0]);
-        }, [$cdown_slctr]);
+        $this->controls->tab_style_section('box_style_section', [
+            'label' => esc_html__('Box', 'addons-for-elementor-builder'),
+        ], function () {
+            $this->controls->background([
+                'name' => 'bx_bg',
+                'selector' => '{{WRAPPER}} .afeb-countdown',
+            ]);
+
+            $this->controls->responsive()->padding('bx_pad', [
+                'size_units' => ['px', 'em', '%'],
+                'selectors' => ['{{WRAPPER}} .afeb-countdown' => 'padding: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',],
+            ]);
+
+            $this->controls->responsive()->border_radius('bx_rdus', [
+                'size_units' => ['px', '%'],
+                'selectors' => ['{{WRAPPER}} .afeb-countdown' => 'border-radius: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',],
+            ]);
+
+            $this->controls->box_shadow([
+                'name' => 'bx_shdo',
+                'selector' => '{{WRAPPER}} .afeb-countdown',
+            ]);
+        });
     }
 
     /**
@@ -215,7 +306,7 @@ class Countdown extends Widget_Base
                         wp_json_encode([
                             'mmDate' => esc_attr(strtotime($settings['du_dte'])) . '000',
                             'hideElement' => esc_attr($settings['he_slctr']),
-                            'displayMessage' => trim($settings['dsply_msg_txt'] . '') ? wp_kses_post($settings['dsply_msg_txt']) : 0
+                            'displayMessage' => !empty($settings['dsply_msg_txt']) ? wp_kses_post($settings['dsply_msg_txt']) : 0
                         ])
                     ]
                 ]

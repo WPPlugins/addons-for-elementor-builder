@@ -20,17 +20,29 @@
                 let seconds = Math.floor((distance % (1000 * 60)) / 1000);
                 let count_down_timer = countdown.find('.afeb-countdown-timer');
 
-                count_down_timer.find(' > .afeb-countdown-days .afeb-countdown-number').text(fill_zero(days));
-                count_down_timer.find(' > .afeb-countdown-hours .afeb-countdown-number').text(fill_zero(hours));
-                count_down_timer.find(' > .afeb-countdown-minutes .afeb-countdown-number').text(fill_zero(minutes));
-                count_down_timer.find(' > .afeb-countdown-seconds .afeb-countdown-number').text(fill_zero(seconds));
+                let days_obj = count_down_timer.find('> .afeb-countdown-days .afeb-countdown-number');
+                let hours_obj = count_down_timer.find('> .afeb-countdown-hours .afeb-countdown-number');
+                let minutes_obj = count_down_timer.find('> .afeb-countdown-minutes .afeb-countdown-number');
+                let seconds_obj = count_down_timer.find('> .afeb-countdown-seconds .afeb-countdown-number');
 
-                if (distance < 0) {
+                if (distance <= 0) {
                     clearInterval(interval);
+
+                    days_obj.text('00');
+                    hours_obj.text('00');
+                    minutes_obj.text('00');
+                    seconds_obj.text('00');
+
                     if (settings.displayMessage != 0) {
-                        count_down_timer.html(settings.displayMessage);
+                        count_down_timer.after('<div class="afeb-countdown-end-message">' + settings.displayMessage + '</div>')
+                        count_down_timer.remove();
                     }
                     settings.hideElement.hide();
+                } else {
+                    days_obj.text(fill_zero(days));
+                    hours_obj.text(fill_zero(hours));
+                    minutes_obj.text(fill_zero(minutes));
+                    seconds_obj.text(fill_zero(seconds));
                 }
             }, 1000);
         }

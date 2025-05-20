@@ -486,7 +486,7 @@ class NewsTicker extends Widget_Base
                 if (!empty($settings['nt_cat_include'])) {
 
                     $term = is_array($settings['nt_cat_include']) ?
-                        $settings['nt_cat_include'] : explode(',', str_replace(', ', ',', $settings['nt_cat_include'],));
+                        $settings['nt_cat_include'] : explode(',', str_replace(', ', ',', $settings['nt_cat_include']));
                     $term = map_deep($term, 'intval');
                     $tax_query[] = [
                         'taxonomy' => 'category',
@@ -498,7 +498,7 @@ class NewsTicker extends Widget_Base
                 if (!empty($settings['nt_cat_exclude'])) {
 
                     $term = is_array($settings['nt_cat_exclude']) ?
-                        $settings['nt_cat_exclude'] : explode(',', str_replace(', ', ',', $settings['nt_cat_exclude'],));
+                        $settings['nt_cat_exclude'] : explode(',', str_replace(', ', ',', $settings['nt_cat_exclude']));
                     $term = map_deep($term, 'intval');
                     $tax_query[] = [
                         'taxonomy' => 'category',
@@ -511,7 +511,7 @@ class NewsTicker extends Widget_Base
                 if (!empty($settings['nt_tag_include'])) {
 
                     $term = is_array($settings['nt_tag_include']) ?
-                        $settings['nt_tag_include'] : explode(',', str_replace(', ', ',', $settings['nt_tag_include'],));
+                        $settings['nt_tag_include'] : explode(',', str_replace(', ', ',', $settings['nt_tag_include']));
                     $term = map_deep($term, 'intval');
                     $tax_query[] = [
                         'taxonomy' => 'post_tag',
@@ -523,7 +523,7 @@ class NewsTicker extends Widget_Base
                 if (!empty($settings['nt_tag_exclude'])) {
 
                     $term = is_array($settings['nt_tag_exclude']) ?
-                        $settings['nt_tag_exclude'] : explode(',', str_replace(', ', ',', $settings['nt_tag_exclude'],));
+                        $settings['nt_tag_exclude'] : explode(',', str_replace(', ', ',', $settings['nt_tag_exclude']));
                     $term = map_deep($term, 'intval');
                     $tax_query[] = [
                         'taxonomy' => 'post_tag',

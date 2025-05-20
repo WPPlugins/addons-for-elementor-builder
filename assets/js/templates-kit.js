@@ -184,9 +184,77 @@ jQuery(document).ready(function ($) {
                             }
 
                         });
-
                     }
 
+                });
+
+            $(document).off('click', '.afeb-template-kit-section .afeb-preview')
+                .on('click', '.afeb-template-kit-section .afeb-preview', function () {
+                    let row = $(this).closest('.afeb-row');
+                    let element_section = $(this).closest('.afeb-element-section');
+                    let kit_id = element_section.data('kit-id');
+                    let pages = element_section.data('pages');
+                    let pages_title = element_section.data('pages-title');
+                    let pages_meta = element_section.data('pages-meta');
+                    let preview_image = element_section.data('image-url');
+                    let preview_text = element_section.data('preview-text');
+                    let preview_url = element_section.data('preview-url');
+                    let back_text = element_section.data('back-text');
+                    let template_pages = '';
+
+                    pages = pages !== '' ? pages.split(',') : pages;
+                    pages.forEach(function (page, i) {
+                        let margin = i > 2 ? 'afeb-mr-top-20' : '';
+                        let end_preview_url = '';
+
+                        if (page != 'home') {
+                            if (typeof pages_meta[page] === 'undefined') {
+                                end_preview_url = preview_url + '/' + page + '-' + kit_id;
+                            } else {
+                                end_preview_url = preview_url + '/' + pages_meta[page];
+                            }
+                        } else {
+                            end_preview_url = preview_url;
+                        }
+
+                        template_pages += '<div class="afeb-element-search-section afeb-col-lg-4 ' + margin + '">' +
+                            '<div class="afeb-box-section afeb-element-section afeb-template-kit-section">' +
+                            '<div class="afeb-box-header">' +
+                            '<span class="afeb-loader"><i class="fa fa-spin fa-spinner"></i></span>' +
+                            '<img src="' +
+                            preview_image + page + '.webp' +
+                            '">' +
+                            '</div>' +
+                            '<div class="afeb-box-body">' +
+                            '<h3 class="afeb-element-search-text">' +
+                            pages_title[page] +
+                            '</h3>' +
+                            '<div class="afeb-template-kit-btns">' +
+                            '<a class="afeb-template-kit-preview-btn" href="' +
+                            end_preview_url +
+                            '" target="_blank">' +
+                            preview_text +
+                            '<span class="fa fa-eye"></span>' +
+                            '</a>' +
+                            '</div>' +
+                            '</div>' +
+                            '</div>' +
+                            '</div>'
+                    });
+
+                    let back = '<div class="afeb-template-preview-kit-back-btn afeb-col-lg-12"><button class="afeb-box-btn afeb-primary-btn" type="button">' + back_text + '</button></div>';
+
+                    if (template_pages !== '') {
+                        $('.afeb-elements-heading').fadeOut(80);
+                        row.fadeOut(80).next().html(template_pages + back).css('display', 'flex');
+                    }
+                });
+
+            $(document).off('click', '.afeb-template-preview-kit-back-btn')
+                .on('click', '.afeb-template-preview-kit-back-btn', function () {
+                    $('.afeb-elements-heading').fadeIn(100);
+                    $('.afeb-template-preview-kit-section').html('').hide();
+                    $('.afeb-template-kit-section-row').css('display', 'flex');
                 });
         },
         init: function () {

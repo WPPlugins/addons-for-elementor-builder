@@ -5,6 +5,7 @@ namespace AFEB\Widgets\FormBuilder;
 use AFEB\Assets;
 use AFEB\Controls\CHelper as OldCHelper;
 use AFEB\Controls\Helper as CHelper;
+use AFEB\Widgets;
 use AFEB\Widgets\FormBuilder\Helper as FormBuilderHelper;
 use Elementor\Icons_Manager;
 use Elementor\Modules\DynamicTags\Module as TagsModule;
@@ -43,6 +44,12 @@ class FormBuilder extends Widget_Base
      * @var string
      */
     private $last_prev_btn_text;
+
+    /**
+     * @var string $keys
+     */
+    private $keys = 'form_fields,error_message,success_message,email_content_type,email_content,form_metadata,' .
+        'email_to,email_subject,email_from_name,email_from,email_reply_to,email_to_cc,email_to_bcc,submit_actions,redirect_to';
 
     /**
      * FormBuilder Constructor
@@ -143,6 +150,18 @@ class FormBuilder extends Widget_Base
         return ['afeb-form-builder-script'];
     }
 
+    public function before_start_repeater() {}
+
+    public function file_fields_options() {}
+
+    public function recaptcha_v3_fields_options() {}
+
+    public function steps_fields_options() {}
+
+    public function register_step_content_section() {}
+
+    public function register_step_style_section() {}
+
     /**
      * Register FormBuilder widget controls
      *
@@ -181,27 +200,34 @@ class FormBuilder extends Widget_Base
                                 '<code>',
                                 '</code>'
                             ),
-                            'separator' => 'after',
                         ]);
+
+                        $this->before_start_repeater($this->controls);
 
                         $repeater_controls = $GLOBALS['afeb_repeater_controls'];
                         $repeater_controls->select('field_type', [
                             'label' => esc_html__('Type', 'addons-for-elementor-builder'),
-                            'options' => [
-                                'text' => esc_html__('Text', 'addons-for-elementor-builder'),
-                                'textarea' => esc_html__('Textarea', 'addons-for-elementor-builder'),
-                                'email' => esc_html__('Email', 'addons-for-elementor-builder'),
-                                'url' => esc_html__('URL', 'addons-for-elementor-builder'),
-                                'number' => esc_html__('Number', 'addons-for-elementor-builder'),
-                                'tel' => esc_html__('Tel', 'addons-for-elementor-builder'),
-                                'radio' => esc_html__('Radio', 'addons-for-elementor-builder'),
-                                'select' => esc_html__('Select', 'addons-for-elementor-builder'),
-                                'checkbox' => esc_html__('Checkbox', 'addons-for-elementor-builder'),
-                                'date' => esc_html__('Date', 'addons-for-elementor-builder'),
-                                'time' => esc_html__('Time', 'addons-for-elementor-builder'),
-                                'password' => esc_html__('Password', 'addons-for-elementor-builder'),
-                                'html' => esc_html__('HTML', 'addons-for-elementor-builder'),
-                                'hidden' => esc_html__('Hidden', 'addons-for-elementor-builder'),
+                            'meta_options' => [
+                                $this->get_name(),
+                                [
+                                    'text' => esc_html__('Text', 'addons-for-elementor-builder'),
+                                    'textarea' => esc_html__('Textarea', 'addons-for-elementor-builder'),
+                                    'email' => esc_html__('Email', 'addons-for-elementor-builder'),
+                                    'url' => esc_html__('URL', 'addons-for-elementor-builder'),
+                                    'number' => esc_html__('Number', 'addons-for-elementor-builder'),
+                                    'tel' => esc_html__('Tel', 'addons-for-elementor-builder'),
+                                    'radio' => esc_html__('Radio', 'addons-for-elementor-builder'),
+                                    'select' => esc_html__('Select', 'addons-for-elementor-builder'),
+                                    'checkbox' => esc_html__('Checkbox', 'addons-for-elementor-builder'),
+                                    'date' => esc_html__('Date', 'addons-for-elementor-builder'),
+                                    'time' => esc_html__('Time', 'addons-for-elementor-builder'),
+                                    // 'pv_upload' => esc_html__('File Upload', 'addons-for-elementor-builder'),
+                                    'password' => esc_html__('Password', 'addons-for-elementor-builder'),
+                                    'html' => esc_html__('HTML', 'addons-for-elementor-builder'),
+                                    // 'pv_recaptcha_v3' => esc_html__('reCAPTCHA V3', 'addons-for-elementor-builder'),
+                                    'hidden' => esc_html__('Hidden', 'addons-for-elementor-builder'),
+                                    // 'pv_step' => esc_html__('Step', 'addons-for-elementor-builder'),
+                                ]
                             ],
                             'default' => 'text',
                         ]);
@@ -210,47 +236,6 @@ class FormBuilder extends Widget_Base
                             'label' => esc_html__('Label', 'addons-for-elementor-builder'),
                             'label_block' => true,
                             'default' => '',
-                        ]);
-
-                        $repeater_controls->text('field_sub_label', [
-                            'label' => esc_html__('Sub Label', 'addons-for-elementor-builder'),
-                            'label_block' => true,
-                            'default' => '',
-                            'condition' => [
-                                'field_type' => 'step'
-                            ]
-                        ]);
-
-                        $repeater_controls->text('previous_button_text', [
-                            'label' => esc_html__('Previous Button', 'addons-for-elementor-builder'),
-                            'label_block' => true,
-                            'default' => esc_html__('Previous', 'addons-for-elementor-builder'),
-                            'condition' => [
-                                'field_type' => 'step'
-                            ]
-                        ]);
-
-                        $repeater_controls->text('next_button_text', [
-                            'label' => esc_html__('Next Button', 'addons-for-elementor-builder'),
-                            'label_block' => true,
-                            'default' => esc_html__('Next', 'addons-for-elementor-builder'),
-                            'condition' => [
-                                'field_type' => 'step'
-                            ]
-                        ]);
-
-                        $this->controls->icons('step_icon', [
-                            'label' => esc_html__('Icon', 'addons-for-elementor-builder'),
-                            'skin' => 'inline',
-                            'label_block' => false,
-                            'separator' => 'before',
-                            'default' => [
-                                'value' => 'far fa-edit',
-                                'library' => 'regular'
-                            ],
-                            'condition' => [
-                                'field_type' => 'step'
-                            ]
                         ]);
 
                         $repeater_controls->text('placeholder', [
@@ -285,13 +270,7 @@ class FormBuilder extends Widget_Base
                                     [
                                         'name' => 'field_type',
                                         'operator' => '!in',
-                                        'value' => [
-                                            'recaptcha',
-                                            'recaptcha-v3',
-                                            'hidden',
-                                            'html',
-                                            'step',
-                                        ],
+                                        'value' => ['recaptcha-v3', 'hidden', 'html', 'step',],
                                     ],
                                 ],
                             ],
@@ -327,44 +306,34 @@ class FormBuilder extends Widget_Base
                             ],
                         ]);
 
+                        $this->file_fields_options();
+
                         $repeater_controls->text_area('field_html', [
                             'label' => esc_html__('HTML', 'addons-for-elementor-builder'),
                             'default' => '',
-                            'dynamic' => [
-                                'active' => true,
-                            ],
+                            'dynamic' => ['active' => true,],
                             'conditions' => [
                                 'terms' => [
-                                    [
-                                        'name' => 'field_type',
-                                        'value' => 'html',
-                                    ],
+                                    ['name' => 'field_type', 'value' => 'html',],
                                 ],
                             ],
                         ]);
 
+                        $this->recaptcha_v3_fields_options();
+                        $this->steps_fields_options();
+
                         $repeater_controls->responsive()->slider('width', [
                             'label' => esc_html__('Column Width (%)', 'addons-for-elementor-builder'),
                             'size_units' => ['%'],
-                            'range' => [
-                                '%' => [
-                                    'min' => 10,
-                                    'max' => 100,
-                                ],
-                            ],
-                            'default' => [
-                                'unit' => '%',
-                                'size' => 100,
-                            ],
-                            'selectors' => [
-                                '{{WRAPPER}} {{CURRENT_ITEM}}' => 'width: {{SIZE}}%;',
-                            ],
+                            'range' => ['%' => ['min' => 10, 'max' => 100,],],
+                            'default' => ['unit' => '%', 'size' => 100,],
+                            'selectors' => ['{{WRAPPER}} {{CURRENT_ITEM}}' => 'width: {{SIZE}}%;',],
                             'conditions' => [
                                 'terms' => [
                                     [
                                         'name' => 'field_type',
                                         'operator' => '!in',
-                                        'value' => ['hidden', 'recaptcha', 'recaptcha-v3', 'step',],
+                                        'value' => ['hidden', 'recaptcha-v3', 'step',],
                                     ],
                                 ],
                             ],
@@ -373,14 +342,7 @@ class FormBuilder extends Widget_Base
                         $repeater_controls->number('rows', [
                             'label' => esc_html__('Rows', 'addons-for-elementor-builder'),
                             'default' => 4,
-                            'conditions' => [
-                                'terms' => [
-                                    [
-                                        'name' => 'field_type',
-                                        'value' => 'textarea',
-                                    ],
-                                ],
-                            ],
+                            'conditions' => ['terms' => [['name' => 'field_type', 'value' => 'textarea',],],],
                         ]);
 
                         $repeater_controls->hidden('css_classes', [
@@ -462,6 +424,7 @@ class FormBuilder extends Widget_Base
                     ],
                 ],
                 'title_field' => '{{{ field_label }}}',
+                'separator' => 'before',
             ]);
 
             $this->controls->sh_switcher('show_labels', [
@@ -492,9 +455,7 @@ class FormBuilder extends Widget_Base
                     'inline' => esc_html__('Inline', 'addons-for-elementor-builder'),
                 ],
                 'default' => 'above',
-                'condition' => [
-                    'show_labels!' => '',
-                ],
+                'condition' => ['show_labels!' => '',],
             ]);
         });
         /**
@@ -508,19 +469,11 @@ class FormBuilder extends Widget_Base
             $this->controls->responsive()->slider('button_width', [
                 'label' => esc_html__('Width (%)', 'addons-for-elementor-builder'),
                 'size_units' => ['%'],
-                'range' => [
-                    '%' => [
-                        'min' => 10,
-                        'max' => 100,
-                    ],
-                ],
-                'default' => [
-                    'unit' => '%',
-                    'size' => 100,
-                ],
+                'range' => ['%' => ['min' => 10, 'max' => 100,],],
+                'default' => ['unit' => '%', 'size' => 100,],
                 'selectors' => [
                     '{{WRAPPER}} .afeb-field-group.afeb-form-field-type-submit' => 'width: {{SIZE}}%;',
-                    '{{WRAPPER}} .afeb-stp-btns-wrap' => 'width: {{SIZE}}%;'
+                    // '{{WRAPPER}} .afeb-stp-btns-wrap' => 'width: {{SIZE}}%;'
                 ],
                 'frontend_available' => true,
             ]);
@@ -548,8 +501,9 @@ class FormBuilder extends Widget_Base
                     'right' => 'margin-left: auto; margin-right: 0;'
                 ],
                 'selectors' => [
-                    '{{WRAPPER}} .afeb-stp-btns-wrap' => '{{VALUE}}',
-                    '{{WRAPPER}} .afeb-step-tab:first-of-type .afeb-step-next' => '{{VALUE}}',
+                    '{{WRAPPER}} .afeb-field-group.afeb-form-field-type-submit>button' => '{{VALUE}}',
+                    // '{{WRAPPER}} .afeb-stp-btns-wrap' => '{{VALUE}}',
+                    // '{{WRAPPER}} .afeb-step-tab:first-of-type .afeb-step-next' => '{{VALUE}}',
                 ],
             ]);
 
@@ -579,11 +533,11 @@ class FormBuilder extends Widget_Base
                 'options' => [
                     'left' => [
                         'title' => esc_html__('Left', 'addons-for-elementor-builder'),
-                        'icon' => "eicon-h-align-{$start}",
+                        'icon' => "eicon-h-align-$start",
                     ],
                     'right' => [
                         'title' => esc_html__('Right', 'addons-for-elementor-builder'),
-                        'icon' => "eicon-h-align-{$end}",
+                        'icon' => "eicon-h-align-$end",
                     ],
                 ],
                 'condition' => [
@@ -603,8 +557,8 @@ class FormBuilder extends Widget_Base
                     'selected_button_icon[value]!' => '',
                 ],
                 'selectors' => [
-                    '{{WRAPPER}} .afeb-button .afeb-align-icon-right' => 'margin-left: {{SIZE}}{{UNIT}}',
-                    '{{WRAPPER}} .afeb-button .afeb-align-icon-left' => 'margin-right: {{SIZE}}{{UNIT}}',
+                    '{{WRAPPER}} .afeb-form-field-button .afeb-align-icon-right' => 'margin-left: {{SIZE}}{{UNIT}}',
+                    '{{WRAPPER}} .afeb-form-field-button .afeb-align-icon-left' => 'margin-right: {{SIZE}}{{UNIT}}',
                 ],
             ]);
 
@@ -617,6 +571,7 @@ class FormBuilder extends Widget_Base
                 'separator' => 'before',
             ]);
         });
+
         /**
          *
          * Actions
@@ -641,6 +596,7 @@ class FormBuilder extends Widget_Base
                 'description' => esc_html__('Select actions to be executed following a user\'s form submission (e.g., send an email notification). Upon choosing an action, its settings will appear below.', 'addons-for-elementor-builder'),
             ]);
         });
+
         /**
          *
          * Email
@@ -690,7 +646,6 @@ class FormBuilder extends Widget_Base
 
             $this->controls->text('email_from', [
                 'label' => esc_html__('From Email', 'addons-for-elementor-builder'),
-                'default' => $default_message,
                 'ai' => ['active' => false,],
                 'description' => esc_html__('Shortcode like [id="email"] can be inserted according ID of the associated mail field.', 'addons-for-elementor-builder'),
                 'default' => 'email@' . $site_domain,
@@ -756,6 +711,7 @@ class FormBuilder extends Widget_Base
                 ],
             ]);
         });
+
         /**
          *
          * Redirect
@@ -783,13 +739,16 @@ class FormBuilder extends Widget_Base
                 'render_type' => 'none',
             ]);
         });
+
+        $this->register_step_content_section();
+
         /**
          *
          * Messages
          *
          */
         $this->controls->tab_content_section('messages_content_section', [
-            'label' => esc_html__('Messages', 'addons-for-elementor-builder'),
+            'label' => esc_html__('Validation Messages', 'addons-for-elementor-builder'),
         ], function () {
             $this->controls->heading('error_messages_heading', [
                 'label' => esc_html__('Error Messages', 'addons-for-elementor-builder')
@@ -802,12 +761,101 @@ class FormBuilder extends Widget_Base
                 'separator' => 'before',
             ]);
 
-            $this->controls->text_area('error_message', [
-                'label' => esc_html__('Custom Message', 'addons-for-elementor-builder'),
-                'default' => esc_html__('The operation was unsuccessful.', 'addons-for-elementor-builder'),
-                'placeholder' => esc_html__('Eg. The operation was unsuccessful.', 'addons-for-elementor-builder'),
-                'ai' => ['active' => false,],
-                'dynamic' => ['active' => false,],
+            $this->controls->tabs('afeb_icon_tab_control', [
+                'form_builder_error_message_email_tab' => [
+                    'label' => esc_html__('Email', 'addons-for-elementor-builder'),
+                    'callback' => function () {
+                        $default = esc_html__('Please use a valid email', 'addons-for-elementor-builder');
+                        $this->controls->text_area('error_message_email', [
+                            'label' => esc_html__('Invalid Email', 'addons-for-elementor-builder'),
+                            'default' => $default,
+                            'placeholder' => esc_html__('Eg.', 'addons-for-elementor-builder') . $default,
+                            'rows' => 10,
+                        ]);
+                    },
+                ],
+                'form_builder_error_message_url_tab' => [
+                    'label' => esc_html__('URL', 'addons-for-elementor-builder'),
+                    'callback' => function () {
+                        $default = esc_html__('Please use a valid url', 'addons-for-elementor-builder');
+                        $this->controls->text_area('error_message_url', [
+                            'label' => esc_html__('Invalid URL', 'addons-for-elementor-builder'),
+                            'default' => $default,
+                            'placeholder' => esc_html__('Eg.', 'addons-for-elementor-builder') . $default,
+                            'rows' => 10,
+                        ]);
+                    },
+                ],
+                'form_builder_error_message_number_tab' => [
+                    'label' => esc_html__('Number', 'addons-for-elementor-builder'),
+                    'callback' => function () {
+                        $default = esc_html__('Please use a valid number', 'addons-for-elementor-builder');
+                        $this->controls->text_area('error_message_number', [
+                            'label' => esc_html__('Invalid Number', 'addons-for-elementor-builder'),
+                            'default' => $default,
+                            'placeholder' => esc_html__('Eg.', 'addons-for-elementor-builder') . $default,
+                            'rows' => 10,
+                        ]);
+                    },
+                ],
+                'form_builder_error_message_tel_tab' => [
+                    'label' => esc_html__('Tel', 'addons-for-elementor-builder'),
+                    'callback' => function () {
+                        $default = esc_html__('Please use a valid tel', 'addons-for-elementor-builder');
+                        $this->controls->text_area('error_message_tel', [
+                            'label' => esc_html__('Invalid Tel', 'addons-for-elementor-builder'),
+                            'default' => $default,
+                            'placeholder' => esc_html__('Eg.', 'addons-for-elementor-builder') . $default,
+                            'rows' => 10,
+                        ]);
+                    },
+                ],
+                'form_builder_error_message_date_tab' => [
+                    'label' => esc_html__('Date', 'addons-for-elementor-builder'),
+                    'callback' => function () {
+                        $default = esc_html__('Please use a valid date', 'addons-for-elementor-builder');
+                        $this->controls->text_area('error_message_date', [
+                            'label' => esc_html__('Invalid Date', 'addons-for-elementor-builder'),
+                            'default' => $default,
+                            'placeholder' => esc_html__('Eg.', 'addons-for-elementor-builder') . $default,
+                            'rows' => 10,
+                        ]);
+                    },
+                ],
+                'form_builder_error_message_time_tab' => [
+                    'label' => esc_html__('Time', 'addons-for-elementor-builder'),
+                    'callback' => function () {
+                        $default = esc_html__('Please use a valid time', 'addons-for-elementor-builder');
+                        $this->controls->text_area('error_message_time', [
+                            'label' => esc_html__('Invalid Time', 'addons-for-elementor-builder'),
+                            'default' => $default,
+                            'placeholder' => esc_html__('Eg.', 'addons-for-elementor-builder') . $default,
+                            'rows' => 10,
+                        ]);
+                    },
+                ],
+                'form_builder_error_message_more_tab' => [
+                    'label' => esc_html__('More', 'addons-for-elementor-builder'),
+                    'callback' => function () {
+
+                        $default = esc_html__('Please fill out this field', 'addons-for-elementor-builder');
+                        $this->controls->text_area('error_message_empty_field', [
+                            'label' => esc_html__('Empty Field', 'addons-for-elementor-builder'),
+                            'default' => $default,
+                            'placeholder' => esc_html__('Eg.', 'addons-for-elementor-builder') . $default,
+                            'rows' => 10,
+                        ]);
+
+                        $default = esc_html__('The operation was unsuccessful.', 'addons-for-elementor-builder');
+                        $this->controls->text_area('error_message', [
+                            'label' => esc_html__('Failure Message', 'addons-for-elementor-builder'),
+                            'default' => $default,
+                            'placeholder' => esc_html__('Eg.', 'addons-for-elementor-builder') . $default,
+                            'ai' => ['active' => false,],
+                            'dynamic' => ['active' => false,],
+                        ]);
+                    },
+                ],
             ]);
 
             $this->controls->heading('success_messages_heading', [
@@ -822,14 +870,16 @@ class FormBuilder extends Widget_Base
             ]);
 
             $this->controls->text_area('success_message', [
-                'label' => esc_html__('Custom Message', 'addons-for-elementor-builder'),
+                'label' => esc_html__('Success Message', 'addons-for-elementor-builder'),
                 'default' => esc_html__('The operation was successful.', 'addons-for-elementor-builder'),
                 'placeholder' => esc_html__('Eg. The operation was successful.', 'addons-for-elementor-builder'),
                 'ai' => ['active' => false,],
                 'dynamic' => ['active' => false,],
             ]);
         });
+
         do_action('afeb/widget/content/after_render_content_section', $this);
+
         /**
          *
          * Form Labels
@@ -840,30 +890,27 @@ class FormBuilder extends Widget_Base
         ], function () {
 
             $this->controls->text_color('form_labels_color', [
-                'selectors' => [
-                    '{{WRAPPER}} .afeb-field-group > label' => 'color: {{VALUE}}; fill: {{VALUE}};',
-                ],
+                'selectors' => ['{{WRAPPER}} .afeb-field-group > label' => 'color: {{VALUE}}; fill: {{VALUE}};',],
+                'global' => ['default' => '',]
             ]);
 
             $this->controls->typography([
                 'name' => 'form_labels_typography',
                 'selector' => '{{WRAPPER}} .afeb-field-group > label',
+                'global' => ['default' => '',]
             ]);
 
             $this->controls->responsive()->margin('form_labels_margin', [
                 'size_units' => ['px', 'em', '%'],
-                'selectors' => [
-                    '{{WRAPPER}} .afeb-field-group > label' => 'margin: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
-                ],
+                'selectors' => ['{{WRAPPER}} .afeb-field-group > label' => 'margin: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',],
             ]);
 
             $this->controls->responsive()->padding('form_labels_padding', [
                 'size_units' => ['px', 'em', '%'],
-                'selectors' => [
-                    '{{WRAPPER}} .afeb-field-group > label' => 'padding: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
-                ],
+                'selectors' => ['{{WRAPPER}} .afeb-field-group > label' => 'padding: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',],
             ]);
         });
+
         /**
          *
          * Required Mark
@@ -877,27 +924,24 @@ class FormBuilder extends Widget_Base
         ], function () {
             $this->controls->text_color('required_mark_color', [
                 'label' => esc_html__('Color', 'addons-for-elementor-builder'),
-                'selectors' => [
-                    '{{WRAPPER}} .afeb-mark-required .afeb-form-field-label:after' => 'color: {{VALUE}}; fill: {{VALUE}};',
-                ],
+                'selectors' => ['{{WRAPPER}} .afeb-mark-required .afeb-form-field-label:after' => 'color: {{VALUE}}; fill: {{VALUE}};',],
+                'global' => ['default' => '',]
             ]);
 
             $this->controls->typography([
                 'name' => 'required_mark_typography',
                 'selector' => '{{WRAPPER}} .afeb-mark-required .afeb-form-field-label:after',
+                'global' => ['default' => '',]
             ]);
 
             $this->controls->responsive()->slider('required_mark_gap', [
                 'label' => esc_html__('Gap', 'addons-for-elementor-builder'),
                 'size_units' => ['px', 'em', 'custom'],
-                'range' => [
-                    'px' => ['max' => 100,],
-                ],
-                'selectors' => [
-                    '{{WRAPPER}} .afeb-mark-required .afeb-form-field-label:after' => 'margin-right: {{SIZE}}{{UNIT}};margin-left: {{SIZE}}{{UNIT}};',
-                ],
+                'range' => ['px' => ['max' => 100,],],
+                'selectors' => ['{{WRAPPER}} .afeb-mark-required .afeb-form-field-label:after' => 'margin-right: {{SIZE}}{{UNIT}};margin-left: {{SIZE}}{{UNIT}};',],
             ]);
         });
+
         /**
          *
          * Form Field
@@ -925,6 +969,7 @@ class FormBuilder extends Widget_Base
                     'px' => ['max' => 100,],
                 ],
                 'selectors' => [
+                    '{{WRAPPER}} .afeb-form-fields-wrap, {{WRAPPER}} .afeb-form-builder-message-group' => 'margin-left: calc(-{{SIZE}}{{UNIT}} / 2);margin-right: calc(-{{SIZE}}{{UNIT}} / 2);',
                     '{{WRAPPER}} .afeb-field-group' => 'padding-left: calc({{SIZE}}{{UNIT}} / 2);padding-right: calc({{SIZE}}{{UNIT}} / 2);',
                 ],
             ]);
@@ -938,7 +983,8 @@ class FormBuilder extends Widget_Base
                             'selectors' => [
                                 '{{WRAPPER}} .afeb-field-group:not(.afeb-form-field-type-upload) .afeb-form-field:not(.afeb-select-wrap)' => 'background-color: {{VALUE}} !important',
                                 '{{WRAPPER}} .afeb-field-group .afeb-select-wrap select' => 'background-color: {{VALUE}} !important',
-                            ]
+                            ],
+                            'global' => ['default' => '',]
                         ]);
 
                         $this->controls->text_color('field_text_color', [
@@ -947,14 +993,16 @@ class FormBuilder extends Widget_Base
                                 '{{WRAPPER}} .afeb-field-group .afeb-form-field' => 'color: {{VALUE}}',
                                 '{{WRAPPER}} .afeb-field-group .afeb-form-field select' => 'color: {{VALUE}}',
                                 '{{WRAPPER}} .afeb-field-group .afeb-form-field svg' => 'fill: {{VALUE}}',
-                            ]
+                            ],
+                            'global' => ['default' => '',]
                         ]);
 
                         $this->controls->text_color('field_placeholder_color', [
                             'label' => esc_html__('Placeholder', 'addons-for-elementor-builder'),
                             'selectors' => [
                                 '{{WRAPPER}} .afeb-field-group .afeb-form-field::placeholder' => 'color: {{VALUE}}',
-                            ]
+                            ],
+                            'global' => ['default' => '',]
                         ]);
 
                         $this->controls->border([
@@ -979,7 +1027,8 @@ class FormBuilder extends Widget_Base
                             'selectors' => [
                                 '{{WRAPPER}} .afeb-field-group:not(.afeb-form-field-type-upload) .afeb-form-field:not(.afeb-select-wrap):focus' => 'background-color: {{VALUE}} !important',
                                 '{{WRAPPER}} .afeb-field-group .afeb-select-wrap select:focus' => 'background-color: {{VALUE}} !important',
-                            ]
+                            ],
+                            'global' => ['default' => '',]
                         ]);
 
                         $this->controls->text_color('field_text_color_focus', [
@@ -990,14 +1039,16 @@ class FormBuilder extends Widget_Base
                                 '{{WRAPPER}} .afeb-field-group .afeb-form-field:focus svg' => 'fill: {{VALUE}}',
                                 '{{WRAPPER}} .afeb-field-group input[type="radio"]:focus + label' => 'color: {{VALUE}}',
                                 '{{WRAPPER}} .afeb-field-group input[type="checkbox"]:focus + label' => 'color: {{VALUE}}'
-                            ]
+                            ],
+                            'global' => ['default' => '',]
                         ]);
 
                         $this->controls->text_color('field_placeholder_color_focus', [
                             'label' => esc_html__('Placeholder', 'addons-for-elementor-builder'),
                             'selectors' => [
                                 '{{WRAPPER}} .afeb-field-group .afeb-form-field:focus::placeholder' => 'color: {{VALUE}}',
-                            ]
+                            ],
+                            'global' => ['default' => '',]
                         ]);
 
                         $this->controls->border([
@@ -1022,7 +1073,8 @@ class FormBuilder extends Widget_Base
                             'selectors' => [
                                 '{{WRAPPER}} .afeb-field-group:not(.afeb-form-field-type-upload) .afeb-form-field:not(.afeb-select-wrap).afeb-form-error' => 'background-color: {{VALUE}};',
                                 '{{WRAPPER}} .afeb-field-group .afeb-select-wrap select.afeb-form-error' => 'background-color: {{VALUE}};',
-                            ]
+                            ],
+                            'global' => ['default' => '',]
                         ]);
 
                         $this->controls->text_color('field_text_color_error', [
@@ -1031,21 +1083,24 @@ class FormBuilder extends Widget_Base
                                 '{{WRAPPER}} .afeb-field-group .afeb-form-field.afeb-form-error' => 'color: {{VALUE}};',
                                 '{{WRAPPER}} .afeb-field-group input[type="radio"].afeb-form-error' => 'color: {{VALUE}};',
                                 '{{WRAPPER}} .afeb-field-group input[type="checkbox"].afeb-form-error' => 'color: {{VALUE}};',
-                            ]
+                            ],
+                            'global' => ['default' => '',]
                         ]);
 
                         $this->controls->text_color('field_placeholder_color_error', [
                             'label' => esc_html__('Placeholder', 'addons-for-elementor-builder'),
                             'selectors' => [
                                 '{{WRAPPER}} .afeb-field-group .afeb-form-field.afeb-form-error::placeholder' => 'color: {{VALUE}}',
-                            ]
+                            ],
+                            'global' => ['default' => '',]
                         ]);
 
                         $this->controls->text_color('field_text_color_error_2', [
                             'label' => esc_html__('Error Text Color', 'addons-for-elementor-builder'),
                             'selectors' => [
                                 '{{WRAPPER}} .afeb-submit-error' => 'color: {{VALUE}};',
-                            ]
+                            ],
+                            'global' => ['default' => '',]
                         ]);
 
                         $this->controls->border([
@@ -1069,6 +1124,7 @@ class FormBuilder extends Widget_Base
             $this->controls->typography([
                 'name' => 'field_typography',
                 'selector' => '{{WRAPPER}} .afeb-field-group .afeb-form-field',
+                'global' => ['default' => '',]
             ]);
 
             $this->controls->responsive()->margin('field_margin', [
@@ -1088,6 +1144,7 @@ class FormBuilder extends Widget_Base
                 ],
             ]);
         });
+
         /**
          *
          * Checkbox & Radio
@@ -1097,36 +1154,26 @@ class FormBuilder extends Widget_Base
             'label' => esc_html__('Checkbox & Radio', 'addons-for-elementor-builder'),
         ], function () {
             $this->controls->text_color('radion_checkbox_color', [
-                'selectors' => [
-                    '{{WRAPPER}} .afeb-field-sub-group label' => 'color: {{VALUE}}',
-                ],
+                'selectors' => ['{{WRAPPER}} .afeb-field-sub-group label' => 'color: {{VALUE}}',],
+                'global' => ['default' => '',]
             ]);
 
             $this->controls->typography([
                 'name' => 'radion_checkbox_typography',
                 'selector' => '{{WRAPPER}} .afeb-field-sub-group label',
+                'global' => ['default' => '',]
             ]);
 
             $this->controls->responsive()->margin('radion_checkbox_margin', [
                 'size_units' => ['px', 'em', '%'],
-                'selectors' => [
-                    '{{WRAPPER}} .afeb-form-field-option' => 'margin: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
-                ],
+                'selectors' => ['{{WRAPPER}} .afeb-form-field-option' => 'margin: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',],
             ]);
 
             $this->controls->responsive()->slider('radion_checkbox_gutter', [
                 'label' => esc_html__('Inner Gutter', 'addons-for-elementor-builder'),
                 'size_units' => ['px'],
-                'range' => [
-                    'px' => [
-                        'min' => 0,
-                        'max' => 50,
-                    ],
-                ],
-                'default' => [
-                    'unit' => 'px',
-                    'size' => 5,
-                ],
+                'range' => ['px' => ['min' => 0, 'max' => 50,],],
+                'default' => ['unit' => 'px', 'size' => 5,],
                 'selectors' => [
                     '{{WRAPPER}} .afeb-form-field-option label' => 'margin-left: {{SIZE}}{{UNIT}};',
                     '{{WRAPPER}}.afeb-custom-styles-yes .afeb-form-field-option label:before' => 'margin-right: {{SIZE}}{{UNIT}};',
@@ -1148,12 +1195,12 @@ class FormBuilder extends Widget_Base
                         $this->controls->background([
                             'name' => 'button_background',
                             'exclude' => ['image'],
-                            'selector' => '{{WRAPPER}} .afeb-button[type="submit"]',
+                            'selector' => '{{WRAPPER}} .afeb-form-field-button',
                         ]);
 
                         $this->controls->text_color('button_color', [
                             'selectors' => [
-                                '{{WRAPPER}} .afeb-form-field-type-submit .afeb-button[type="submit"]>span>span' => 'color: {{VALUE}}; fill: {{VALUE}};',
+                                '{{WRAPPER}} .afeb-form-field-type-submit .afeb-form-field-button>span>span' => 'color: {{VALUE}}; fill: {{VALUE}};',
                             ],
                         ]);
                     },
@@ -1164,55 +1211,58 @@ class FormBuilder extends Widget_Base
                         $this->controls->background([
                             'name' => 'button_background_hover',
                             'exclude' => ['image'],
-                            'selector' => '{{WRAPPER}} .afeb-button[type="submit"]:hover',
+                            'selector' => '{{WRAPPER}} .afeb-form-field-button:hover',
                         ]);
 
                         $this->controls->text_color('button_color_hover', [
                             'selectors' => [
-                                '{{WRAPPER}} .afeb-form-field-type-submit .afeb-button[type="submit"]:hover>span>span' => 'color: {{VALUE}}; fill: {{VALUE}};',
+                                '{{WRAPPER}} .afeb-form-field-type-submit .afeb-form-field-button:hover>span>span' => 'color: {{VALUE}}; fill: {{VALUE}};',
                             ],
                         ]);
                     },
                 ],
             ]);
 
+            $this->controls->divider('separator_button_style_section');
+
             $this->controls->typography([
                 'name' => 'button_typography',
-                'selector' => '{{WRAPPER}} .afeb-button[type="submit"]',
+                'selector' => '{{WRAPPER}} .afeb-form-field-button',
             ]);
 
             $this->controls->responsive()->margin('button_margin', [
                 'size_units' => ['px', 'em', '%'],
                 'selectors' => [
-                    '{{WRAPPER}} .afeb-button[type="submit"]' => 'margin: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
+                    '{{WRAPPER}} .afeb-form-field-button' => 'margin: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
                 ],
             ]);
 
             $this->controls->responsive()->padding('button_padding', [
                 'size_units' => ['px', 'em', '%'],
                 'selectors' => [
-                    '{{WRAPPER}} .afeb-button[type="submit"]' => 'padding: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
+                    '{{WRAPPER}} .afeb-form-field-button' => 'padding: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
                 ],
             ]);
 
             $this->controls->border([
                 'name' => 'button_border',
-                'selector' => '{{WRAPPER}} .afeb-button[type="submit"]',
+                'selector' => '{{WRAPPER}} .afeb-form-field-button',
             ]);
 
             $this->controls->responsive()->border_radius('button_border_radius', [
                 'size_units' => ['px', '%'],
                 'selectors' => [
-                    '{{WRAPPER}} .afeb-button[type="submit"]' => 'border-radius: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
+                    '{{WRAPPER}} .afeb-form-field-button' => 'border-radius: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
                 ],
             ]);
 
             $this->controls->box_shadow([
                 'name' => 'button_box_shadow',
                 'exclude' => ['box_shadow_position',],
-                'selector' => '{{WRAPPER}} .afeb-button[type="submit"]',
+                'selector' => '{{WRAPPER}} .afeb-form-field-button',
             ]);
         });
+        $this->register_step_style_section();
         /**
          *
          * Error Message Box
@@ -1276,6 +1326,7 @@ class FormBuilder extends Widget_Base
                 'selector' => '{{WRAPPER}} .afeb-form-builder-error-box',
             ]);
         });
+
         /**
          *
          * Success Message Box
@@ -1328,9 +1379,7 @@ class FormBuilder extends Widget_Base
 
             $this->controls->responsive()->border_radius('success_message_border_radius', [
                 'size_units' => ['px', '%'],
-                'selectors' => [
-                    '{{WRAPPER}} .afeb-form-builder-success-box' => 'border-radius: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
-                ],
+                'selectors' => ['{{WRAPPER}} .afeb-form-builder-success-box' => 'border-radius: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',],
             ]);
 
             $this->controls->box_shadow([
@@ -1341,6 +1390,15 @@ class FormBuilder extends Widget_Base
         });
     }
 
+    public function before_render()
+    {
+        parent::before_render();
+        $settings = $this->get_settings_for_display();
+        $render_settings = Widgets::render_settings($settings, explode(',', $this->keys));
+
+        update_post_meta(get_the_ID(), '_elementor_settings_for_preview_' . $this->get_id(), $render_settings);
+    }
+
     /**
      * Render FormBuilder widget output on the frontend
      *
@@ -1349,6 +1407,10 @@ class FormBuilder extends Widget_Base
     protected function render()
     {
         $settings = $this->get_settings_for_display();
+        $render_settings = [];
+        $render_settings = Widgets::render_settings($settings, explode(',', $this->keys));
+
+        update_post_meta(get_the_ID(), '_elementor_settings_for_editor_' . $this->get_id(), $render_settings);
 
         $this->add_render_attribute(
             [
@@ -1367,7 +1429,9 @@ class FormBuilder extends Widget_Base
                     ],
                 ],
                 'button' => [
-                    'class' => 'afeb-button',
+                    'class' => 'afeb-form-field-button',
+                    'data-text' => !empty($settings['button_text']) ? esc_attr($settings['button_text']) : esc_html__('Send', 'addons-for-elementor-builder'),
+                    'data-loading-text' => !empty($settings['button_loading_text']) ? esc_attr($settings['button_loading_text']) : esc_html__('Please wait ...', 'addons-for-elementor-builder'),
                 ],
                 'icon-align' => [
                     'class' => [
@@ -1379,26 +1443,32 @@ class FormBuilder extends Widget_Base
             ]
         );
 
-        if (!empty($settings['form_id']))
+        if (!empty($settings['form_id'])) {
             $this->add_render_attribute('form', 'id', $settings['form_id']);
+        }
 
-        if (!empty($settings['form_name']))
+        if (!empty($settings['form_name'])) {
             $this->add_render_attribute('form', 'name', $settings['form_name']);
+        }
 
         $this->add_render_attribute('form', 'page', get_post()->post_title);
         $this->add_render_attribute('form', 'page_id', get_post()->ID);
 
-        if (!empty($settings['button_css_id']))
+        if (!empty($settings['ajax_form'])) {
+            $this->add_render_attribute('form', 'data-ajax-form', 'yes');
+        }
+
+        if (!empty($settings['button_css_id'])) {
             $this->add_render_attribute('button', 'id', $settings['button_css_id']);
+        }
 
         $referer_title = trim(wp_title('', false));
 
-        if (is_home() && !$referer_title)
+        if (is_home() && !$referer_title) {
             $referer_title = get_option('blogname');
+        }
 
-        $submission = array_search('submission', $settings['submit_actions']) === false ? '' : 'submission';
-        $email = array_search('email', $settings['submit_actions']) === false ? '' : 'email';
-        $redirect = array_search('redirect', $settings['submit_actions']) === false ? '' : $settings['redirect_to'];
+        $empty_fields = !empty($settings['error_message_empty_field']) ? $settings['error_message_empty_field'] : esc_html__('Please fill out this field', 'addons-for-elementor-builder');
 ?>
         <form class="afeb-form" method="post" <?php echo $this->get_render_attribute_string('form'); ?> novalidate>
             <input type="hidden" name="page_id"
@@ -1411,13 +1481,11 @@ class FormBuilder extends Widget_Base
                 <input type="hidden" name="form_name" value="<?php echo esc_attr($settings['form_name']); ?>" />
             <?php } ?>
 
+            <input class="afeb-form-error-message" type="hidden" name="empty_error_message" value="<?php echo esc_attr($empty_fields); ?>" />
             <input type="hidden" name="referrer" value="<?php echo esc_url(home_url($_SERVER['REQUEST_URI'])); ?>" />
             <input type="hidden" name="referer_title" value="<?php echo esc_attr($referer_title); ?>" />
-            <?php wp_nonce_field('afeb-form-submit-action', 'afeb-form-submit-nonce'); ?>
-            <input type="hidden" name="submission" value="<?php echo esc_attr($submission); ?>" />
-            <input type="hidden" name="email" value="<?php echo esc_attr($email); ?>" />
-            <input type="hidden" name="redirect" value="<?php echo esc_attr($redirect); ?>" />
-            <input type="hidden" name="afeb-form-submit" value="">
+            <?php wp_nonce_field('afeb_form_submit_action', 'afeb_form_submit_nonce'); ?>
+            <input type="hidden" name="afeb_form_submit" value="" />
 
             <?php if (is_singular()) { ?>
                 <input type="hidden" name="queried_id" value="<?php echo get_the_ID(); ?>" />
@@ -1428,7 +1496,7 @@ class FormBuilder extends Widget_Base
             $step_label = [];
             $step_sub_label = [];
 
-            foreach ($settings['form_fields'] as $key => $value) {
+            foreach ($settings['form_fields'] as $value) {
                 if ($value['field_type'] == 'step') {
                     $step_exists = 'exists';
                     $step_count1++;
@@ -1443,7 +1511,11 @@ class FormBuilder extends Widget_Base
 
             $step_wrap_class  = !empty($settings['show_separator']) ? 'afeb-step-wrap' : 'afeb-step-wrap afeb-separator-off';
             echo '<div class="' . $step_wrap_class . '">';
-            $settings['step_type'] = 'none';
+
+            if (!isset($settings['step_type'])) {
+                $settings['step_type'] = 'none';
+            }
+
             if ($settings['step_type'] == 'progress_bar') {
                 echo '<div class="afeb-step-progress">';
                 echo '<div class="afeb-step-progress-fill"></div>';
@@ -1468,8 +1540,9 @@ class FormBuilder extends Widget_Base
 
                     echo $step_html;
 
-                    if ($settings['show_separator'] == 'yes')
+                    if ($settings['show_separator'] == 'yes') {
                         echo '<span class="afeb-step-sep"></span>';
+                    }
 
                     $i++;
                 endwhile;
@@ -1483,26 +1556,29 @@ class FormBuilder extends Widget_Base
                 $helper = new FormBuilderHelper();
 
                 foreach ($settings['form_fields'] as $item_index => $item):
-                    if ($item['field_type'] !== 'step')
+                    if ($item['field_type'] !== 'step') {
                         $field_count++;
+                    }
 
                     $helper->form_fields_render_attributes($this, $item_index, $settings, $item);
 
                     $print_label = !in_array($item['field_type'], ['hidden', 'html', 'step'], true);
                     if ($item['field_type'] == 'step') {
-                        if (isset($item['previous_button_text']))
+                        if (isset($item['previous_button_text'])) {
                             $this->last_prev_btn_text = $item['previous_button_text'];
+                        }
 
                         if ($step_count === 0) {
                             echo '<div class="afeb-step-tab afeb-step-tab-hidden">';
                         } else {
                             echo '<div class="afeb-stp-btns-wrap">';
-                            echo '<button type="button" class="afeb-step-prev">' . $item['previous_button_text'] . '</button>';
-                            echo '<button type="button" class="afeb-step-next">' . $item['next_button_text'] . '</button>';
+                            $this->render_step_prev_button($item['previous_button_text']);
+                            $this->render_step_next_button($item['next_button_text']);
                             echo '</div>';
                             echo '</div>';
                             echo '<div class="afeb-step-tab afeb-step-tab-hidden">';
                         }
+
                         $step_count++;
                     }
                 ?>
@@ -1511,6 +1587,7 @@ class FormBuilder extends Widget_Base
                         if (
                             $print_label &&
                             !empty($settings['show_labels']) &&
+                            $item['field_type'] != 'recaptcha-v3' &&
                             ($item['field_label'] || $item['required'])
                         ) {
                         ?>
@@ -1527,6 +1604,7 @@ class FormBuilder extends Widget_Base
                             case 'html':
                                 echo do_shortcode($item['field_html']);
                                 break;
+
                             case 'textarea':
                                 // PHPCS - the method make_textarea_field is safe.
                                 echo $helper->make_textarea_field($this, $item, $item_index); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
@@ -1534,13 +1612,17 @@ class FormBuilder extends Widget_Base
 
                             case 'select':
                                 // PHPCS - the method make_select_field is safe.
-                                echo $helper->make_select_field($this, $item, $item_index); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+                                echo $helper->make_select_field($this, $item); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
                                 break;
 
                             case 'radio':
                             case 'checkbox':
                                 // PHPCS - the method make_radio_checkbox_field is safe.
-                                echo $helper->make_radio_checkbox_field($this, $item, $item_index, $item['field_type']); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+                                echo $helper->make_radio_checkbox_field($this, $item, $item['field_type']); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+                                break;
+
+                            case 'recaptcha-v3':
+                                $this->render_recaptcha_v3_field($item, $item_index);
                                 break;
 
                             case 'text':
@@ -1555,17 +1637,54 @@ class FormBuilder extends Widget_Base
                                 $this->add_render_attribute('input' . $item_index, 'class', 'afeb-form-field-textual');
                                 echo '<input size="1"' . $this->get_render_attribute_string('input' . $item_index) . '>';
                                 break;
+
+                            case 'upload':
+                                $this->render_upload_field($item, $item_index);
+                                break;
+
+                            case 'step':
+                                $this->render_step_field($item, $item_index);
+                                break;
                         endswitch;
+
+                        switch ($item['field_type']) {
+                            case 'email':
+                                $error_message = !empty($settings['error_message_email']) ? $settings['error_message_email'] : esc_html__('Please use a valid email', 'addons-for-elementor-builder');
+                                echo '<input class="afeb-form-error-message" type="hidden" name="email_error_message" value="' . esc_attr($error_message) . '" />';
+                                break;
+                            case 'url':
+                                $error_message = !empty($settings['error_message_url']) ? $settings['error_message_url'] : esc_html__('Please use a valid url', 'addons-for-elementor-builder');
+                                echo '<input class="afeb-form-error-message" type="hidden" name="url_error_message" value="' . esc_attr($error_message) . '" />';
+                                break;
+                            case 'tel':
+                                $error_message = !empty($settings['error_message_tel']) ? $settings['error_message_tel'] : esc_html__('Please use a valid tel', 'addons-for-elementor-builder');
+                                echo '<input class="afeb-form-error-message" type="hidden" name="tel_error_message" value="' . esc_attr($error_message) . '" />';
+                                break;
+                            case 'number':
+                                $error_message = !empty($settings['error_message_number']) ? $settings['error_message_number'] : esc_html__('Please use a valid number', 'addons-for-elementor-builder');
+                                echo '<input class="afeb-form-error-message" type="hidden" name="number_error_message" value="' . esc_attr($error_message) . '" />';
+                                break;
+                            case 'date':
+                                $error_message = !empty($settings['error_message_date']) ? $settings['error_message_date'] : esc_html__('Please use a valid date', 'addons-for-elementor-builder');
+                                echo '<input class="afeb-form-error-message" type="hidden" name="date_error_message" value="' . esc_attr($error_message) . '" />';
+                                break;
+                            case 'time':
+                                $error_message = !empty($settings['error_message_time']) ? $settings['error_message_time'] : esc_html__('Please use a valid time', 'addons-for-elementor-builder');
+                                echo '<input class="afeb-form-error-message" type="hidden" name="time_error_message" value="' . esc_attr($error_message) . '" />';
+                                break;
+                        }
                         ?>
                     </div>
                 <?php endforeach; ?>
                 <?php
-                if ($step_exists == 'exists') {
+                if ($step_exists === 'exists') {
                     echo '<div ' . $this->get_render_attribute_string('submit-group') . '>';
-                    if ($step_count <= 2)
-                        echo '<button type="button" class="afeb-step-prev">' . $this->last_prev_btn_text . '</button>';
 
-                    echo $this->render_submit_button($settings);
+                    if ($step_count <= 2) {
+                        $this->render_step_prev_button($this->last_prev_btn_text);
+                    }
+
+                    $helper->render_submit_button($this, $settings);
                     echo '</div>';
                     echo '</div>';
                 } else {
@@ -1580,7 +1699,7 @@ class FormBuilder extends Widget_Base
                 $_COOKIE['afeb_form_submit_success_' . $this->get_id()] = !empty($settings['success_message']) ?
                     $settings['success_message'] : OldCHelper::$LIM;
             if (!empty($_COOKIE['afeb_form_submit_success_' . $this->get_id()])): ?>
-                <div class="afeb-field-group">
+                <div class="afeb-field-group afeb-form-builder-message-group">
                     <div class="afeb-form-builder-success-box">
                         <?php echo esc_html($_COOKIE['afeb_form_submit_success_' . $this->get_id()]); ?>
                     </div>
@@ -1592,7 +1711,7 @@ class FormBuilder extends Widget_Base
                     $settings['error_message'] : OldCHelper::$LIM;
             if (!empty($_COOKIE['afeb_form_submit_error_' . $this->get_id()])) :
             ?>
-                <div class="afeb-field-group">
+                <div class="afeb-field-group afeb-form-builder-message-group">
                     <div class="afeb-form-builder-error-box">
                         <?php echo esc_html($_COOKIE['afeb_form_submit_error_' . $this->get_id()]); ?>
                     </div>
@@ -1601,4 +1720,14 @@ class FormBuilder extends Widget_Base
         </form>
 <?php
     }
+
+    protected function render_upload_field($field, $index) {}
+
+    protected function render_recaptcha_v3_field($field, $index) {}
+
+    protected function render_step_field($field, $index) {}
+
+    protected function render_step_prev_button($text) {}
+
+    protected function render_step_next_button($text) {}
 }

@@ -77,7 +77,7 @@ if (!defined('ABSPATH')) exit; ?>
                 esc_html__('Having trouble with template import?', 'addons-for-elementor-builder'),
                 '<a href="' . esc_url(Base::AFEB_URL . '/support?hs_ticket_category=GENERAL_INQUIRY#form') . '" target="_blank">' .
                     esc_html__('Get help', 'addons-for-elementor-builder') .
-                    '</a>',
+                    '</a>'
             ); ?>
             <i class="fa fa-life-ring"></i>
         </div>
@@ -85,7 +85,7 @@ if (!defined('ABSPATH')) exit; ?>
 
     <div class="afeb-template-import-successful afeb-d-none">
         <div class="afeb-template-import-successful-icon fa fa-check"></div>
-        <h2 class="afeb-template-import-successful-heading"><?php esc_html_e('Import was Successful!', 'addons-for-elementor-builder'); ?> 🎉 🥳</h2>
+        <h2 class="afeb-template-import-successful-heading"><?php esc_html_e('Import Was Successful!', 'addons-for-elementor-builder'); ?> 🎉 🥳</h2>
         <div class="afeb-template-import-successful-description">
             <?php esc_html_e('Your website is ready. Enter the dashboard and start customizing the demo.', 'addons-for-elementor-builder'); ?>
         </div>
@@ -95,7 +95,7 @@ if (!defined('ABSPATH')) exit; ?>
                 esc_html__('Having trouble with template import?', 'addons-for-elementor-builder'),
                 '<a href="' . esc_url(Base::AFEB_URL . '/support?hs_ticket_category=GENERAL_INQUIRY#form') . '" target="_blank">' .
                     esc_html__('Get help', 'addons-for-elementor-builder') .
-                    '</a>',
+                    '</a>'
             ); ?>
             <i class="fa fa-life-ring"></i>
         </div>

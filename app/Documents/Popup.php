@@ -46,8 +46,9 @@ class Popup extends Document
         $this->assets = new Assets();
         $this->CHelper = new CHelper();
 
-        if (Helper::is_edit_mode())
+        if (Helper::is_edit_mode()) {
             $this->assets->editor_popup_style();
+        }
 
         $this->assets->popup_style();
         $this->assets->popup_script();

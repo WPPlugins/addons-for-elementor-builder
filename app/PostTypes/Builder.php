@@ -138,10 +138,35 @@ class Builder extends PostTypes
     public function get_header($name, $canvas = false)
     {
         $matched_conditions = (new DisplayConditions())->find_matched_results(self::BUILDER_POST_TYPE);
+
+        // Purification of headers other pages are removed.
+        foreach ($matched_conditions as $key => $value) {
+            $document_type = get_post_meta(intval($value['id']), '_afeb_document_type', true);
+
+            if ($document_type !== 'header') {
+                unset($matched_conditions[$key]);
+            }
+        }
+
+        $sorted_matched_conditions_by_priority = $matched_conditions;
+        usort($sorted_matched_conditions_by_priority, function ($a, $b) {
+            return $a['priority'] - $b['priority'];
+        });
+
+        if (isset($sorted_matched_conditions_by_priority[0])) {
+
+            $matched_conditions = $sorted_matched_conditions_by_priority[0];
+            foreach ($sorted_matched_conditions_by_priority as $key => $value) {
+                if (($value['priority'] == $matched_conditions['priority']) &&
+                    ($value['id'] > $matched_conditions['id'])
+                ) {
+                    $matched_conditions = $value;
+                }
+            }
+        }
+
         $headers = get_posts([
-            'orderby' => 'date',
-            'order' => 'DESC',
-            'include' => !empty($matched_conditions) ? $matched_conditions : [-1],
+            'include' => !empty($matched_conditions) ? [$matched_conditions['id']] : [-1],
             'meta_key' => '_afeb_document_type',
             'meta_value' => 'header',
             'post_type' => self::BUILDER_POST_TYPE,
@@ -151,8 +176,9 @@ class Builder extends PostTypes
         $id = isset($headers[0]->ID) ? $headers[0]->ID : '';
         $page_settings = get_post_meta($id, '_elementor_page_settings', true);
 
-        if ($canvas && empty($page_settings['include_in_canvas_page']))
+        if ($canvas && empty($page_settings['include_in_canvas_page'])) {
             return;
+        }
 
         if (is_int($id) && !empty($page_settings['enable_display_conditons'])) {
             require AFEB_ABSPATH . '/html/admin/menus/builder/editor/header/tpl.php';
@@ -161,15 +187,19 @@ class Builder extends PostTypes
             $templates = [];
             $name = (string) $name;
 
-            if ($name != '')
+            if ($name != '') {
                 $templates[] = "header-{$name}.php";
+            }
 
             $templates[] = 'header.php';
 
             remove_all_actions('wp_head');
-            ob_start();
-            locate_template($templates, true);
-            ob_get_clean();
+
+            if (!$canvas) {
+                ob_start();
+                locate_template($templates, true);
+                ob_get_clean();
+            }
         }
     }
 
@@ -181,10 +211,35 @@ class Builder extends PostTypes
     public function get_footer($name, $canvas = false)
     {
         $matched_conditions = (new DisplayConditions())->find_matched_results(self::BUILDER_POST_TYPE);
+
+        // Purification of footers other pages are removed.
+        foreach ($matched_conditions as $key => $value) {
+            $document_type = get_post_meta(intval($value['id']), '_afeb_document_type', true);
+
+            if ($document_type !== 'footer') {
+                unset($matched_conditions[$key]);
+            }
+        }
+
+        $sorted_matched_conditions_by_priority = $matched_conditions;
+        usort($sorted_matched_conditions_by_priority, function ($a, $b) {
+            return $a['priority'] - $b['priority'];
+        });
+
+        if (isset($sorted_matched_conditions_by_priority[0])) {
+
+            $matched_conditions = $sorted_matched_conditions_by_priority[0];
+            foreach ($sorted_matched_conditions_by_priority as $key => $value) {
+                if (($value['priority'] == $matched_conditions['priority']) &&
+                    ($value['id'] > $matched_conditions['id'])
+                ) {
+                    $matched_conditions = $value;
+                }
+            }
+        }
+
         $footers = get_posts([
-            'orderby' => 'date',
-            'order' => 'DESC',
-            'include' => !empty($matched_conditions) ? $matched_conditions : [-1],
+            'include' => !empty($matched_conditions) ? [$matched_conditions['id']] : [-1],
             'meta_key' => '_afeb_document_type',
             'meta_value' => 'footer',
             'post_type' => self::BUILDER_POST_TYPE,
@@ -194,8 +249,9 @@ class Builder extends PostTypes
         $id = isset($footers[0]->ID) ? $footers[0]->ID : '';
         $page_settings = get_post_meta($id, '_elementor_page_settings', true);
 
-        if ($canvas && empty($page_settings['include_in_canvas_page']))
+        if ($canvas && empty($page_settings['include_in_canvas_page'])) {
             return;
+        }
 
         if (is_int($id) && !empty($page_settings['enable_display_conditons'])) {
             echo Helper::get_page_as_element($id);
@@ -204,15 +260,19 @@ class Builder extends PostTypes
             $templates = [];
             $name = (string) $name;
 
-            if ($name != '')
+            if ($name != '') {
                 $templates[] = "footer-{$name}.php";
+            }
+
 
 
             $templates[] = 'footer.php';
 
-            ob_start();
-            locate_template($templates, true);
-            ob_get_clean();
+            if (!$canvas) {
+                ob_start();
+                locate_template($templates, true);
+                ob_get_clean();
+            }
         }
     }
 
@@ -243,14 +303,17 @@ class Builder extends PostTypes
             $document = Plugin::instance()->documents->get_doc_or_auto_save(get_the_ID());
             $document_settings = $document->get_settings_for_display();
             $page_template = isset($document_settings['template_type']) ? $document_settings['template_type'] : 'default';
+            $GLOBALS['afeb_document_type'] = $document_type;
 
             switch ($document_type) {
                 case 'archive':
                 case 'single':
                     if (!trim($page_template) || (trim($page_template) &&
-                        ($page_template == 'default' || $page_template == 'elementor_header_footer')))
+                        ($page_template == 'default' || $page_template == 'elementor_header_footer'))) {
                         $template = AFEB_ABSPATH . '/html/admin/menus/builder/editor/header-footer/tpl.php';
-                    else $template = AFEB_ABSPATH . '/html/admin/menus/builder/editor/canvas/tpl.php';
+                    } else {
+                        $template = AFEB_ABSPATH . '/html/admin/menus/builder/editor/canvas/tpl.php';
+                    }
                     break;
                 case 'dynamic-loop-item':
                     $this->assets->dynamic_loop_item_style();
@@ -265,6 +328,9 @@ class Builder extends PostTypes
             }
         } else {
             $matched_conditions = (new DisplayConditions())->find_matched_results(self::BUILDER_POST_TYPE);
+            $matched_conditions = array_map(function ($item) {
+                return $item['id'];
+            }, $matched_conditions);
 
             $pages = get_posts([
                 'orderby' => 'date',
@@ -288,9 +354,11 @@ class Builder extends PostTypes
                 $page_template = isset($document_settings[0]['template_type']) ? $document_settings[0]['template_type'] : 'default';
 
                 if (!trim($page_template) || (trim($page_template) &&
-                    ($page_template == 'default' || $page_template == 'elementor_header_footer')))
+                    ($page_template == 'default' || $page_template == 'elementor_header_footer'))) {
                     $template = AFEB_ABSPATH . '/html/admin/menus/builder/editor/header-footer/tpl.php';
-                else $template = AFEB_ABSPATH . '/html/admin/menus/builder/editor/canvas/tpl.php';
+                } else {
+                    $template = AFEB_ABSPATH . '/html/admin/menus/builder/editor/canvas/tpl.php';
+                }
             }
         }
 

@@ -30,6 +30,10 @@
     background-image: url(../../img/widgets/countdown.svg)
 }
 
+.afeb-iconsvg-creative-button::before {
+    background-image: url(../../img/widgets/creative-button.svg)
+}
+
 .afeb-iconsvg-datatable::before {
     background-image: url(../../img/widgets/data-table.svg)
 }
@@ -44,6 +48,10 @@
 
 .afeb-iconsvg-fancy-text::before {
     background-image: url(../../img/widgets/fancy-text.svg)
+}
+
+.afeb-iconsvg-flip-box::before {
+    background-image: url(../../img/widgets/flip-box.svg)
 }
 
 .afeb-iconsvg-form-builder::before {
@@ -126,6 +134,10 @@
     background-image: url(../../img/widgets/post-comments.svg)
 }
 
+.afeb-iconsvg-post-navigation:before {
+    background-image: url(../../img/widgets/post-navigation.svg)
+}
+
 .afeb-iconsvg-posts-grid:before {
     background-image: url(../../img/widgets/posts-grid.svg)
 }
@@ -146,12 +158,20 @@
     background-image: url(../../img/widgets/site-title.svg)
 }
 
+.afeb-iconsvg-slides:before {
+    background-image: url(../../img/widgets/slides.svg)
+}
+
 .afeb-iconsvg-sound-player:before {
     background-image: url(../../img/widgets/sound-player.svg)
 }
 
 .afeb-iconsvg-tabs:before {
     background-image: url(../../img/widgets/tabs.svg)
+}
+
+.afeb-iconsvg-team-member-carousel:before {
+    background-image: url(../../img/widgets/teammember-carousel.svg)
 }
 
 .afeb-iconsvg-template:before {

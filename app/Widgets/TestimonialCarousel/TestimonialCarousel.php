@@ -5,8 +5,8 @@ namespace AFEB\Widgets\TestimonialCarousel;
 use AFEB\Assets;
 use AFEB\Base;
 use AFEB\Controls\CHelper;
+use AFEB\Controls\Helper as New_Helper;
 use AFEB\Helper;
-use AFEB\Strs;
 use Elementor\Repeater;
 use Elementor\Widget_Base;
 
@@ -28,9 +28,14 @@ class TestimonialCarousel extends Widget_Base
     private $assets;
 
     /**
-     * @var CHelper
+     * @var ControlsHelper
      */
     private $CHelper;
+
+    /**
+     * @var CHelper
+     */
+    private $controls;
 
     /**
      * TestimonialCarousel Constructor
@@ -42,8 +47,9 @@ class TestimonialCarousel extends Widget_Base
         parent::__construct($data, $args);
         $this->assets = new Assets();
         $this->CHelper = new CHelper();
-        $this->assets->swiper_style();
-        $this->assets->swiper_script();
+        $this->controls = new New_Helper($this);
+
+        $this->assets->slick_pkg();
         $this->assets->testimonial_carousel_style();
         $this->assets->testimonial_carousel_script();
     }
@@ -141,19 +147,127 @@ class TestimonialCarousel extends Widget_Base
          *
          */
         $this->CHelper->add_cnt_sctn($this, 'cs2', __('Settings', 'addons-for-elementor-builder'), function ($obj) {
-            $this->CHelper->res_slct(
-                $obj,
-                'slds_per_view',
-                esc_html__('Slides Per View', 'addons-for-elementor-builder'),
-                Helper::get_array(['itm1' => '1', 'itm2' => '2']),
-                'itm2'
-            );
-            $this->CHelper->sh_swtchr($obj, 'sh_arws', __('Arrows', 'addons-for-elementor-builder'));
+            $this->controls->responsive()->slider('slds_per_view', [
+                'label' => esc_html__('Slides on Display', 'addons-for-elementor-builder'),
+                'size_units' => ['px'],
+                'range' => ['px' => ['min' => 1, 'max' => 2,],],
+                'default' => ['unit' => 'px', 'size' => 2,],
+            ]);
+
+            $this->controls->responsive()->slider('slides_on_scroll', [
+                'label' => esc_html__('Slides on Scroll', 'addons-for-elementor-builder'),
+                'size_units' => ['px'],
+                'range' => ['px' => ['min' => 1, 'max' => 2,],],
+                'default' => ['unit' => 'px', 'size' => 1,],
+            ]);
+
             $this->CHelper->slct($obj, 'pgnat', __('Pagination', 'addons-for-elementor-builder'), [
                 'none' => esc_html__('None', 'addons-for-elementor-builder'),
                 'default' => esc_html__('Dots', 'addons-for-elementor-builder'),
-                'fraction' => esc_html__('Fraction', 'addons-for-elementor-builder')
             ], 'default');
+
+            $this->controls->yn_switcher('infinite_scroll', [
+                'label' => esc_html__('Infinite Scroll', 'addons-for-elementor-builder'),
+                'return_value' => 'yes',
+                'default' => 'yes',
+            ]);
+        });
+        /**
+         *
+         * Navigation
+         *
+         */
+        $this->controls->tab_content_section('navigation_content_section', [
+            'label' => esc_html__('Navigation', 'addons-for-elementor-builder')
+        ], function () {
+
+            $this->controls->yn_switcher('sh_arws', [
+                'label' => esc_html__('Arrows', 'addons-for-elementor-builder'),
+                'default' => 'yes',
+            ]);
+
+            $this->controls->tabs('navigation_content_tab', [
+                'navigation_previous' => [
+                    'label' => esc_html__('Previous', 'addons-for-elementor-builder'),
+                    'condition' => ['sh_arws' => 'yes',],
+                    'callback' => function () {
+                        $this->controls->icons('navigation_previous_icon', [
+                            'label' => esc_html__('Icon', 'addons-for-elementor-builder'),
+                            'skin' => 'inline',
+                            'label_block' => false,
+                            'default' => ['value' => 'fas fa-arrow-circle-left', 'library' => 'fa-solid'],
+                            'exclude_inline_options' => ['svg'],
+                            'condition' => ['sh_arws' => 'yes',],
+                        ]);
+
+                        $this->controls->popover_toggle('navigation_previous_offset_toggle', [
+                            'label' => esc_html__('Offset', 'addons-for-elementor-builder'),
+                            'label_on' => esc_html__('Custom', 'addons-for-elementor-builder'),
+                            'label_off' => esc_html__('None', 'addons-for-elementor-builder'),
+                            'condition' => ['sh_arws' => 'yes',],
+                        ], function () {
+                            $this->controls->responsive()->slider('navigation_previous_offset_left', [
+                                'label' => esc_html__('Offset Left', 'addons-for-elementor-builder'),
+                                'size_units' => ['px', '%', 'custom'],
+                                'range' => ['px' => ['min' => -2000, 'max' => 2000], '%' => ['min' => 0, 'max' => 100]],
+                                'default' => ['unit' => 'px', 'size' => ''],
+                                'selectors' => ['{{WRAPPER}} .slick-prev' => 'left: {{SIZE}}{{UNIT}};',],
+                                'condition' => ['sh_arws' => 'yes', 'navigation_previous_offset_toggle' => 'yes',],
+                            ]);
+
+                            $this->controls->responsive()->slider('navigation_previous_offset_top', [
+                                'label' => esc_html__('Offset Top', 'addons-for-elementor-builder'),
+                                'size_units' => ['px', '%', 'custom'],
+                                'range' => ['px' => ['min' => -2000, 'max' => 2000], '%' => ['min' => 0, 'max' => 100]],
+                                'default' => ['unit' => 'px', 'size' => ''],
+                                'selectors' => ['{{WRAPPER}} .slick-prev' => 'top: {{SIZE}}{{UNIT}};',],
+                                'condition' => ['sh_arws' => 'yes', 'navigation_previous_offset_toggle' => 'yes',],
+                            ]);
+                        });
+                    },
+                ],
+                'navigation_next' => [
+                    'label' => esc_html__('Next', 'addons-for-elementor-builder'),
+                    'condition' => ['sh_arws' => 'yes',],
+                    'callback' => function () {
+
+                        $this->controls->icons('navigation_next_icon', [
+                            'label' => esc_html__('Icon', 'addons-for-elementor-builder'),
+                            'skin' => 'inline',
+                            'label_block' => false,
+                            'default' => ['value' => 'fas fa-arrow-circle-right', 'library' => 'fa-solid'],
+                            'exclude_inline_options' => ['svg'],
+                            'condition' => ['sh_arws' => 'yes',],
+                        ]);
+
+                        $this->controls->popover_toggle('navigation_next_offset_toggle', [
+                            'label' => esc_html__('Offset', 'addons-for-elementor-builder'),
+                            'label_on' => esc_html__('Custom', 'addons-for-elementor-builder'),
+                            'label_off' => esc_html__('None', 'addons-for-elementor-builder'),
+                            'condition' => ['sh_arws' => 'yes',],
+                        ], function () {
+
+                            $this->controls->responsive()->slider('navigation_next_offset_left', [
+                                'label' => esc_html__('Offset Left', 'addons-for-elementor-builder'),
+                                'size_units' => ['px', '%', 'custom'],
+                                'range' => ['px' => ['min' => -2000, 'max' => 2000], '%' => ['min' => 0, 'max' => 100]],
+                                'default' => ['unit' => 'px', 'size' => ''],
+                                'selectors' => ['{{WRAPPER}} .slick-next' => 'left: {{SIZE}}{{UNIT}}; right: unset !important;',],
+                                'condition' => ['sh_arws' => 'yes', 'navigation_next_offset_toggle' => 'yes',],
+                            ]);
+
+                            $this->controls->responsive()->slider('navigation_next_offset_top', [
+                                'label' => esc_html__('Offset Top', 'addons-for-elementor-builder'),
+                                'size_units' => ['px', '%', 'custom'],
+                                'range' => ['px' => ['min' => -2000, 'max' => 2000], '%' => ['min' => 0, 'max' => 100]],
+                                'default' => ['unit' => 'px', 'size' => ''],
+                                'selectors' => ['{{WRAPPER}} .slick-next' => 'top: {{SIZE}}{{UNIT}};',],
+                                'condition' => ['sh_arws' => 'yes', 'navigation_next_offset_toggle' => 'yes',],
+                            ]);
+                        });
+                    },
+                ],
+            ]);
         });
         do_action('afeb/widget/content/after_render_content_section', $this);
         /*
@@ -217,22 +331,148 @@ class TestimonialCarousel extends Widget_Base
         }, [$item_content_slctr]);
         /**
          *
-         * Box Navigation Styles
+         * Navigation
          *
          */
-        $prev_next_slctr = '{{WRAPPER}} .afeb-testimonial-carousel .afeb-tc-swiper-button-prev, {{WRAPPER}} .afeb-testimonial-carousel .afeb-tc-swiper-button-next';
-        $bullet_slctr = '{{WRAPPER}} .afeb-testimonial-carousel .afeb-tc-swiper-pagination';
-        $progress_slctr = '{{WRAPPER}} .afeb-testimonial-carousel .afeb-tc-swiper-pagination .swiper-pagination-progressbar';
-        $this->CHelper->add_stl_sctn($this, 'ss5', __('Navigation', 'addons-for-elementor-builder'), function ($obj, $opt) {
-            $this->CHelper->dvdr($obj, 'div_2', ['sh_arws' => 'yes']);
-            $this->CHelper->hed($obj, 'bx_nav', __('Navigation', 'addons-for-elementor-builder'), ['sh_arws' => 'yes']);
-            $this->CHelper->clr($obj, 'bx_nav_clr', $opt[0]);
-            $this->CHelper->dvdr($obj, 'div_3');
-            $this->CHelper->hed($obj, 'bx_pgnat', __('Pagination', 'addons-for-elementor-builder'));
-            $this->CHelper->bg_clr($obj, 'bx_pgnat_clr', $opt[1] . ' .swiper-pagination-bullet,' . $opt[2], __('Color', 'addons-for-elementor-builder'));
-            $selector = $opt[1] . ' .swiper-pagination-bullet-active,' . $opt[2] . ' .swiper-pagination-progressbar-fill';
-            $this->CHelper->bg_clr($obj, 'bx_pgnt_act_clr', $selector, esc_html__('Active Color', 'addons-for-elementor-builder'));
-        }, [$prev_next_slctr, $bullet_slctr, $progress_slctr]);
+        $this->controls->tab_style_section('navigation_style_section', [
+            'label' => esc_html__('Navigation', 'addons-for-elementor-builder'),
+            'condition' => ['sh_arws!' => '',],
+        ], function () {
+            $this->controls->responsive()->slider('navigation_size', [
+                'label' => esc_html__('Size', 'addons-for-elementor-builder'),
+                'size_units' => ['px'],
+                'range' => ['range' => ['px' => ['min' => 5, 'max' => 200]],],
+                'selectors' => ['{{WRAPPER}} .slick-arrow:before' => 'font-size: {{SIZE}}{{UNIT}}',],
+            ]);
+
+            $this->controls->tabs('navigation_style_tab', [
+                'navigation_style_normal' => [
+                    'label' => esc_html__('Normal', 'addons-for-elementor-builder'),
+                    'callback' => function () {
+
+                        $this->controls->background([
+                            'name' => 'navigation_background',
+                            'exclude' => ['image'],
+                            'selector' => '{{WRAPPER}} .slick-arrow',
+                        ]);
+
+                        $this->controls->color('navigation_color', [
+                            'label' => esc_html__('Icon Color', 'addons-for-elementor-builder'),
+                            'selectors' => ['{{WRAPPER}} .slick-arrow:before' => 'color: {{VALUE}}!important;',],
+                        ]);
+
+                        $this->controls->responsive()->padding('navigation_padding', [
+                            'size_units' => ['px', 'em', '%'],
+                            'selectors' => [
+                                '{{WRAPPER}} .slick-arrow' => 'padding: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
+                            ],
+                        ]);
+
+                        $this->controls->border([
+                            'name' => 'navigation_border',
+                            'selector' => '{{WRAPPER}} .slick-arrow',
+                        ]);
+
+                        $this->controls->responsive()->border_radius('navigation_border_radius', [
+                            'size_units' => ['px', '%'],
+                            'selectors' => ['{{WRAPPER}} .slick-arrow' => 'border-radius: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',],
+                        ]);
+
+                        $this->controls->box_shadow([
+                            'name' => 'navigation_box_shadow',
+                            'selector' => '{{WRAPPER}} .slick-arrow',
+                        ]);
+                    },
+                ],
+                'navigation_style_hover' => [
+                    'label' => esc_html__('Hover', 'addons-for-elementor-builder'),
+                    'callback' => function () {
+
+                        $this->controls->background([
+                            'name' => 'navigation_background_hover',
+                            'exclude' => ['image'],
+                            'selector' => '{{WRAPPER}} .slick-arrow:hover',
+                        ]);
+
+                        $this->controls->color('navigation_color_hover', [
+                            'label' => esc_html__('Color', 'addons-for-elementor-builder'),
+                            'selectors' => ['{{WRAPPER}} .slick-arrow:hover:before' => 'color: {{VALUE}} !important;',],
+                        ]);
+
+                        $this->controls->responsive()->padding('navigation_padding_hover', [
+                            'size_units' => ['px', 'em', '%'],
+                            'selectors' => [
+                                '{{WRAPPER}} .slick-arrow:hover' => 'padding: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
+                            ],
+                        ]);
+
+                        $this->controls->border([
+                            'name' => 'navigation_border_hover',
+                            'selector' => '{{WRAPPER}} .slick-arrow:hover',
+                        ]);
+
+                        $this->controls->responsive()->border_radius('navigation_border_radius_hover', [
+                            'size_units' => ['px', '%'],
+                            'selectors' => ['{{WRAPPER}} .slick-arrow:hover' => 'border-radius: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',],
+                        ]);
+
+                        $this->controls->box_shadow([
+                            'name' => 'navigation_box_shadow_hover',
+                            'selector' => '{{WRAPPER}} .slick-arrow:hover',
+                        ]);
+                    },
+                ],
+            ]);
+        });
+        /**
+         *
+         * Pagination
+         *
+         */
+        $this->controls->tab_style_section('pagination_style_section', [
+            'label' => esc_html__('Pagination', 'addons-for-elementor-builder'),
+            'condition' => ['pgnat' => 'default',],
+        ], function () {
+            $this->controls->responsive()->slider('pagination_size', [
+                'label' => esc_html__('Size', 'addons-for-elementor-builder'),
+                'size_units' => ['px'],
+                'range' => ['range' => ['px' => ['min' => 5, 'max' => 80]],],
+                'selectors' => ['{{WRAPPER}} .slick-dots span' => 'height: {{SIZE}}{{UNIT}};width: {{SIZE}}{{UNIT}};',],
+            ]);
+
+            $this->controls->tabs('pagination_style_tab', [
+                'pagination_style_normal' => [
+                    'label' => esc_html__('Normal', 'addons-for-elementor-builder'),
+                    'callback' => function () {
+
+                        $this->controls->color('pagination_color', [
+                            'label' => esc_html__('Color', 'addons-for-elementor-builder'),
+                            'selectors' => ['{{WRAPPER}} .slick-dots span' => 'background-color: {{VALUE}}',],
+                        ]);
+                    },
+                ],
+                'pagination_style_hover' => [
+                    'label' => esc_html__('Hover', 'addons-for-elementor-builder'),
+                    'callback' => function () {
+
+                        $this->controls->color('pagination_color_hover', [
+                            'label' => esc_html__('Color', 'addons-for-elementor-builder'),
+                            'selectors' => ['{{WRAPPER}} .slick-dots>li:hover span' => 'background-color: {{VALUE}}',],
+                        ]);
+                    },
+                ],
+                'pagination_style_active' => [
+                    'label' => esc_html__('Active', 'addons-for-elementor-builder'),
+                    'callback' => function () {
+
+                        $this->controls->color('pagination_color_active', [
+                            'label' => esc_html__('Color', 'addons-for-elementor-builder'),
+                            'selectors' => ['{{WRAPPER}} .slick-dots .slick-active span' => 'background-color: {{VALUE}}',],
+                        ]);
+                    },
+                ],
+            ]);
+        });
     }
 
     /**
@@ -240,36 +480,40 @@ class TestimonialCarousel extends Widget_Base
      *
      * @since 1.0.4
      */
-    protected function render_attrs($settings = [], $wid = '')
+    protected function render_attrs($settings = [])
     {
-        $classes = [];
-        $classes[] = 'afeb-testimonial-carousel';
-        $classes[] = $settings['has_paginate'] ? esc_attr('afeb-has-paginate-' . $settings['pgnat']) : '';
-        $classes[] = $settings['has_navigate'] ? ' afeb-has-navigate' : '';
+        $slick = [
+            'arrows' => !empty($settings['sh_arws']) ? true : false,
+            'dots' => $settings['pgnat'] == 'default' ? true : false,
+            'infinite' => $settings['infinite_scroll'] ? true : false,
+            'nextArrow' => '<i class="slick-next ' . (isset($settings['navigation_next_icon']['value']) ? esc_attr($settings['navigation_next_icon']['value']) : '') . '"></i>',
+            'prevArrow' => '<i class="slick-prev ' . (isset($settings['navigation_previous_icon']['value']) ? esc_attr($settings['navigation_previous_icon']['value']) : '') . '"></i>',
+            'responsive' => [
+                [
+                    'breakpoint' => 769,
+                    'settings' => [
+                        'slidesToShow' => !empty($settings['slds_per_view_tablet']['size']) ? intval($settings['slds_per_view_tablet']['size']) : 2,
+                        'slidesToScroll' => !empty($settings['slides_on_scroll_tablet']['size']) ? intval($settings['slides_on_scroll_tablet']['size']) : 1,
+                        'touchMove' => true
+                    ]
+                ],
+                [
+                    'breakpoint' => 481,
+                    'settings' => [
+                        'slidesToShow' => !empty($settings['slds_per_view_mobile']['size']) ? intval($settings['slds_per_view_mobile']['size']) : 1,
+                        'slidesToScroll' => !empty($settings['slides_on_scroll_mobile']['size']) ? intval($settings['slides_on_scroll_mobile']['size']) : 1,
+                        'touchMove' => true
+                    ]
+                ]
+            ],
+            'slidesToShow' => !empty($settings['slds_per_view']['size']) ? intval($settings['slds_per_view']['size']) : 2,
+            'slidesToScroll' => !empty($settings['slides_on_scroll']['size']) ? intval($settings['slides_on_scroll']['size']) : 1,
+        ];
+
         $this->add_render_attribute([
             'testimonial_carousel' => [
-                'class' => implode(' ', $classes),
-                'data-settings' => [
-                    wp_json_encode(Helper::get_array(
-                        [
-                            'id' => esc_attr($wid),
-                            'slides_per_view' => (isset($settings['slds_per_view']) &&
-                                filter_var($settings['slds_per_view'], FILTER_SANITIZE_NUMBER_INT)) ?
-                                filter_var($settings['slds_per_view'], FILTER_SANITIZE_NUMBER_INT) : 2,
-                            'mobile_per_view' => (isset($settings['slides_per_view_mobile']) &&
-                                intval($settings['slides_per_view_mobile'])) ?
-                                intval($settings['slides_per_view_mobile']) : 1,
-                            'tablet_per_view' => (isset($settings['slides_per_view_tablet']) &&
-                                intval($settings['slides_per_view_tablet'])) ?
-                                intval($settings['slides_per_view_tablet']) : 2,
-                            'show_pagination' => $settings['has_paginate'] ? 'true' : 'false',
-                            'pagination_type' => esc_attr($settings['pgnat']),
-                            'navigation' => $settings['has_navigate'] ? 'true' : 'false'
-                        ],
-                        'tc_attr',
-                        $settings
-                    ))
-                ]
+                'class' => 'afeb-testimonial-carousel afeb-slick',
+                'data-slick' => [wp_json_encode($slick)],
             ]
         ]);
 
@@ -284,92 +528,69 @@ class TestimonialCarousel extends Widget_Base
     protected function render()
     {
         $settings = $this->get_settings_for_display();
-        $wid = $this->get_id();
-        $items = $settings['tsl'];
-        if (!$items) return false;
-        $settings['has_paginate'] = ($settings['pgnat'] == 'yes' || $settings['pgnat'] != 'none');
-        $settings['has_navigate'] = ($settings['sh_arws'] == 'yes');
 ?>
-        <div <?php $this->render_attrs($settings, $wid); ?>>
+        <div <?php $this->render_attrs($settings); ?>>
             <?php
-            if (!Helper::hpv($settings['slds_per_view'])):
-                echo wp_kses(Helper::front_notice(sprintf(Strs::msgs('no_itm'), Helper::pro_badge()), 'error'), Helper::allowed_tags(['div', 'a', 'span']));
-            else: ?>
-                <div class="swiper afeb-testimonial-carousel-<?php echo esc_attr($wid); ?>">
-                    <div class="swiper-wrapper">
-                        <?php
-                        foreach ($items as $item) :
-                            $name = $item['itm_usr_nm'];
-                            $site_name = $item['itm_site_nm'];
-                            $avatar_url = $item['itm_img']['url'] ?? '';
-                            $content = $item['itm_dsc'];
-                            $star_rate = $item['rate'];
-                        ?>
-                            <div class="swiper-slide">
-                                <div class="afeb-testimonial-carousel-item-wrap">
-                                    <div class="afeb-testimonial afeb-testimonial-carousel-item">
-                                        <div class="afeb-testimonial-carousel-item-content">
-                                            <div class="afeb-icon">
-                                                <svg width="24px" height="24px" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                                                    <rect x="0" fill="none" width="24" height="24" />
-                                                    <g>
-                                                        <path d="M11.192 15.757c0-.88-.23-1.618-.69-2.217-.326-.412-.768-.683-1.327-.812-.55-.128-1.07-.137-1.54-.028-.16-.95.1-1.956.76-3.022.66-1.065 1.515-1.867 2.558-2.403L9.373 5c-.8.396-1.56.898-2.26 1.505-.71.607-1.34 1.305-1.9 2.094s-.98 1.68-1.25 2.69-.346 2.04-.217 3.1c.168 1.4.62 2.52 1.356 3.35.735.84 1.652 1.26 2.748 1.26.965 0 1.766-.29 2.4-.878.628-.576.94-1.365.94-2.368l.002.003zm9.124 0c0-.88-.23-1.618-.69-2.217-.326-.42-.77-.692-1.327-.817-.56-.124-1.074-.13-1.54-.022-.16-.94.09-1.95.75-3.02.66-1.06 1.514-1.86 2.557-2.4L18.49 5c-.8.396-1.555.898-2.26 1.505-.708.607-1.34 1.305-1.894 2.094-.556.79-.97 1.68-1.24 2.69-.273 1-.345 2.04-.217 3.1.165 1.4.615 2.52 1.35 3.35.732.833 1.646 1.25 2.742 1.25.967 0 1.768-.29 2.402-.876.627-.576.942-1.365.942-2.368v.01z" />
-                                                    </g>
-                                                </svg>
-                                            </div>
-                                            <div class="afeb-head">
-                                                <div class="afeb-avatar">
-                                                    <img src="<?php echo esc_url($avatar_url); ?>" alt="<?php echo esc_attr($name); ?>">
-                                                </div>
-                                                <div class="afeb-meta">
-                                                    <div class="afeb-name">
-                                                        <?php echo esc_html($name); ?>
-                                                    </div>
-                                                    <div class="afeb-site-name">
-                                                        <?php echo esc_html($site_name); ?>
-                                                    </div>
-                                                    <?php if ($item['sh_rate'] === 'yes' && $star_rate) : ?>
-                                                        <div class="afeb-rate">
-                                                            <?php if ($item['sh_rate_num'] === 'yes') : ?>
-                                                                <div class="afeb-num"><?php echo esc_html($star_rate); ?></div>
-                                                            <?php endif; ?>
-                                                            <div class="afeb-stars">
-                                                                <?php
-                                                                for ($i = 0; $i <= $star_rate; $i++) {
-                                                                    if ($i >= 5) {
-                                                                        break;
-                                                                    }
-                                                                    $checked = ($i < 5 && $i < $star_rate) ? 'checked' : '';
-                                                                    if ($checked) {
-                                                                        echo wp_kses('<span class="fa fa-star ' . $checked . '"></span>', Helper::allowed_tags(['span']));
-                                                                    }
-                                                                }
-                                                                if ($i <= 5) {
-                                                                    for ($n = 1; $n <= 5 - $star_rate; $n++) {
-                                                                        echo '<span class="fa fa-star"></span>';
-                                                                    }
-                                                                } ?>
-                                                            </div>
-                                                        </div>
-                                                    <?php endif; ?>
-                                                </div>
-                                            </div>
-                                            <div class="afeb-content"><?php echo wp_kses_post($content); ?></div>
-                                        </div>
+            foreach ($settings['tsl'] as $item):
+                $name = $item['itm_usr_nm'];
+                $site_name = $item['itm_site_nm'];
+                $avatar_url = $item['itm_img']['url'] ?? '';
+                $content = $item['itm_dsc'];
+                $star_rate = $item['rate'];
+            ?>
+                <div class="afeb-testimonial-carousel-item-wrap">
+                    <div class="afeb-testimonial afeb-testimonial-carousel-item">
+                        <div class="afeb-testimonial-carousel-item-content">
+                            <div class="afeb-icon">
+                                <svg width="24px" height="24px" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                    <rect x="0" fill="none" width="24" height="24" />
+                                    <g>
+                                        <path d="M11.192 15.757c0-.88-.23-1.618-.69-2.217-.326-.412-.768-.683-1.327-.812-.55-.128-1.07-.137-1.54-.028-.16-.95.1-1.956.76-3.022.66-1.065 1.515-1.867 2.558-2.403L9.373 5c-.8.396-1.56.898-2.26 1.505-.71.607-1.34 1.305-1.9 2.094s-.98 1.68-1.25 2.69-.346 2.04-.217 3.1c.168 1.4.62 2.52 1.356 3.35.735.84 1.652 1.26 2.748 1.26.965 0 1.766-.29 2.4-.878.628-.576.94-1.365.94-2.368l.002.003zm9.124 0c0-.88-.23-1.618-.69-2.217-.326-.42-.77-.692-1.327-.817-.56-.124-1.074-.13-1.54-.022-.16-.94.09-1.95.75-3.02.66-1.06 1.514-1.86 2.557-2.4L18.49 5c-.8.396-1.555.898-2.26 1.505-.708.607-1.34 1.305-1.894 2.094-.556.79-.97 1.68-1.24 2.69-.273 1-.345 2.04-.217 3.1.165 1.4.615 2.52 1.35 3.35.732.833 1.646 1.25 2.742 1.25.967 0 1.768-.29 2.402-.876.627-.576.942-1.365.942-2.368v.01z" />
+                                    </g>
+                                </svg>
+                            </div>
+                            <div class="afeb-head">
+                                <div class="afeb-avatar">
+                                    <img src="<?php echo esc_url($avatar_url); ?>" alt="<?php echo esc_attr($name); ?>">
+                                </div>
+                                <div class="afeb-meta">
+                                    <div class="afeb-name">
+                                        <?php echo esc_html($name); ?>
                                     </div>
+                                    <div class="afeb-site-name">
+                                        <?php echo esc_html($site_name); ?>
+                                    </div>
+                                    <?php if ($item['sh_rate'] === 'yes' && $star_rate) : ?>
+                                        <div class="afeb-rate">
+                                            <?php if ($item['sh_rate_num'] === 'yes') : ?>
+                                                <div class="afeb-num"><?php echo esc_html($star_rate); ?></div>
+                                            <?php endif; ?>
+                                            <div class="afeb-stars">
+                                                <?php
+                                                for ($i = 0; $i <= $star_rate; $i++) {
+                                                    if ($i >= 5) {
+                                                        break;
+                                                    }
+                                                    $checked = ($i < 5 && $i < $star_rate) ? 'checked' : '';
+                                                    if ($checked) {
+                                                        echo wp_kses('<span class="fa fa-star ' . $checked . '"></span>', Helper::allowed_tags(['span']));
+                                                    }
+                                                }
+                                                if ($i <= 5) {
+                                                    for ($n = 1; $n <= 5 - $star_rate; $n++) {
+                                                        echo '<span class="fa fa-star"></span>';
+                                                    }
+                                                } ?>
+                                            </div>
+                                        </div>
+                                    <?php endif; ?>
                                 </div>
                             </div>
-                        <?php endforeach; ?>
+                            <div class="afeb-content"><?php echo wp_kses_post($content); ?></div>
+                        </div>
                     </div>
-                    <?php if ($settings['has_paginate']) : ?>
-                        <div class="afeb-tc-swiper-pagination"></div>
-                    <?php endif; ?>
-                    <?php if ($settings['has_navigate']) : ?>
-                        <div class="afeb-swiper-nav-button afeb-tc-swiper-button-prev"><i class="fas fa-angle-right"></i></div>
-                        <div class="afeb-swiper-nav-button afeb-tc-swiper-button-next"><i class="fas fa-angle-left"></i></div>
-                    <?php endif; ?>
                 </div>
-            <?php endif; ?>
+            <?php endforeach; ?>
         </div>
 <?php
     }

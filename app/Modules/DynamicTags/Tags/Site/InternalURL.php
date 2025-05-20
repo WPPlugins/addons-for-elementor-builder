@@ -79,6 +79,7 @@ class InternalURL extends Data_Tag
             'options' => [
                 'post' => esc_html__('Post', 'addons-for-elementor-builder'),
                 'page' => esc_html__('Page', 'addons-for-elementor-builder'),
+                // 'taxonomy' => esc_html__('Taxonomy', 'addons-for-elementor-builder'),
             ],
         ]);
 
@@ -87,9 +88,7 @@ class InternalURL extends Data_Tag
             'options' => 'get_posts_by_type',
             'query_slug' => 'post',
             'default' => '',
-            'condition' => [
-                'type' => 'post',
-            ]
+            'condition' => ['type' => 'post',]
         ]);
 
         $controls->dynamic_select('page_id', [
@@ -97,9 +96,32 @@ class InternalURL extends Data_Tag
             'options' => 'get_posts_by_type',
             'query_slug' => 'page',
             'default' => '',
-            'condition' => [
-                'type' => 'page',
-            ]
+            'condition' => ['type' => 'page',]
+        ]);
+
+        $controls->select('taxonomy', [
+            'label' => esc_html__('Select Taxonomy', 'addons-for-elementor-builder'),
+            'options' => [
+                'cat' => esc_html__('Category', 'addons-for-elementor-builder'),
+                'tag' => esc_html__('Tag', 'addons-for-elementor-builder'),
+            ],
+            'condition' => ['type' => 'taxonomy',]
+        ]);
+
+        $controls->dynamic_select('category_id', [
+            'label' => esc_html__('Select Category', 'addons-for-elementor-builder'),
+            'options' => 'get_terms_by_tax',
+            'query_slug' => 'category',
+            'default' => '',
+            'condition' => ['taxonomy' => 'cat',]
+        ]);
+
+        $controls->dynamic_select('tag_id', [
+            'label' => esc_html__('Select Category', 'addons-for-elementor-builder'),
+            'options' => 'get_terms_by_tax',
+            'query_slug' => 'post_tag',
+            'default' => '',
+            'condition' => ['taxonomy' => 'tag',]
         ]);
     }
 
@@ -119,13 +141,21 @@ class InternalURL extends Data_Tag
         $type = $settings['type'];
         $url = '';
 
-        if ($type === 'post' && !empty($settings['post_id']))
+        if ($type === 'post' && !empty($settings['post_id'])) {
             $url = get_permalink((int) $settings['post_id']);
-        elseif ($type === 'page' && !empty($settings['page_id']))
+        } elseif ($type === 'page' && !empty($settings['page_id'])) {
             $url = get_permalink((int) $settings['page_id']);
+        } elseif ($type === 'taxonomy') {
+            if ($settings['taxonomy'] === 'cat' && !empty($settings['category_id'])) {
+                $url = get_category_link((int) $settings['category_id']);
+            } else if ($settings['taxonomy'] === 'tag' && !empty($settings['tag_id'])) {
+                $url = get_tag_link((int) $settings['tag_id']);
+            }
+        }
 
-        if (!is_wp_error($url))
+        if (!is_wp_error($url)) {
             return $url;
+        }
 
         return '';
     }

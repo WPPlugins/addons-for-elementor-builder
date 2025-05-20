@@ -1,15 +1,15 @@
 === Vertex Addons for Elementor ===
 Contributors: webilia
-Donate link: https://webilia.com/
+Donate link: https://vertexaddons.com/
 Tags: elementor, elementor page builder, elementor addons, elementor widget, elementor extensions
 Requires at least: 4.0.0
 Requires PHP: 7.2
 Tested up to: 6.7
-Stable tag: 1.4.0
+Stable tag: 1.5.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
-An elementor addon designed to enhance your Elementor page-building experience like never before.
+Enhance your Elementor experience with Vertex Addons — a powerful and lightweight collection of creative Elementor widgets and extensions. Designed for speed and flexibility, Vertex Addons helps you build stunning, professional websites without writing a single line of code. Perfect for designers, developers, and agencies looking for high-quality Elementor addons.
 
 == Description ==
 
@@ -22,7 +22,7 @@ Vertex Addons For Elementor Builder is designed to enhance your page-building ex
 
 == Key Features ==
 
-*  +38 Essential Free Widgets: A comprehensive collection of versatile and customizable widgets, including News Ticker, Testimonial Carousel, Countdown, and more.
+*  +43 Essential Free Widgets: A comprehensive collection of versatile and customizable widgets, including News Ticker, Testimonial Carousel, Countdown, and more.
 *  Custom Extensions: Extend Elementor's capabilities with advanced features like Wrapper Link, Scroll to Top, Sticky and Custom CSS/JS.
 *  Responsive & User-Friendly: Ensure that your website looks great on all devices with fully responsive designs.
 *  Lightweight & Fast: Built with performance in mind, Vertex Addons ensures your website stays fast without unnecessary bloat.
@@ -47,9 +47,11 @@ Author Box Widget
 Breadcrumb Widget
 Comments Form Widget
 Countdown Widget
+Creative Button Widget
 Dynamic Archive Posts Widget
 Dynamic Grid/Carousel Widget
 Fancy Text Widget
+Flip Box Widget
 Form Builder Widget
 Hotspot Widget
 Login, Register Widget
@@ -64,6 +66,7 @@ Post Content Widget
 Post Date Widget
 Post Excerpt Widget
 Post Featured Image Widget
+Post Navigation Widget
 Post Terms Widget
 Post Time Widget
 Post Title Widget
@@ -71,8 +74,10 @@ Price Box Widget
 Search Input Widget
 Site Logo Widget
 Site Title Widget
+Slides Widget
 Sound Player Widget
 Tabs Widget
+Team Member Carousel Widget
 Template Widget
 Testimonial Carousel Widget
 Timeline Widget
@@ -80,9 +85,12 @@ Timeline Widget
 == Free Extensions ==
 
 *  Custom CSS/JS: Easily add custom CSS or JavaScript to extend functionality.
-*  Wrapper Link: Wrap entire sections or widgets in clickable links.
+*  Preloader: Add a customizable preloading animation to improve user experience while the page is loading.
+*  Ripple Effects: Apply a ripple effect on clicks to enhance interactivity and give a modern, dynamic feel.
 *  Scroll to Top: Add a smooth scroll-to-top button to improve user experience.
 *  Sticky: Create eye-catching sticky element effects.
+*  Visibility Controls: Show or hide elements conditionally based on user role, login status, and more, to create dynamic and personalized content.
+*  Wrapper Link: Wrap entire sections or widgets in clickable links.
 
 == Free Other Features ==
 
@@ -112,19 +120,49 @@ If you run into any issues, please don't hesitate to reach out to our [support t
 Want to dive deeper into how each widget works? Check out [Vertex documentation](https://webilia.com/docs/vertex/?utm_source=vertex+on+wordpress&utm_medium=text&utm_campaign=Wordpress+repository&utm_term=vertex+documentation) to learn about every feature and customization option available in the Vertex Addons.
 
 == Installation ==
-*  Upload the vertex-addons.zip file to the /wp-content/plugins/ directory, or install the plugin through the WordPress Plugins screen directly.
-*  Activate the plugin through the ‘Plugins’ screen in WordPress.
-*  Navigate to Elementor > Vertex Addons to explore all widgets.
+Follow these steps to install **Vertex Addons for Elementor** on your WordPress website:
+
+**✅ Method 1: Install via WordPress Dashboard**
+
+1. Log in to your **WordPress admin dashboard**.
+2. Navigate to **Plugins > Add New**.
+3. In the search field, type **"Vertex Addons for Elementor"**.
+4. Click the **Install Now** button next to the plugin.
+5. Once the installation is complete, click **Activate**.
+
+**✅ Method 2: Upload the Plugin Manually**
+
+1. Download the **Vertex Addons for Elementor** `.zip` file from this page.
+2. Log in to your **WordPress admin dashboard**.
+3. Go to **Plugins > Add New > Upload Plugin**.
+4. Click **Choose File**, select the downloaded `.zip` file, and click **Install Now**.
+5. After installation, click **Activate Plugin**.
+
+**What’s Next?**
+
+- After activation, a new **"Vertex Addons"** menu will appear in your dashboard.
+- Start using our powerful **widgets** and **extensions** with Elementor.
 
 == Frequently Asked Questions ==
+
 = Is Vertex Addons compatible with Elementor Pro? =
-Yes, Vertex works seamlessly with both Elementor Free and Pro versions.
+Yes, Vertex Addons works perfectly with both **Elementor Free** and **Elementor Pro**. You can take full advantage of its widgets and extensions regardless of which version you're using.
 
 = How can I get support? =
-You can reach our support team at Vertex Support or check our documentation for help.
+You can contact our support team through the [Vertex Support](https://vertexaddons.com/support/) page.
 
 = Can I use these widgets with other page builders? =
-Currently, Vertex Addons is designed for Elementor, but we plan to expand to other page builders in the future.
+No, Vertex Addons is currently built specifically for **Elementor** and is not compatible with other page builders like WPBakery or Beaver Builder. Support for other builders may be considered in the future.
+
+= Will Vertex Addons slow down my website? =
+Not at all. Vertex Addons is built with performance in mind. Only the widgets you use are loaded, ensuring your site stays fast and lightweight.
+
+= Do I need coding skills to use Vertex Addons? =
+No coding is required! All widgets and features are fully customizable through the **Elementor interface** with simple drag-and-drop controls.
+
+= Can I use Vertex Addons on multiple websites? =
+Yes, the free version can be used on unlimited websites. If you're using a premium version, please refer to the license terms on our website.
+
 
 == Screenshots ==
 
@@ -136,6 +174,28 @@ Currently, Vertex Addons is designed for Elementor, but we plan to expand to oth
 6. Wrapper Link
 
 == Changelog ==
+
+= 1.5.0 =
+* Added : Creative Button Widget
+* Added : Post Navigation Widget
+* Added : Flip Box Widget
+* Added : Team Member Carousel Widget
+* Added : Slides Widget
+* Added : Ripple Effects Extension
+* Added : Preloader Extension
+* Added : Visibility Controls Extension
+* Improved : Adding live search and Ajax functionality to the Search Widget
+* Improved : Adding the layout animation feature to the Dynamic Grid/Carousel Widget
+* Improved : Adding the irregular grid feature for the 2-column layout to the Dynamic Grid/Carousel Widget
+* Improved : Adding the 'Stay in Column' feature to the Sticky Extension
+* Improved : Adding the feature to display pages related to each demo in the Templates Kit section
+* Fixed : Fixing some issues in the Login, Register Widget
+* Fixed : Fixing some issues in the Form Builder Widget
+* Fixed : Fixing some issues in the Advanced Menus Widget
+* Fixed : Fixing some issues in the Maps Widget
+* Fixed : Fixing some issues in the Testimonial Carousel Widget
+* Fixed : Fixing some issues in the CountDown Widget
+* Fixed : Fixing some issues in the Custom CSS Extension
 
 = 1.4.0 =
 * Added : Templates Kit Demo Importer

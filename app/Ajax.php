@@ -5,6 +5,7 @@ namespace AFEB;
 use AFEB\Modules\WPImport\WPImport;
 use AFEB\PostTypes\Builder;
 use AFEB\PostTypes\Popup;
+use AFEB\Widgets\SearchForm\Helper as Search_Form_Helper;
 use Elementor\Core\Kits\Manager;
 use Elementor\Icons_Manager;
 use Elementor\Plugin;
@@ -50,6 +51,8 @@ class Ajax extends Base
         add_action('wp_ajax_afeb_activate_required_plugins', [$this, 'activate_required_plugins']);
         add_action('wp_ajax_afeb_import_templates_kit', [$this, 'import_templates_kit']);
         add_action('wp_ajax_afeb_import_settings', [$this, 'import_settings']);
+        add_action('wp_ajax_afeb_search_form_live_results', [$this, 'search_form_live_results']);
+        add_action('wp_ajax_nopriv_afeb_search_form_live_results', [$this, 'search_form_live_results']);
     }
 
     /**
@@ -141,7 +144,7 @@ class Ajax extends Base
                 update_post_meta($id, '_elementor_page_settings', $page_settings);
 
             wp_send_json_success([
-                'redirect' => Plugin::$instance->documents->get($id)->get_edit_url(),
+                'redirect' => Plugin::instance()->documents->get($id)->get_edit_url(),
                 'message' => esc_html__('The new template has been created', 'addons-for-elementor-builder')
             ]);
         }
@@ -456,5 +459,47 @@ class Ajax extends Base
 
         set_time_limit($time_limit);
         wp_send_json_error(['message' => $error]);
+    }
+
+    /**
+     * Live results output for Search Form widget
+     *
+     * @since 1.5.0
+     */
+    public function search_form_live_results()
+    {
+        check_ajax_referer('afeb_ajax_nonce', 'nonce');
+
+        $template_id = !empty($_POST['data']['template_id']) ? intval($_POST['data']['template_id']) : -1;
+
+        if ($template_id !== -1) {
+            $post_type = !empty($_POST['data']['post_type']) ? sanitize_text_field($_POST['data']['post_type']) : '';
+            $number_of_items = !empty($_POST['data']['number_of_items']) ? intval($_POST['data']['number_of_items']) : 5;
+            $orderby = !empty($_POST['data']['orderby']) ? sanitize_text_field($_POST['data']['orderby']) : '';
+            $order = !empty($_POST['data']['order']) ? sanitize_text_field($_POST['data']['order']) : '';
+            $s = !empty($_POST['data']['s']) ? sanitize_text_field($_POST['data']['s']) : '';
+
+            $settings = [
+                'template_id' => $template_id,
+                'post_type' => $post_type,
+                'number_of_items' => $number_of_items,
+                'orderby' => $orderby,
+                'order' => $order,
+                's' => $s,
+            ];
+
+            $helper = new Search_Form_Helper();
+            $query = $helper->get_query($settings);
+            $is_content = $helper->dynamic_loop_item($template_id, $query->posts);
+
+            if (!$is_content) {
+                echo -1;
+            }
+
+            exit;
+        }
+
+        echo -1;
+        exit;
     }
 }

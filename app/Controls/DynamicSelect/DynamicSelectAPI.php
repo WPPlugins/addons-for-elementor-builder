@@ -105,6 +105,41 @@ class DynamicSelectAPI
 		return ['results' => $options];
 	}
 
+	public function get_terms($request): array
+	{
+		if (!current_user_can('edit_posts')) {
+			return [];
+		}
+
+		$output = $args = [];
+		if (isset($request['s'])) {
+			$args['name__like'] = sanitize_text_field($request['s']);
+		}
+
+		foreach (get_terms($args) as $term) {
+			if (!empty($term->term_id)) {
+
+				$taxonomy = '';
+				if (!empty($term->taxonomy)) {
+
+					if (in_array($term->taxonomy, ['nav_menu', 'wp_theme', 'elementor_library_type'])) {
+						continue;
+					}
+
+					$taxonomy = ucwords(str_replace('_', ' ', $term->taxonomy)) . ': ';
+				}
+
+				$term_name = !empty($term->name) ? ucwords(str_replace('-', ' ', $term->name)) : '';
+				$output[] = [
+					'id' => $term->term_id . '_____' . $term->taxonomy,
+					'text' => $taxonomy . $term_name,
+				];
+			}
+		}
+
+		return ['results' => $output];
+	}
+
 	public function get_terms_by_tax($request): array
 	{
 		if (!current_user_can('edit_posts'))
@@ -114,8 +149,9 @@ class DynamicSelectAPI
 			sanitize_text_field($request['query_slug']) : '';
 		$args = ['def_item' => 'non'];
 
-		if (isset($request['s']))
-			$args['s'] = sanitize_text_field($request['s']);
+		if (isset($request['s'])) {
+			$args['name__like'] = sanitize_text_field($request['s']);
+		}
 
 		$options = $this->get_options(Helper::get_terms_by_tax($slug, $args));
 
@@ -134,8 +170,10 @@ class DynamicSelectAPI
 		$args = ['def_item' => 'non'];
 		$options = Helper::get_post_types($exclude, $args);
 
-		if (isset($request['s']))
+		if (isset($request['s'])) {
 			$options = preg_grep("/.*?{$request['s']}.*?/i", $options);
+		}
+
 
 		$options = $this->get_options($options);
 

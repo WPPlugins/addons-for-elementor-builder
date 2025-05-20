@@ -95,6 +95,28 @@ class ArchiveTitle extends Base_Tag
     }
 
     /**
+     * Render taxonomy content by key
+     *
+     * @since 1.3.0
+     */
+    private function render_taxonomy_content_by_key(string $key = 'name'): void
+    {
+        global $wp_query;
+
+        if (!isset($wp_query->loop_term) || !is_object($wp_query->loop_term)) {
+            return;
+        }
+
+        $content = '';
+
+        if (isset($wp_query->loop_term->$key)) {
+            $content = $wp_query->loop_term->$key;
+        }
+
+        echo wp_kses_post($content);
+    }
+
+    /**
      * Render ArchiveTitle tag output on the frontend
      *
      * @since 1.3.0
@@ -120,5 +142,10 @@ class ArchiveTitle extends Base_Tag
         $title = Helper::get_page_title($include_context);
 
         echo wp_kses_post($title);
+    }
+
+    private function render_loop_taxonomy()
+    {
+        $this->render_taxonomy_content_by_key('name');
     }
 }

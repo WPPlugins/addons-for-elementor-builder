@@ -1,10 +1,20 @@
 (function ($, elementor) {
 	'use strict';
-	let afeb_widgetAdvancedMenus = function ($scope, $) {
+
+	let afeb_widget_advanced_menus = function ($scope, $) {
 
 		let init = function ($scope, $) {
+
 			let advanced_menu = $scope.find('.afeb-advanced-menu');
 			if (!advanced_menu.length) return;
+
+			$scope.find('.afeb-advanced-menu-main,' +
+				'.afeb-advanced-menu-toggle,' +
+				'.afeb-advanced-menu-toggle-dropdown').css({
+					'opacity': '1',
+					'position': 'unset',
+					'z-index': 'unset'
+				});
 
 			advanced_menu.each(function () {
 				let classes = ($(this).attr('class').replaceAll('afeb-advanced-menu', '')) + '';
@@ -60,7 +70,7 @@
 	};
 
 	jQuery(window).on('elementor/frontend/init', function () {
-		elementorFrontend.hooks.addAction('frontend/element_ready/afeb_advanced_menus.default', afeb_widgetAdvancedMenus);
+		elementorFrontend.hooks.addAction('frontend/element_ready/afeb_advanced_menus.default', afeb_widget_advanced_menus);
 	});
 
 }(jQuery, window.elementorFrontend));

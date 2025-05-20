@@ -31,7 +31,19 @@ class Extensions extends Base
      */
     public function init()
     {
-        $this->register_extensions();
+        $this->actions();
+    }
+
+    /**
+     * Extensions Class Actions
+     * 
+     * @since 1.4.0
+     */
+    public function actions()
+    {
+        add_action('init', function () {
+            $this->register_extensions();
+        });
     }
 
     /**
@@ -44,16 +56,29 @@ class Extensions extends Base
     public function extensions()
     {
         return apply_filters('afeb/extensions/list', [
-            'Custom_Cssjs' => [
-                'title' => esc_html__('Custom CSS/JS', 'addons-for-elementor-builder'),
-                'status' => 1
-            ],
             'Wrapper_Link' => [
                 'title' => esc_html__('Wrapper Link', 'addons-for-elementor-builder'),
                 'status' => 1
             ],
             'Sticky' => [
                 'title' => esc_html__('Sticky', 'addons-for-elementor-builder'),
+                'status' => 1
+            ],
+            'Ripple_Effects' => [
+                'title' => esc_html__('Ripple Effects', 'addons-for-elementor-builder'),
+                'status' => 1
+            ],
+            'Visibility_Controls' => [
+                'title' => esc_html__('Visibility Controls', 'addons-for-elementor-builder'),
+                'status' => 1,
+                'nsp' => 1
+            ],
+            'Preloader' => [
+                'title' => esc_html__('Preloader', 'addons-for-elementor-builder'),
+                'status' => 1
+            ],
+            'Custom_Cssjs' => [
+                'title' => esc_html__('Custom CSS/JS', 'addons-for-elementor-builder'),
                 'status' => 1
             ],
             'Going_Up' => [
@@ -69,14 +94,33 @@ class Extensions extends Base
      * @since 1.0.3
      * 
      */
-    public function register_extensions()
+    public function register_extensions($name_space = '')
     {
         $extensions = array_replace_recursive($this->extensions(), get_option('afeb-extensions-status', []));
         foreach ($extensions as $extension_key => $extension) {
             if (isset($extension['status']) && $extension['status'] == 1) {
-                $prefix = !isset($extension['pro']) ? '\AFEB\Extensions\\' : '\AFEB\PRO\Extensions\\';
-                $extension_key = $prefix . str_replace('_', '', $extension_key);
-                if (class_exists($extension_key)) new $extension_key();
+
+                if (isset($extension['nsp']) && trim($extension['nsp'])) {
+                    if ($extension['nsp'] == 1) {
+                        $extension_key = str_replace('_', '', $extension_key) . '\\' . $extension_key;
+                    } else {
+                        $extension_key = trim($extension['nsp']) . '\\' . $extension_key;
+                    }
+                } elseif (trim($name_space)) {
+                    $extension_key = $name_space . '\\' . $extension_key;
+                }
+
+                $pro_init = '\AFEB\PRO\Extensions\\' . str_replace('_', '', $extension_key);
+
+                if (class_exists($pro_init)) {
+                    new $pro_init();
+                } else {
+                    $lite_init = '\AFEB\Extensions\\' . str_replace('_', '', $extension_key);
+
+                    if (class_exists($lite_init)) {
+                        new $lite_init();
+                    }
+                }
             }
         }
         do_action('afeb/extensions/after_register_extensions');

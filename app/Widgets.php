@@ -128,6 +128,10 @@ class Widgets extends Base
                 'title' => esc_html__('CountDown', 'addons-for-elementor-builder'),
                 'status' => 1
             ],
+            'Creative_Button' => [
+                'title' => esc_html__('Creative Button', 'addons-for-elementor-builder'),
+                'status' => 1
+            ],
             'Data_Table' => [
                 'title' => esc_html__('Data Table', 'addons-for-elementor-builder'),
                 'status' => 1
@@ -141,10 +145,14 @@ class Widgets extends Base
                 'title' => esc_html__('Fancy Text', 'addons-for-elementor-builder'),
                 'status' => 1
             ],
+            'Flip_Box' => [
+                'title' => esc_html__('Flip Box', 'addons-for-elementor-builder'),
+                'status' => 1
+            ],
             'Form_Builder' => [
                 'title' => esc_html__('Form Builder', 'addons-for-elementor-builder'),
                 'status' => 1,
-                'nsp' => 1
+                'nsp' => 1,
             ],
             'Hotspot' => [
                 'title' => esc_html__('Hotspot', 'addons-for-elementor-builder'),
@@ -191,15 +199,24 @@ class Widgets extends Base
                 'status' => 1
             ],
             'Search_Form' => [
-                'title' => esc_html__('Search Form', 'addons-for-elementor-builder'),
-                'status' => 1
+                'title' => esc_html__('Search Form (AJAX)', 'addons-for-elementor-builder'),
+                'status' => 1,
+                'nsp' => 1
             ],
             'Site_Logo' => [
                 'title' => esc_html__('Site Logo', 'addons-for-elementor-builder'),
                 'status' => 1
             ],
+            'Slides' => [
+                'title' => esc_html__('Slides', 'addons-for-elementor-builder'),
+                'status' => 1
+            ],
             'Tabs' => [
                 'title' => esc_html__('Tabs', 'addons-for-elementor-builder'),
+                'status' => 1
+            ],
+            'TeamMember_Carousel' => [
+                'title' => esc_html__('Team Member Carousel', 'addons-for-elementor-builder'),
                 'status' => 1
             ],
             'Template' => [
@@ -229,58 +246,33 @@ class Widgets extends Base
     public function template_builder_widgets()
     {
         return [
-            'Site_Title' => [
-                'title' => esc_html__('Site Title', 'addons-for-elementor-builder'),
-                'status' => 1,
-                'categories' => 'header_footer',
-            ],
-            'Page_Title' => [
-                'title' => esc_html__('Page Title', 'addons-for-elementor-builder'),
-                'status' => 1,
-                'categories' => 'header_footer',
-            ],
             'Archive_Title' => [
                 'title' => esc_html__('Archive Title', 'addons-for-elementor-builder'),
                 'status' => 1,
                 'categories' => 'archive, dynamic-loop-item',
+            ],
+            'Author_Box' => [
+                'title' => esc_html__('Author Box', 'addons-for-elementor-builder'),
+                'status' => 1,
+                'categories' => 'archive, dynamic-loop-item, single',
+            ],
+            'Comments_Form' => [
+                'title' => esc_html__('Comments Form', 'addons-for-elementor-builder'),
+                'status' => 1,
+                'categories' => 'single',
             ],
             'Dynamic_Archive_Posts' => [
                 'title' => esc_html__('Dynamic Archive Posts', 'addons-for-elementor-builder'),
                 'status' => 1,
                 'categories' => 'archive',
             ],
-            'Post_Title' => [
-                'title' => esc_html__('Post Title', 'addons-for-elementor-builder'),
+            'Page_Title' => [
+                'title' => esc_html__('Page Title', 'addons-for-elementor-builder'),
                 'status' => 1,
-                'categories' => 'dynamic-loop-item, single',
+                'categories' => 'header_footer',
             ],
             'Post_Excerpt' => [
                 'title' => esc_html__('Post Excerpt', 'addons-for-elementor-builder'),
-                'status' => 1,
-                'categories' => 'dynamic-loop-item, single',
-            ],
-            'Post_Content' => [
-                'title' => esc_html__('Post Content', 'addons-for-elementor-builder'),
-                'status' => 1,
-                'categories' => 'dynamic-loop-item, single',
-            ],
-            'Post_Featured_Image' => [
-                'title' => esc_html__('Featured Image', 'addons-for-elementor-builder'),
-                'status' => 1,
-                'categories' => 'dynamic-loop-item, single',
-            ],
-            'Post_Date' => [
-                'title' => esc_html__('Post Date', 'addons-for-elementor-builder'),
-                'status' => 1,
-                'categories' => 'dynamic-loop-item, single',
-            ],
-            'Post_Time' => [
-                'title' => esc_html__('Post Time', 'addons-for-elementor-builder'),
-                'status' => 1,
-                'categories' => 'dynamic-loop-item, single',
-            ],
-            'Post_Terms' => [
-                'title' => esc_html__('Post Terms', 'addons-for-elementor-builder'),
                 'status' => 1,
                 'categories' => 'dynamic-loop-item, single',
             ],
@@ -289,15 +281,45 @@ class Widgets extends Base
                 'status' => 1,
                 'categories' => 'dynamic-loop-item, single',
             ],
-            'Comments_Form' => [
-                'title' => esc_html__('Comments Form', 'addons-for-elementor-builder'),
+            'Post_Content' => [
+                'title' => esc_html__('Post Content', 'addons-for-elementor-builder'),
+                'status' => 1,
+                'categories' => 'dynamic-loop-item, single',
+            ],
+            'Post_Date' => [
+                'title' => esc_html__('Post Date', 'addons-for-elementor-builder'),
+                'status' => 1,
+                'categories' => 'dynamic-loop-item, single',
+            ],
+            'Post_Featured_Image' => [
+                'title' => esc_html__('Featured Image', 'addons-for-elementor-builder'),
+                'status' => 1,
+                'categories' => 'dynamic-loop-item, single',
+            ],
+            'Post_Navigation' => [
+                'title' => esc_html__('Post Navigation', 'addons-for-elementor-builder'),
                 'status' => 1,
                 'categories' => 'single',
             ],
-            'Author_Box' => [
-                'title' => esc_html__('Author Box', 'addons-for-elementor-builder'),
+            'Post_Terms' => [
+                'title' => esc_html__('Post Terms', 'addons-for-elementor-builder'),
                 'status' => 1,
-                'categories' => 'archive, dynamic-loop-item, single',
+                'categories' => 'dynamic-loop-item, single',
+            ],
+            'Post_Title' => [
+                'title' => esc_html__('Post Title', 'addons-for-elementor-builder'),
+                'status' => 1,
+                'categories' => 'dynamic-loop-item, single',
+            ],
+            'Post_Time' => [
+                'title' => esc_html__('Post Time', 'addons-for-elementor-builder'),
+                'status' => 1,
+                'categories' => 'dynamic-loop-item, single',
+            ],
+            'Site_Title' => [
+                'title' => esc_html__('Site Title', 'addons-for-elementor-builder'),
+                'status' => 1,
+                'categories' => 'header_footer',
             ],
         ];
     }
@@ -455,15 +477,26 @@ class Widgets extends Base
             if (isset($widget['status']) && $widget['status'] == 1) {
 
                 if (isset($widget['nsp']) && trim($widget['nsp'])) {
-                    if ($widget['nsp'] == 1) $widget_key = str_replace('_', (!isset($widget['pro']) ? '' : '\\'), $widget_key) . '\\' . $widget_key;
-                    else $widget_key = trim($widget['nsp']) . '\\' . $widget_key;
+                    if ($widget['nsp'] == 1) {
+                        $widget_key = str_replace('_', '', $widget_key) . '\\' . $widget_key;
+                    } else {
+                        $widget_key = trim($widget['nsp']) . '\\' . $widget_key;
+                    }
                 } elseif (trim($name_space)) {
                     $widget_key = $name_space . '\\' . $widget_key;
                 }
 
-                $prefix = !isset($widget['pro']) ? '\AFEB\Widgets\\' : '\AFEB\PRO\Widgets\\';
-                $widget_key = $prefix . str_replace('_', '', $widget_key);
-                if (class_exists($widget_key)) $widgets_manager->register(new $widget_key());
+                $pro_init = '\AFEB\PRO\Widgets\\' . str_replace('_', '', $widget_key);
+
+                if (class_exists($pro_init)) {
+                    $widgets_manager->register(new $pro_init());
+                } else {
+                    $lite_init = '\AFEB\Widgets\\' . str_replace('_', '', $widget_key);
+
+                    if (class_exists($lite_init)) {
+                        $widgets_manager->register(new $lite_init());
+                    }
+                }
             }
         }
     }
@@ -626,16 +659,16 @@ class Widgets extends Base
     public static function get_templates($type = null, $options = [])
     {
         $args = [
-            'post_type'         => 'elementor_library',
-            'posts_per_page'     => -1,
+            'post_type' => 'elementor_library',
+            'posts_per_page' => -1,
         ];
 
         if ($type) {
             $args['tax_query'] = [
                 [
-                    'taxonomy'     => 'elementor_library_type',
-                    'field'     => 'slug',
-                    'terms'     => $type
+                    'taxonomy' => 'elementor_library_type',
+                    'field' => 'slug',
+                    'terms' => $type
                 ]
             ];
         }
@@ -681,6 +714,29 @@ class Widgets extends Base
     }
 
     /**
+     * Render widget settings
+     *
+     * @since 1.5.0
+     *
+     * @param array $settings
+     * @param array $keys
+     *
+     * @return array
+     */
+    public static function render_settings(array $settings = [], array $keys = [])
+    {
+        $render_settings = [];
+
+        foreach ($keys as $i => $value) {
+            if (isset($settings[$value])) {
+                $render_settings[$value] = $settings[$value];
+            }
+        }
+
+        return $render_settings;
+    }
+
+    /**
      * Get the settings of an Elementor widget
      *
      * @since 1.0.0
@@ -692,7 +748,7 @@ class Widgets extends Base
      */
     public static function get_widget_settings($page_id, $widget_id)
     {
-        $document = Plugin::$instance->documents->get($page_id);
+        $document = Plugin::instance()->documents->get($page_id);
         $settings = [];
         if ($document) {
             $elements = Plugin::instance()->documents->get($page_id)->get_elements_data();
@@ -700,11 +756,24 @@ class Widgets extends Base
 
             if (!empty($widget_data)) {
                 $widget = Plugin::instance()->elements_manager->create_element_instance($widget_data);
-                if ($widget)
+                if ($widget) {
                     $settings = $widget->get_settings_for_display();
+                }
             }
         }
 
         return $settings;
+    }
+
+    public static function get_widget_preview_settings($page_id, $widget_id)
+    {
+        $settings = get_post_meta($page_id, '_elementor_settings_for_preview_' . $widget_id, true);
+        return is_array($settings) ? $settings : [];
+    }
+
+    public static function get_widget_editor_settings($page_id, $widget_id)
+    {
+        $settings = get_post_meta($page_id, '_elementor_settings_for_editor_' . $widget_id, true);
+        return is_array($settings) ? $settings : [];
     }
 }

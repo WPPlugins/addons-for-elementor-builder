@@ -37,6 +37,7 @@ class Helper
             'aria-expanded' => 'false',
             'class' => 'afeb-advanced-menu-toggle',
             'role' => 'button',
+            'style' => 'opacity: 0;position: fixed;z-index: -99999',
             'tabindex' => '0',
         ]);
 ?>

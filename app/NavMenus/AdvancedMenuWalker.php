@@ -40,7 +40,14 @@ class AdvancedMenuWalker extends  Walker_Nav_Menu
         $base = basename($url);
 
         if (!Helper::contains($url, '/#') && is_page_template()) {
-            if (in_array('current-menu-ancestor', $classes) || in_array('current-menu-item', $classes) || (in_array('current_page_parent', $classes) && get_post_type() === 'post')) $classes[] = 'afeb-advanced-menu-item-active';
+            if (
+                in_array('current-menu-ancestor', $classes) ||
+                in_array('current-menu-item', $classes) ||
+                (in_array('current_page_parent', $classes) && get_post_type() === 'post')
+            ) {
+                $classes[] = 'afeb-advanced-menu-item-active';
+            }
+
 
             $ptype = get_post_type_object(get_post_type(get_the_ID()));
             if (!empty($ptype)) {

@@ -2,6 +2,7 @@
 
 namespace AFEB\Documents;
 
+use AFEB\Assets;
 use AFEB\Controls\Helper as CHelper;
 use AFEB\Helper;
 use AFEB\PostTypes\Builder as Builder_PostType;
@@ -27,6 +28,11 @@ class Builder extends Document
     const BUILDER_DOCUMENT = 'afeb-builder';
 
     /**
+     * @var Assets
+     */
+    private $assets;
+
+    /**
      * @var CHelper
      */
     private $controls;
@@ -44,8 +50,13 @@ class Builder extends Document
     public function __construct($data = [], $args = [])
     {
         parent::__construct($data, $args);
+        $this->assets = new Assets();
         $this->controls = new CHelper($this);
         $this->widgets = new Widgets();
+
+        if (Helper::is_edit_mode()) {
+            $this->assets->editor_template_builder_style();
+        }
 
         add_action('elementor/widgets/register', function ($widgets_manager) {
             $options = get_option('afeb-widgets-status', []);
@@ -295,15 +306,8 @@ class Builder extends Document
 
                     $this->controls->slider('preview_width', [
                         'label' => esc_html__('Preview Width (vw)', 'addons-for-elementor-builder'),
-                        'range' => [
-                            'px' => [
-                                'min' => 25,
-                                'max' => 100,
-                            ],
-                        ],
-                        'selectors' => [
-                            '{{WRAPPER}} .afeb-dynamic-loop-item-container' => 'width: {{SIZE}}vw',
-                        ],
+                        'range' => ['px' => ['min' => 25, 'max' => 100,],],
+                        'selectors' => ['{{WRAPPER}} .afeb-dynamic-loop-item-container' => 'width: {{SIZE}}vw',],
                         'separator' => 'before',
                     ]);
 

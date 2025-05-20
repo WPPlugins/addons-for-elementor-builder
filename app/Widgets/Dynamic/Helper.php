@@ -3,6 +3,7 @@
 namespace AFEB\Widgets\Dynamic;
 
 use AFEB\Helper as AFEBHelper;
+use DOMDocument;
 use Elementor\Plugin;
 use WP_Query;
 
@@ -97,7 +98,7 @@ class Helper
             $carousel_data = $context->get_render_attribute_string('dynamic_carousel');
         }
 
-        echo '<div class="afeb-dynamic-grid-carousel-items"' . $carousel_data . '>';
+        echo '<div class="afeb-dynamic-grid-carousel-items targets"' . $carousel_data . '>';
         $is_content = $this->dynamic_loop_item($document_id, $query->posts);
 
         if ($is_content === false) {
@@ -108,7 +109,7 @@ class Helper
 
         echo '</div>';
 
-        if (!empty($settings['dgrd_pge'])) {
+        if (!empty($settings['dgrd_pge']) && (strpos($settings['dgrd_pge'], 'load_on_click') === false)) {
 
             echo '<div class="afeb-dynamic-grid-pagination">';
 
@@ -128,8 +129,9 @@ class Helper
                 $current = isset($GLOBALS['wp_query']->query['paged']) ?
                     $GLOBALS['wp_query']->query['paged'] : 1;
 
-                if ($settings['dgrd_pge'] == 'numbers')
+                if ($settings['dgrd_pge'] == 'numbers') {
                     $prev_lbl = $nxt_lbl = '';
+                }
 
                 $mid_size = empty($settings['dgrd_pge_shrtn']) ? 99999 : 2;
 
@@ -183,7 +185,7 @@ class Helper
                 if (!empty($settings['dgrd_cat_include'])) {
 
                     $term = is_array($settings['dgrd_cat_include']) ?
-                        $settings['dgrd_cat_include'] : explode(',', str_replace(', ', ',', $settings['dgrd_cat_include'],));
+                        $settings['dgrd_cat_include'] : explode(',', str_replace(', ', ',', $settings['dgrd_cat_include']));
                     $term = map_deep($term, 'intval');
                     $tax_query[] = [
                         'taxonomy' => 'category',
@@ -195,7 +197,7 @@ class Helper
                 if (!empty($settings['dgrd_cat_exclude'])) {
 
                     $term = is_array($settings['dgrd_cat_exclude']) ?
-                        $settings['dgrd_cat_exclude'] : explode(',', str_replace(', ', ',', $settings['dgrd_cat_exclude'],));
+                        $settings['dgrd_cat_exclude'] : explode(',', str_replace(', ', ',', $settings['dgrd_cat_exclude']));
                     $term = map_deep($term, 'intval');
                     $tax_query[] = [
                         'taxonomy' => 'category',
@@ -208,7 +210,7 @@ class Helper
                 if (!empty($settings['dgrd_tag_include'])) {
 
                     $term = is_array($settings['dgrd_tag_include']) ?
-                        $settings['dgrd_tag_include'] : explode(',', str_replace(', ', ',', $settings['dgrd_tag_include'],));
+                        $settings['dgrd_tag_include'] : explode(',', str_replace(', ', ',', $settings['dgrd_tag_include']));
                     $term = map_deep($term, 'intval');
                     $tax_query[] = [
                         'taxonomy' => 'post_tag',
@@ -220,7 +222,7 @@ class Helper
                 if (!empty($settings['dgrd_tag_exclude'])) {
 
                     $term = is_array($settings['dgrd_tag_exclude']) ?
-                        $settings['dgrd_tag_exclude'] : explode(',', str_replace(', ', ',', $settings['dgrd_tag_exclude'],));
+                        $settings['dgrd_tag_exclude'] : explode(',', str_replace(', ', ',', $settings['dgrd_tag_exclude']));
                     $term = map_deep($term, 'intval');
                     $tax_query[] = [
                         'taxonomy' => 'post_tag',
@@ -305,6 +307,29 @@ class Helper
         }
 
         $content = Plugin::instance()->frontend->get_builder_content($document_id, true);
+
+        if (!empty($content)) {
+            $dom = new DOMDocument();
+            libxml_use_internal_errors(true);
+            $dom->loadHTML('<?xml encoding="utf-8" ?>' . $content);
+            libxml_clear_errors();
+
+            $divs = $dom->getElementsByTagName('div');
+            if ($divs->length > 0) {
+                $first_div = $divs->item(0);
+                $current_class = $first_div->getAttribute('class');
+                $new_class = implode(' ', get_post_class('afeb-dynamic-grid-carousel-item mix', !empty($item_object->ID) ? intval($item_object->ID) : -1));
+
+                if (!empty($current_class)) {
+                    $first_div->setAttribute('class', esc_attr($current_class) . ' ' . esc_attr($new_class));
+                } else {
+                    $first_div->setAttribute('class', esc_attr($new_class));
+                }
+
+                $content = $dom->saveHTML();
+            }
+        }
+
         return $content;
     }
 }

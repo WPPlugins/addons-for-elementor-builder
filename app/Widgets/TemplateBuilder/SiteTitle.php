@@ -94,7 +94,7 @@ class SiteTitle extends RenderContent
             [
                 'dynamic' => ['default' => Plugin::instance()->dynamic_tags->tag_data_to_tag_text(null, $dynamic_tag_name),],
             ],
-            ['recursive' => true,],
+            ['recursive' => true,]
         );
     }
 

@@ -2,7 +2,7 @@
 
 namespace AFEB\Controls;
 
-use Closure;
+use AFEB\Helper as AFEBHelper;
 use Elementor\Controls_Manager;
 use Elementor\Core\Kits\Documents\Tabs\Global_Colors;
 use Elementor\Core\Kits\Documents\Tabs\Global_Typography;
@@ -64,7 +64,7 @@ class Helper
         $this->widget->add_control($id, $args);
     }
 
-    public function section(string $id, array $args, Closure $callback = null)
+    public function section(string $id, array $args, $callback = null)
     {
         $this->widget->start_controls_section($id, $args);
 
@@ -73,25 +73,25 @@ class Helper
         $this->widget->end_controls_section();
     }
 
-    public function tab_advanced_section(string $id, array $args, Closure $callback = null)
+    public function tab_advanced_section(string $id, array $args, $callback = null)
     {
         $args['tab'] = Controls_Manager::TAB_ADVANCED;
         $this->section($id, $args, $callback);
     }
 
-    public function tab_content_section(string $id, array $args, Closure $callback = null)
+    public function tab_content_section(string $id, array $args, $callback = null)
     {
         $args['tab'] = Controls_Manager::TAB_CONTENT;
         $this->section($id, $args, $callback);
     }
 
-    public function tab_settings_section(string $id, array $args, Closure $callback = null)
+    public function tab_settings_section(string $id, array $args, $callback = null)
     {
         $args['tab'] = Controls_Manager::TAB_SETTINGS;
         $this->section($id, $args, $callback);
     }
 
-    public function tab_style_section(string $id, array $args, Closure $callback = null)
+    public function tab_style_section(string $id, array $args, $callback = null)
     {
         $args['tab'] = Controls_Manager::TAB_STYLE;
         $this->section($id, $args, $callback);
@@ -119,10 +119,18 @@ class Helper
 
     public function select(string $id, array $args)
     {
-        $this->add($id, $this->merge([
+        $default = [
             'type' => Controls_Manager::SELECT,
             'label_block' => false,
-        ], $args));
+        ];
+
+        if (!empty($args['meta_options'])) {
+            $name = str_replace('afeb_', '', $args['meta_options'][0]);
+            $default['options'] = AFEBHelper::fhook($args['meta_options'][1], "afeb/$name/controls/options/$id");
+            unset($args['meta_options']);
+        }
+
+        $this->add($id, $this->merge($default, $args));
     }
 
     public function select2(string $id, array $args)
@@ -174,6 +182,28 @@ class Helper
         ], $args));
     }
 
+    /**
+     * Elementor popover toggle control
+     * 
+     * @since 1.5.0
+     * 
+     * @param string $id
+     * @param array $args
+     * @param object $callback
+     */
+    public function popover_toggle(string $id, array $args, $callback = null)
+    {
+        $this->add($id, $this->merge([
+            'type' => Controls_Manager::POPOVER_TOGGLE,
+        ], $args));
+
+        $this->widget->start_popover();
+
+        isset($callback) && is_callable($callback) && $callback();
+
+        $this->widget->end_popover();
+    }
+
     public function slider(string $id, array $args)
     {
         $this->add($id, $this->merge([
@@ -201,9 +231,6 @@ class Helper
                     'min' => 1,
                     'max' => 100,
                 ],
-            ],
-            'selectors' => [
-                '{{WRAPPER}}' => 'width: {{SIZE}}{{UNIT}};',
             ],
         ], $args));
     }
@@ -349,18 +376,9 @@ class Helper
     public function alignment(string $id, array $args = [])
     {
         $options = [
-            'left' => [
-                'title' => esc_html__('Left', 'addons-for-elementor-builder'),
-                'icon' => 'eicon-text-align-left',
-            ],
-            'center' => [
-                'title' => esc_html__('Center', 'addons-for-elementor-builder'),
-                'icon' => 'eicon-text-align-center',
-            ],
-            'right' => [
-                'title' => esc_html__('Right', 'addons-for-elementor-builder'),
-                'icon' => 'eicon-text-align-right',
-            ],
+            'left' => ['title' => esc_html__('Left', 'addons-for-elementor-builder'), 'icon' => 'eicon-text-align-left',],
+            'center' => ['title' => esc_html__('Center', 'addons-for-elementor-builder'), 'icon' => 'eicon-text-align-center',],
+            'right' => ['title' => esc_html__('Right', 'addons-for-elementor-builder'), 'icon' => 'eicon-text-align-right',],
         ];
 
         if (!empty($args['justify'])) {
@@ -562,6 +580,42 @@ class Helper
         $this->add($id, $this->merge([
             'type' => Controls_Manager::TEXTAREA,
             'rows' => 3,
+            'dynamic' => [
+                'active' => true,
+            ],
+        ], $args));
+    }
+
+    /**
+     * Displays a code editor input field
+     * 
+     * @since 1.5.0
+     * 
+     * @param string $id
+     * @param array $args
+     */
+    public function code(string $id, array $args)
+    {
+        $this->add($id, $this->merge([
+            'type' => Controls_Manager::CODE,
+            'language' => 'css',
+            'render_type' => 'ui',
+        ], $args));
+    }
+
+    /**
+     * Displays a simple WYSIWYG input field
+     * 
+     * @since 1.5.0
+     * 
+     * @param string $id
+     * @param array $args
+     */
+    public function wysiwyg(string $id, array $args)
+    {
+        $this->add($id, $this->merge([
+            'type' => Controls_Manager::WYSIWYG,
+            'label' => esc_html__('Content', 'addons-for-elementor-builder'),
             'dynamic' => [
                 'active' => true,
             ],

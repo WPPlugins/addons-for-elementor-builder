@@ -55,7 +55,7 @@ $system = new System();
 
                 <div class="afeb-changelog-list-box">
                     <div class="afeb-changelog-date">
-                        <?php esc_html_e('March 17, 2025', 'addons-for-elementor-builder'); ?>
+                        <?php esc_html_e('May 19, 2025', 'addons-for-elementor-builder'); ?>
                         <span class="afeb-changelog-version">
                             <?php
                             /* translators: %1$s is replaced with current Plug-in version */
@@ -65,40 +65,43 @@ $system = new System();
                     </div>
                     <ul class="afeb-changelog-list">
                         <li>
-                            <?php esc_html_e('Added : Templates Kit Demo Importer', 'addons-for-elementor-builder'); ?>
+                            <?php esc_html_e('Added : Creative Button Widget', 'addons-for-elementor-builder'); ?>
                         </li>
                         <li>
-                            <?php esc_html_e('Added : Form Builder Widget', 'addons-for-elementor-builder'); ?>
+                            <?php esc_html_e('Added : Post Navigation Widget', 'addons-for-elementor-builder'); ?>
                         </li>
                         <li>
-                            <?php esc_html_e('Added : Dynamic Internal Links', 'addons-for-elementor-builder'); ?>
+                            <?php esc_html_e('Added : Flip Box Widget', 'addons-for-elementor-builder'); ?>
                         </li>
                         <li>
-                            <?php esc_html_e('Added : FAQ schema for Accordion Widget', 'addons-for-elementor-builder'); ?>
+                            <?php esc_html_e('Added : Team Member Carousel Widget', 'addons-for-elementor-builder'); ?>
                         </li>
                         <li>
-                            <?php esc_html_e('Added : Sticky Element Extension', 'addons-for-elementor-builder'); ?>
+                            <?php esc_html_e('Added : Slides Widget', 'addons-for-elementor-builder'); ?>
                         </li>
                         <li>
-                            <?php esc_html_e('Improved : Dynamic Grid/Carousel Widget Query', 'addons-for-elementor-builder'); ?>
+                            <?php esc_html_e('Added : Ripple Effects Extension', 'addons-for-elementor-builder'); ?>
                         </li>
                         <li>
-                            <?php esc_html_e('Improved : Improving the Breadcrumb Widget for WooCommerce', 'addons-for-elementor-builder'); ?>
+                            <?php esc_html_e('Added : Preloader Extension', 'addons-for-elementor-builder'); ?>
                         </li>
                         <li>
-                            <?php esc_html_e('Improved : Rewriting the structure of template builder widgets', 'addons-for-elementor-builder'); ?>
+                            <?php esc_html_e('Added : Visibility Controls Extension', 'addons-for-elementor-builder'); ?>
                         </li>
                         <li>
-                            <?php esc_html_e('Improved : Advanced menu styles', 'addons-for-elementor-builder'); ?>
+                            <?php esc_html_e('Improved : Adding live search and Ajax functionality to the Search Widget', 'addons-for-elementor-builder'); ?>
                         </li>
                         <li>
-                            <?php esc_html_e('Fixed : Fixed an issue related to editing with Elementor URL in the template and popup builder post type.', 'addons-for-elementor-builder'); ?>
+                            <?php esc_html_e('Improved : Adding the layout animation feature to the Dynamic Grid/Carousel Widget', 'addons-for-elementor-builder'); ?>
                         </li>
                         <li>
-                            <?php esc_html_e('Fixed : Fixed some issues related to the Dynamic Grid/Carousel widget.', 'addons-for-elementor-builder'); ?>
+                            <?php esc_html_e('Improved : Adding the irregular grid feature for the 2-column layout to the Dynamic Grid/Carousel Widget', 'addons-for-elementor-builder'); ?>
                         </li>
                         <li>
-                            <?php esc_html_e('Fixed some other minor issues related to Sound Player, Login|Register, Comments Form, etc.', 'addons-for-elementor-builder'); ?>
+                            <?php esc_html_e('Improved : Adding the \'Stay in Column\' feature to the Sticky Extension', 'addons-for-elementor-builder'); ?>
+                        </li>
+                        <li>
+                            <?php esc_html_e('Improved : Adding the feature to display pages related to each demo in the Templates Kit section', 'addons-for-elementor-builder'); ?>
                         </li>
                     </ul>
                 </div>

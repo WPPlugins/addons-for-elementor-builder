@@ -20,16 +20,6 @@ if (!defined('ABSPATH')) {
 class TemplatesKit extends Base
 {
     /**
-     * Initialize "Vertex Addons for Elementor" TemplatesKit
-     * 
-     * @since 1.4.0
-     */
-    public function init()
-    {
-        $this->filters();
-    }
-
-    /**
      * TemplatesKit Class Filters
      * 
      * @since 1.4.0
@@ -39,7 +29,7 @@ class TemplatesKit extends Base
         if (version_compare(get_bloginfo('version'), '5.1.0', '>='))
             add_filter('http_request_timeout', [$this, 'set_image_request_timeout'], 10, 2);
 
-        if (version_compare(get_bloginfo('version'), '5.1.0', '>='))
+        if (version_compare(get_bloginfo('version'), '5.1.0', '>=')) {
             add_filter('wp_check_filetype_and_ext', function (
                 $defaults,
                 $file,
@@ -49,7 +39,7 @@ class TemplatesKit extends Base
             ) {
                 return $this->wp_check_filetype_and_ext($defaults, $filename);
             }, 10, 5, 99);
-        else
+        } else {
             add_filter('wp_check_filetype_and_ext', function (
                 $defaults,
                 $file,
@@ -58,6 +48,7 @@ class TemplatesKit extends Base
             ) {
                 return $this->wp_check_filetype_and_ext($defaults, $filename);
             }, 10, 4);
+        }
     }
 
     /**
@@ -74,10 +65,22 @@ class TemplatesKit extends Base
                 'v1' => [
                     'name' => __('Nonprofit Organization', 'addons-for-elementor-builder'),
                     'description' => __('A demo to present your beautiful content on your site. Import & enjoy', 'addons-for-elementor-builder'),
-                    'pages' => '',
+                    'pages_title' => [
+                        'home' => esc_html__('Home', 'addons-for-elementor-builder'),
+                        'about-us' => esc_html__('About Us', 'addons-for-elementor-builder'),
+                        'voices-of-change' => esc_html__('Voices of Change', 'addons-for-elementor-builder'),
+                        'mission-in-action' => esc_html__('Mission in Action', 'addons-for-elementor-builder'),
+                        'contact' => esc_html__('Contact', 'addons-for-elementor-builder'),
+                        'blog-archive' => esc_html__('Blog Archive', 'addons-for-elementor-builder'),
+                        'single-blog' => esc_html__('Single Blog', 'addons-for-elementor-builder'),
+                    ],
+                    'pages_meta' => [
+                        'blog-archive' => 'category/foundation-posts',
+                        'single-blog' => 'making-a-difference-one-step-at-a-time',
+                    ],
                     'plugins' => [],
                     'tags' => '',
-                    'theme-builder' => true,
+                    'theme_builder' => true,
                     'priority' => 1,
                 ],
             ],

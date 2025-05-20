@@ -57,11 +57,6 @@ class CHelper extends Helper
 	/**
 	 * @var array
 	 */
-	public $alignment;
-
-	/**
-	 * @var array
-	 */
 	public $default_size_units;
 
 	/**
@@ -71,17 +66,7 @@ class CHelper extends Helper
 	 */
 	public function __construct()
 	{
-		self::$LIM = sprintf(
-			'%s %s %s',
-			esc_html__('Lorem ipsum dolor sit amet, consectetur adipiscing elit, ', 'addons-for-elementor-builder'),
-			esc_html__('sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. ', 'addons-for-elementor-builder'),
-			esc_html__('Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.', 'addons-for-elementor-builder')
-		);
-		$this->alignment = [
-			'left' => ['title' => esc_html__('Left', 'addons-for-elementor-builder'), 'icon' => 'eicon-text-align-left'],
-			'center' => ['title' => esc_html__('Center', 'addons-for-elementor-builder'), 'icon' => 'eicon-text-align-center'],
-			'right' => ['title' => esc_html__('Right', 'addons-for-elementor-builder'), 'icon' => 'eicon-text-align-right']
-		];
+		self::$LIM = 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.';
 		$this->default_size_units = array_merge(self::BDSU, ['em', 'rem', 'custom']);
 	}
 
@@ -1176,7 +1161,7 @@ class CHelper extends Helper
 				$widget,
 				$id,
 				$label,
-				!is_rtl() ? $this->alignment : array_reverse($this->alignment),
+                $this->get_alignment_options(),
 				$selectors,
 				1,
 				$default,
@@ -1187,7 +1172,7 @@ class CHelper extends Helper
 				$widget,
 				$id,
 				$label,
-				!is_rtl() ? $this->alignment : array_reverse($this->alignment),
+                $this->get_alignment_options(),
 				$selectors,
 				1,
 				$default,
@@ -1259,7 +1244,7 @@ class CHelper extends Helper
 				$widget,
 				$id,
 				$label,
-				!is_rtl() ? $this->alignment : array_reverse($this->alignment),
+				$this->get_alignment_options(),
 				$selectors,
 				1,
 				$default,
@@ -1270,7 +1255,7 @@ class CHelper extends Helper
 				$widget,
 				$id,
 				$label,
-				!is_rtl() ? $this->alignment : array_reverse($this->alignment),
+                $this->get_alignment_options(),
 				$selectors,
 				1,
 				$default,

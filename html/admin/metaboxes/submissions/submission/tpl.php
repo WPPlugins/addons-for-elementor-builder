@@ -19,24 +19,19 @@ if (!defined('ABSPATH')) exit; ?>
                 <tr>
                     <th scope="row">
                         <label for="">
-                            <?php echo !empty($form_field_value['label']) ?
-                                esc_html($form_field_value['label']) : $unknown; ?>
+                            <?php echo !empty($form_field_value['label']) ? esc_html($form_field_value['label']) : $unknown; ?>
                         </label>
                     </th>
                     <td>
                         <?php
-                        $value = !empty($form_field_value['value']) ?
-                            $form_field_value['value'] : '';
-
-                        $type = !empty($form_field_value['type']) ?
-                            $form_field_value['type'] : '';
-
+                        $value = !empty($form_field_value['value']) ? $form_field_value['value'] : '';
+                        $type = !empty($form_field_value['type']) ? $form_field_value['type'] : '';
                         $new_options = $explode_options = [];
-                        $options = !empty($form_field_value['options']) ?
-                            preg_split("/\\r\\n|\\r|\\n/", $form_field_value['options']) : [];
+                        $options = !empty($form_field_value['options']) ? preg_split("/\\r\\n|\\r|\\n/", $form_field_value['options']) : [];
 
-                        foreach ($options as $key => $option)
+                        foreach ($options as $key => $option) {
                             $explode_options = explode(' ', $option);
+                        }
 
                         foreach ($explode_options as $key => $option) {
                             if (strpos($option, '|') !== false) {
@@ -65,6 +60,7 @@ if (!defined('ABSPATH')) exit; ?>
                                 break;
                             case 'radio':
                             case 'checkbox':
+                                $radio_hidden = false;
                                 foreach ($new_options as $option_value => $label) {
                                     $args = [
                                         'class' => 'widefat',
@@ -76,18 +72,37 @@ if (!defined('ABSPATH')) exit; ?>
                                     echo '<label>';
 
                                     if ($type == 'checkbox') {
+
+                                        if (count($new_options) > 1) {
+                                            $args['name'] = $args['name'] . '[]';
+                                        }
+
                                         $new_args = $args;
                                         $new_args['type'] = 'hidden';
-                                        $new_args['value'] = ' ';
+                                        $new_args['value'] = '';
 
                                         echo Form::input($new_args);
 
-                                        if (trim($value))
+                                        if ((is_array($value) && in_array($option_value, $value)) || $option_value == $value) {
                                             $args['checked'] = 'yes';
+                                        }
                                     }
 
-                                    if ($type == 'radio' && $option_value == $value)
-                                        $args['checked'] = 'yes';
+                                    if ($type == 'radio') {
+
+                                        if ($radio_hidden === false) {
+                                            $new_args = $args;
+                                            $new_args['type'] = 'hidden';
+                                            $new_args['value'] = '';
+
+                                            echo Form::input($new_args);
+                                            $radio_hidden = true;
+                                        }
+
+                                        if ($option_value == $value) {
+                                            $args['checked'] = 'yes';
+                                        }
+                                    }
 
                                     echo Form::input($args) . $label . '<br><br></label>';
                                 }
@@ -97,6 +112,18 @@ if (!defined('ABSPATH')) exit; ?>
                                     'class' => 'widefat',
                                     'name' => "afeb-form-fields[$form_field_key]"
                                 ], ['values' => $new_options, 'selected' => $value]);
+                                break;
+                            case 'upload':
+                                if (is_array($value)) {
+                                    foreach ($value as $i => $url) {
+                                        $title = end(explode('/', $url));
+                                        echo '<a href="' . esc_url($url) . '" target="_blank" title="' . esc_attr($title) . '" style="text-decoration:none">' . esc_html($title) . '</a><br><br>';
+                                    }
+                                } else {
+                                    $value = trim($value, '|');
+                                    $title = end(explode('/', $value));
+                                    echo '<a href="' . esc_url($value) . '" target="_blank" title="' . esc_attr($title) . '" style="text-decoration:none">' . esc_html($title) . '</a><br><br>';
+                                }
                                 break;
                         }
                         ?>

@@ -30,7 +30,7 @@ class Helper
                     ],
                 ],
                 'input' . $i => [
-                    'type' => ('acceptance' === $item['field_type']) ? 'checkbox' : (('upload' === $item['field_type']) ? 'file' :  $item['field_type']),
+                    'type' => ('acceptance' === $item['field_type']) ? 'checkbox' : (($item['field_type'] === 'upload') ? 'file' :  $item['field_type']),
                     'name' => $this->get_attribute_name($item),
                     'id' => $this->get_attribute_id($item),
                     'class' => [
@@ -92,6 +92,7 @@ class Helper
             'class' => [
                 'afeb-form-field-textual',
                 'afeb-form-field',
+                'elementor-field-textual',
                 esc_attr($item['css_classes'])
             ],
             'name' => $this->get_attribute_name($item),
@@ -99,54 +100,35 @@ class Helper
             'rows' => $item['rows'],
         ]);
 
-        if ($context->get_settings_for_display()['show_placeholders'] == 'true' && !Utils::is_empty($item['placeholder']))
+        if ($context->get_settings_for_display()['show_placeholders'] == 'true' && !Utils::is_empty($item['placeholder'])) {
             $context->add_render_attribute('textarea' . $item_index, 'placeholder', $item['placeholder']);
+        }
 
-        if ($item['required'])
+        if ($item['required']) {
             $this->add_required_attribute($context, 'textarea' . $item_index);
+        }
 
         $value = empty($item['field_value']) ? '' : $item['field_value'];
 
         return '<textarea ' . $context->get_render_attribute_string('textarea' . $item_index) . '>' . $value . '</textarea>';
     }
 
-    public function make_select_field($context, $item, $i)
+    public function make_select_field($context, $item)
     {
-        $context->add_render_attribute(
-            [
-                'select-wrapper' . $i => [
-                    'class' => [
-                        'afeb-form-field',
-                        'afeb-select-wrap',
-                        'remove-before',
-                        esc_attr($item['css_classes']),
-                    ],
-                ],
-                'select' . $i => [
-                    'name' => $this->get_attribute_name($item),
-                    'id' => $this->get_attribute_id($item),
-                    'class' => ['afeb-form-field-textual'],
-                ],
-            ]
-        );
-
-        if ($item['required'])
-            $this->add_required_attribute($context, 'select' . $i);
-
-        $options = preg_split("/\\r\\n|\\r|\\n/", $item['field_options']);
-
-        if (!$options)
-            return '';
-
         ob_start();
 ?>
-        <div <?php $context->print_render_attribute_string('select-wrapper' . $i); ?>>
-            <select <?php $context->print_render_attribute_string('select' . $i); ?>>
+        <div class="afeb-form-field afeb-select-wrap <?php echo esc_attr($item['css_classes']); ?>">
+            <select
+                id="<?php echo $this->get_attribute_id($item); ?>"
+                class="afeb-form-field-textual elementor-field-textual"
+                name="<?php echo $this->get_attribute_name($item); ?>"
+                <?php echo $item['required'] ? 'required' : '' ?>>
+
                 <?php
                 $options_temp = [];
+                $options = preg_split("/\\r\\n|\\r|\\n/", $item['field_options']);
 
                 foreach ($options as $key => $option) {
-                    $option_id = $item['field_id'] . $key;
                     $option_value = esc_attr($option);
                     $option_label = esc_html($option);
 
@@ -156,15 +138,11 @@ class Helper
                         $option_label = esc_html($label);
                     }
 
-                    if (isset($options_temp[$option_value]) || !trim($option_value))
+                    if (isset($options_temp[$option_value]) || !trim($option_value)) {
                         continue;
-
-                    $context->add_render_attribute($option_id, 'value', $option_value);
-
-                    // Support multiple selected values
-                    if (!empty($item['field_value']) && in_array($option_value, explode(',', $item['field_value'])))
-                        $this->add_render_attribute($option_id, 'selected', 'selected'); ?>
-                    <option <?php $context->print_render_attribute_string($option_id); ?>>
+                    }
+                ?>
+                    <option value="<?php echo esc_attr($option_value); ?>">
                         <?php
                         // PHPCS - $option_label is already escaped
                         echo $option_label; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped 
@@ -180,55 +158,54 @@ class Helper
         return $select;
     }
 
-    public function make_radio_checkbox_field($context, $item, $item_index, $type)
+    public function make_radio_checkbox_field($context, $item, $type)
     {
         $options = preg_split("/\\r\\n|\\r|\\n/", $item['field_options']);
-        $html = '';
-        if ($options) {
-            $html .= '<div class="afeb-field-sub-group ' . esc_attr($item['css_classes']) . ' ' . esc_attr($item['inline_list']) . '">';
-            $options_temp = [];
+        $explode_check = explode('|', $options[0]);
 
-            foreach ($options as $key => $option) {
+        if (!isset($explode_check[1]) || (isset($explode_check[1]) && !trim($explode_check[1]))) {
+            return '';
+        }
 
-                $element_id = ($item['field_id'] ? esc_attr($item['field_id']) : $item['field_type']) . $key;
-                $html_id = $this->get_attribute_id($item) . '-' . $key;
+        $options_temp = [];
+        ob_start();
+    ?>
+        <div class="afeb-field-sub-group <?php echo esc_attr($item['css_classes']) . ' ' . esc_attr($item['inline_list']); ?>">
+            <?php
+            foreach ($options as $key => $option):
                 $option_label = $option;
                 $option_value = $option;
 
-                if (strpos($option, '|') !== false)
+                if (strpos($option, '|') !== false) {
                     list($option_label, $option_value) = explode('|', $option);
+                }
 
-                if (isset($options_temp[$option_value]) || !trim($option_value))
+                if (isset($options_temp[$option_value]) || !trim($option_value)) {
                     continue;
-
-                $context->add_render_attribute(
-                    $element_id,
-                    [
-                        'type' => $type,
-                        'value' => $option_value,
-                        'id' => $html_id,
-                        'name' => $this->get_attribute_name($item) . (($type == 'checkbox' && count($options) > 1) ? '[]' : ''),
-                    ]
-                );
-
-                if (!empty($item['field_value']) && $item['field_value'] == $option_value)
-                    $context->add_render_attribute($element_id, 'checked', 'checked');
-
-                if ($item['required'] && ($type == 'radio'  || $type == 'checkbox'))
-                    $this->add_required_attribute($context, $element_id);
-
-                $html .= '<span class="afeb-form-field-option" data-key="form-field-' . esc_attr($item['field_id']) . '">' .
-                    '<input ' . $context->get_render_attribute_string($element_id) . '>' .
-                    ($type == 'checkbox' ? '<input type="hidden" name="' . ($this->get_attribute_name($item) . (($type == 'checkbox' && count($options) > 1) ? '[]' : '')) . '" value="">' : '') .
-                    '<label for="' . esc_attr($html_id) . '">' . $option_label . '</label></span>';
-
+                }
+            ?>
+                <span class="afeb-form-field-option" data-key="form-field-<?php echo esc_attr($item['field_id']); ?>">
+                    <input
+                        id="<?php echo esc_attr($this->get_attribute_id($item) . '-' . $key) ?>"
+                        type="<?php echo esc_attr($type) ?>"
+                        name="<?php echo esc_attr($this->get_attribute_name($item) . (($type == 'checkbox' && count($options) > 1) ? '[]' : '')); ?>"
+                        value="<?php echo esc_attr($option_value); ?>"
+                        <?php echo $item['required'] ? 'required' : '' ?>>
+                    <?php if ($type == 'checkbox'): ?>
+                        <input
+                            type="hidden"
+                            name="<?php echo esc_attr($this->get_attribute_name($item) . (($type == 'checkbox' && count($options) > 1) ? '[]' : '')); ?>">
+                    <?php endif; ?>
+                    <label for="<?php echo esc_attr($this->get_attribute_id($item) . '-' . $key) ?>"><?php echo esc_html($option_label); ?></label>
+                </span>
+            <?php
                 $options_temp[$option_value] = $option_label;
-            }
-
-            $html .= '</div>';
-        }
-
-        return $html;
+            endforeach;
+            ?>
+        </div>
+    <?php
+        $radio_checkbox = ob_get_clean();
+        return $radio_checkbox;
     }
 
     private function render_form_icon($context, $settings)
@@ -266,10 +243,6 @@ class Helper
                     <?php $this->render_form_icon($context, $settings); ?>
                 <?php endif; ?>
             </span>
-            <div class="afeb-double-bounce afeb-loader-hidden">
-                <div class="afeb-child afeb-double-bounce1"></div>
-                <div class="afeb-child afeb-double-bounce2"></div>
-            </div>
         </button>
 <?php
     }

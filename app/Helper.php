@@ -96,7 +96,7 @@ class Helper extends Base
      * 
      * @return string
      */
-    public function get_elementor_settings($setting_id)
+    public static function get_elementor_settings($setting_id)
     {
         global $afeb_elementor_settings;
         $return = '';
@@ -826,7 +826,7 @@ class Helper extends Base
         $items = apply_filters($hook, $items, $args);
         $count = 0;
         foreach ($items as $key => $value) {
-            if (strpos($key, sprintf('%s_', implode($rand_prx_key))) === false) $output[$key] = $value;
+            if (strpos($key, sprintf('%s_', strtolower(implode($rand_prx_key)))) === false) $output[$key] = $value;
             else $output[$key] = $value . sprintf(' (%s) ', implode($rand_sfx_key));
             $count++;
         }
@@ -847,5 +847,16 @@ class Helper extends Base
         foreach ($menus as $menu) $items[$menu->slug] = $menu->name;
 
         return $items;
+    }
+
+    public function get_alignment_options(): array
+    {
+        $options = [
+            'left' => ['title' => esc_html__('Left', 'addons-for-elementor-builder'), 'icon' => 'eicon-text-align-left'],
+            'center' => ['title' => esc_html__('Center', 'addons-for-elementor-builder'), 'icon' => 'eicon-text-align-center'],
+            'right' => ['title' => esc_html__('Right', 'addons-for-elementor-builder'), 'icon' => 'eicon-text-align-right']
+        ];
+
+        return is_rtl() ? array_reverse($options) : $options;
     }
 }

@@ -877,7 +877,7 @@ class DataTable extends Widget_Base
                                 '<"dt-layout-row" <"dt-layout-cell dt-layout-start"i><"dt-layout-cell dt-layout-end"p>>',
                             'info' => empty($settings['info']) ?  false : true,
                             'lengthChange' => empty($settings['lnt_chng']) ?  false : true,
-                            'lengthMenu' => array_merge($lnt_mnu,),
+                            'lengthMenu' => array_merge($lnt_mnu),
                             'language' => [
                                 'emptyTable' => !empty($settings['trnsltn_mre_empty_tbl']) ? esc_attr($settings['trnsltn_mre_empty_tbl']) : '',
                                 'info' => !empty($settings['trnsltn_mre_info']) ? esc_attr(str_replace('[', '_', str_replace(']', '_', $settings['trnsltn_mre_info']))) :

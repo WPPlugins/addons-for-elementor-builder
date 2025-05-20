@@ -11,8 +11,10 @@ if (!defined('ABSPATH')) {
 
 Plugin::$instance->frontend->add_body_class('elementor-template-canvas');
 $is_preview_mode = Plugin::$instance->preview->is_preview_mode();
-$woocommerce_class =  $is_preview_mode && class_exists('WooCommerce') ?
+$class[] =  $is_preview_mode && class_exists('WooCommerce') ?
 	'woocommerce woocommerce-page' : '';
+$class[] =  isset($GLOBALS['afeb_document_type']) && $GLOBALS['afeb_document_type'] == 'footer' ?
+	'afeb-builder-footer-template' : '';
 ?>
 <!DOCTYPE html>
 <html <?php language_attributes(); ?>>
@@ -30,7 +32,7 @@ $woocommerce_class =  $is_preview_mode && class_exists('WooCommerce') ?
 	<?php Utils::print_unescaped_internal_string(Utils::get_meta_viewport('canvas')); ?>
 </head>
 
-<body <?php body_class($woocommerce_class); ?>>
+<body <?php body_class($class); ?>>
 	<?php
 	wp_body_open();
 	do_action('elementor/page_templates/canvas/before_content');

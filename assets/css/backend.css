@@ -108,6 +108,7 @@
 .afeb-box-btn,
 .afeb-elements-search-section,
 .afeb-latest-news-item-box,
+.afeb-template-kit-section .afeb-box-header,
 .afeb-tooltip-box {
   position: relative
 }
@@ -337,6 +338,7 @@
 }
 
 .afeb-support-feedback-section .afeb-box-header>h2,
+.afeb-template-import-progress-markers .afeb-refresh>div>span,
 .afeb-template-import-successful.afeb-fail .afeb-template-import-successful-heading {
   color: #92003b
 }
@@ -430,12 +432,36 @@
 .afeb-template-kit-section .afeb-box-header>span {
   color: #f0f0f1;
   font-size: 30px;
-  margin-left: -25px !important;
-  margin-top: -30px !important;
   left: 50%;
   position: absolute;
-  top: 45%;
+  top: 50%;
+  transform: translate(-50%, -50%);
   z-index: 0
+}
+
+.afeb-template-kit-section .afeb-box-header>span.afeb-preview {
+  opacity: 0;
+  visibility: 0
+}
+
+.afeb-template-kit-section .afeb-box-header:hover>span.afeb-preview {
+  color: #000;
+  cursor: pointer;
+  font-size: 45px;
+  opacity: 1;
+  visibility: 1;
+  transition: .2s ease-in-out;
+  z-index: 2
+}
+
+.afeb-template-kit-section .afeb-box-header>span.afeb-preview:hover {
+  transform: translate(-50%, -50%) rotate(-360deg);
+  transition: .3s ease-in-out
+}
+
+.afeb-template-import-progress-markers .afeb-template-import-progress-markers-settings,
+.afeb-template-kit-section .afeb-box-header>span.afeb-loader {
+  left: 48%
 }
 
 .afeb-go-pro-free-vs-pro-section .afeb-box-header,
@@ -472,8 +498,11 @@
   background: #fff;
   border: 1px solid #92003b;
   color: #92003b;
-  display: inline-block;
-  line-height: 36px
+  display: inline-block
+}
+
+.afeb-template-kit-preview-btn {
+  line-height: 34px
 }
 
 .afeb-template-kit-import-btn,
@@ -513,10 +542,6 @@
   left: 24%
 }
 
-.afeb-template-import-progress-markers .afeb-template-import-progress-markers-settings {
-  left: 48%
-}
-
 .afeb-template-import-progress-markers .afeb-template-import-progress-markers-content {
   left: 74%
 }
@@ -526,13 +551,9 @@
   cursor: pointer
 }
 
-.afeb-template-import-progress-markers .afeb-refresh>div>span {
-  color: #92003b
-}
-
 .afeb-template-import-progress-markers .afeb-refresh>div:hover>span {
   transform: rotate(180deg);
-  transition: all 0.3s ease-in-out
+  transition: .3s ease-in-out
 }
 
 .afeb-template-import-progress-markers>div>div {
@@ -632,6 +653,18 @@
 
 .afeb-template-import-question {
   font-size: 20px
+}
+
+#afeb-new-popup-dialog>button>span,
+#afeb-new-template-dialog>button>span,
+.afeb-edit-advanced-menu-fields,
+.afeb-template-preview-kit-section {
+  display: none
+}
+
+.afeb-template-preview-kit-back-btn {
+  margin-top: 50px;
+  text-align: center
 }
 
 .afeb-go-pro-section {
@@ -973,6 +1006,12 @@
   transition: .25s
 }
 
+.afeb-element-separate-section h2 {
+  color: #5936c6;
+  font-size: 26px;
+  text-align: center
+}
+
 .afeb-wrap .afeb-admin-footer {
   color: #000;
   font-weight: 700;
@@ -1013,12 +1052,6 @@
   margin: 10px 0;
   padding: 9px 28px;
   width: 100%
-}
-
-#afeb-new-popup-dialog>button>span,
-#afeb-new-template-dialog>button>span,
-.afeb-edit-advanced-menu-fields {
-  display: none
 }
 
 #afeb-new-popup-dialog>button:hover,
