@@ -1,7 +1,7 @@
-.afeb-advanced-menu-doubleline-pointer>ul>li>a::after,
-.afeb-advanced-menu-doubleline-pointer>ul>li>a:before,
+.afeb-advanced-menu-underline-pointer>ul>li>a:before,
 .afeb-advanced-menu-overline-pointer>ul>li>a::after,
-.afeb-advanced-menu-underline-pointer>ul>li>a:before {
+.afeb-advanced-menu-doubleline-pointer>ul>li>a:before,
+.afeb-advanced-menu-doubleline-pointer>ul>li>a::after {
 	-webkit-backface-visibility: hidden;
 	backface-visibility: hidden;
 	background-color: red;
@@ -18,20 +18,20 @@
 	z-index: 100
 }
 
-.afeb-advanced-menu-doubleline-pointer>ul>li>a::after,
-.afeb-advanced-menu-overline-pointer>ul>li>a::after {
+.afeb-advanced-menu-overline-pointer>ul>li>a::after,
+.afeb-advanced-menu-doubleline-pointer>ul>li>a::after {
 	bottom: unset;
 	top: 0
 }
 
-.afeb-advanced-menu-doubleline-pointer>ul>li:hover>a:after,
-.afeb-advanced-menu-doubleline-pointer>ul>li:hover>a:before,
-.afeb-advanced-menu-doubleline-pointer>ul>li>a:hover::after,
-.afeb-advanced-menu-doubleline-pointer>ul>li>a:hover:before,
-.afeb-advanced-menu-overline-pointer>ul>li:hover>a:after,
-.afeb-advanced-menu-overline-pointer>ul>li>a:hover::after,
+.afeb-advanced-menu-underline-pointer>ul>li>a:hover:before,
 .afeb-advanced-menu-underline-pointer>ul>li:hover>a:before,
-.afeb-advanced-menu-underline-pointer>ul>li>a:hover:before {
+.afeb-advanced-menu-doubleline-pointer>ul>li>a:hover:before,
+.afeb-advanced-menu-doubleline-pointer>ul>li:hover>a:before,
+.afeb-advanced-menu-overline-pointer>ul>li>a:hover::after,
+.afeb-advanced-menu-overline-pointer>ul>li:hover>a:after,
+.afeb-advanced-menu-doubleline-pointer>ul>li>a:hover::after,
+.afeb-advanced-menu-doubleline-pointer>ul>li:hover>a:after {
 	transform: scale(1);
 	transform-origin: left
 }
@@ -51,7 +51,8 @@
 .afeb-advanced-menu-item:before {
 	display: block;
 	position: absolute;
-	transition: .3s cubic-bezier(.58, .3, .005, 1)
+	transition: .3s;
+	transition-timing-function: cubic-bezier(.58, .3, .005, 1)
 }
 
 .afeb-advanced-menu-item:not(:hover):not(:focus):not(.afeb-advanced-menu-item-active):not(.highlighted):after,
@@ -107,7 +108,7 @@
 
 .afeb-advanced-menu-main .afeb-advanced-menu span.scroll-down-arrow,
 .afeb-advanced-menu-main .afeb-advanced-menu span.scroll-up-arrow {
-	border: 8px dashed transparent;
+	border: 8px dashed #fff0;
 	border-bottom: 8px solid #33373d;
 	height: 0;
 	left: 50%;
@@ -119,7 +120,7 @@
 }
 
 .afeb-advanced-menu-main .afeb-advanced-menu span.scroll-down-arrow {
-	border-color: #33373d transparent transparent;
+	border-color: #33373d #fff0 #fff0;
 	border-style: solid dashed dashed;
 	top: 6px
 }
@@ -135,8 +136,7 @@
 	width: 1em
 }
 
-.afeb-advanced-menu-layout-horizontal,
-.afeb-advanced-menu-layout-horizontal .afeb-advanced-menu>li {
+.afeb-advanced-menu-layout-horizontal {
 	display: flex
 }
 
@@ -148,6 +148,10 @@
 .afeb-advanced-menu-layout-horizontal .afeb-advanced-menu a {
 	flex-grow: 1;
 	white-space: nowrap
+}
+
+.afeb-advanced-menu-layout-horizontal .afeb-advanced-menu>li {
+	display: flex
 }
 
 .afeb-advanced-menu-layout-horizontal .afeb-advanced-menu>li ul,
@@ -207,21 +211,25 @@
 	list-style: none;
 	margin: 0;
 	padding: 0;
-	-webkit-tap-highlight-color: transparent
+	-webkit-tap-highlight-color: #fff0
+}
+
+.afeb-advanced-menu ul {
+	display: none
 }
 
 .afeb-advanced-menu ul ul ul ul a,
 .afeb-advanced-menu ul ul ul ul a:active,
 .afeb-advanced-menu ul ul ul ul a:focus,
 .afeb-advanced-menu ul ul ul ul a:hover {
-	border-left: 32px solid transparent
+	border-left: 32px solid #fff0
 }
 
 .afeb-advanced-menu ul ul ul ul ul a,
 .afeb-advanced-menu ul ul ul ul ul a:active,
 .afeb-advanced-menu ul ul ul ul ul a:focus,
 .afeb-advanced-menu ul ul ul ul ul a:hover {
-	border-left: 40px solid transparent
+	border-left: 40px solid #fff0
 }
 
 .afeb-advanced-menu a,
@@ -283,14 +291,13 @@
 	color: #fff
 }
 
-.afeb-advanced-menu-dropdown a:hover,
 .afeb-advanced-menu-sub-item:hover>a {
 	color: red
 }
 
 .afeb-advanced-menu-toggle {
 	align-items: center;
-	background-color: rgba(0, 0, 0, .05);
+	background-color: rgb(0 0 0 / .05);
 	border: 0 solid;
 	border-radius: 3px;
 	color: #33373d;
@@ -344,10 +351,14 @@
 	padding: 13px 20px
 }
 
+.afeb-advanced-menu-dropdown a:hover {
+	color: red
+}
+
 .afeb-advanced-menu-dropdown a,
 .afeb-advanced-menu-dropdown a:focus,
 .afeb-advanced-menu-dropdown a:hover {
-	border-inline-start: 8px solid transparent;
+	border-inline-start: 8px solid #fff0;
 	text-shadow: none
 }
 
@@ -402,8 +413,8 @@
 
 @media (min-width:768px) {
 
-	.afeb-advanced-menu-dropdown-mobile .afeb-advanced-menu-dropdown,
-	.afeb-advanced-menu-dropdown-mobile .afeb-advanced-menu-toggle {
+	.afeb-advanced-menu-dropdown-mobile .afeb-advanced-menu-toggle,
+	.afeb-advanced-menu-dropdown-mobile .afeb-advanced-menu-dropdown {
 		display: none
 	}
 
@@ -420,8 +431,8 @@
 
 @media (min-width:1025px) {
 
-	.afeb-advanced-menu-dropdown-tablet .afeb-advanced-menu-dropdown,
-	.afeb-advanced-menu-dropdown-tablet .afeb-advanced-menu-toggle {
+	.afeb-advanced-menu-dropdown-tablet .afeb-advanced-menu-toggle,
+	.afeb-advanced-menu-dropdown-tablet .afeb-advanced-menu-dropdown {
 		display: none
 	}
 

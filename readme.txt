@@ -4,8 +4,8 @@ Donate link: https://vertexaddons.com/
 Tags: elementor, elementor page builder, elementor addons, elementor widget, elementor extensions
 Requires at least: 4.0.0
 Requires PHP: 7.2
-Tested up to: 6.7
-Stable tag: 1.5.0
+Tested up to: 6.8
+Stable tag: 1.5.1
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -175,6 +175,9 @@ Yes, the free version can be used on unlimited websites. If you're using a premi
 
 == Changelog ==
 
+= 1.5.1 =
+* Fixed : Issue in the Advanced Menus Widget
+
 = 1.5.0 =
 * Added : Creative Button Widget
 * Added : Post Navigation Widget
@@ -184,18 +187,18 @@ Yes, the free version can be used on unlimited websites. If you're using a premi
 * Added : Ripple Effects Extension
 * Added : Preloader Extension
 * Added : Visibility Controls Extension
-* Improved : Adding live search and Ajax functionality to the Search Widget
-* Improved : Adding the layout animation feature to the Dynamic Grid/Carousel Widget
-* Improved : Adding the irregular grid feature for the 2-column layout to the Dynamic Grid/Carousel Widget
-* Improved : Adding the 'Stay in Column' feature to the Sticky Extension
-* Improved : Adding the feature to display pages related to each demo in the Templates Kit section
-* Fixed : Fixing some issues in the Login, Register Widget
-* Fixed : Fixing some issues in the Form Builder Widget
-* Fixed : Fixing some issues in the Advanced Menus Widget
-* Fixed : Fixing some issues in the Maps Widget
-* Fixed : Fixing some issues in the Testimonial Carousel Widget
-* Fixed : Fixing some issues in the CountDown Widget
-* Fixed : Fixing some issues in the Custom CSS Extension
+* Added : Live search and Ajax functionality in the Search Widget
+* Added : Layout animation feature in the Dynamic Grid/Carousel Widget
+* Added : Irregular grid feature for the 2-column layout in the Dynamic Grid/Carousel Widget
+* Added : 'Stay in Column' feature in the Sticky Extension
+* Added : Feature to display pages related to each demo in the Templates Kit section
+* Fixed : Issues in the Login/Register Widget
+* Fixed : Issues in the Form Builder Widget
+* Fixed : Issues in the Advanced Menus Widget
+* Fixed : Issues in the Maps Widget
+* Fixed : Issues in the Testimonial Carousel Widget
+* Fixed : Issues in the Countdown Widget
+* Fixed : Issues in the Custom CSS Extension
 
 = 1.4.0 =
 * Added : Templates Kit Demo Importer
@@ -204,18 +207,18 @@ Yes, the free version can be used on unlimited websites. If you're using a premi
 * Added : FAQ schema for Accordion Widget
 * Added : Sticky Element Extension
 * Improved : Dynamic Grid/Carousel Widget Query
-* Improved : Improving the Breadcrumb Widget for WooCommerce
-* Improved : Rewriting the structure of template builder widgets
+* Improved : Breadcrumb Widget for WooCommerce
+* Improved : Structure of template builder widgets
 * Improved : Advanced menu styles
-* Fixed : Fixed an issue related to editing with Elementor URL in the template and popup builder post type.
-* Fixed : Fixed some issues related to the Dynamic Grid/Carousel widget.
-* Fixed : Fixed some other minor issues related to Sound Player, Login|Register, Comments Form, etc.
+* Fixed : Issue related to editing with Elementor URL in the template and popup builder post type
+* Fixed : Issues related to the Dynamic Grid/Carousel Widget
+* Fixed : Other minor issues (Sound Player, Login/Register, Comments Form, etc.)
 
 = 1.3.0 =
 * Added : Conditional display for Popup Builder
-* Added : Dynamic Tags (Post Title, Post Excerpt, Post Content, Post Date, etc)
-* Added : Template Builder (Header, Footer, Archive, Dynamic loop Item And Single Template)
-* Added : Template Builder Widgets (Post Title, Post Excerpt, Comments Form, Author Box, etc)
+* Added : Dynamic Tags (Post Title, Post Excerpt, Post Content, Post Date, etc.)
+* Added : Template Builder (Header, Footer, Archive, Dynamic Loop Item, and Single Template)
+* Added : Template Builder Widgets (Post Title, Post Excerpt, Comments Form, Author Box, etc.)
 * Improved : News Ticker Widget
 * Improved : Fancy Text Widget
 
@@ -227,17 +230,17 @@ Yes, the free version can be used on unlimited websites. If you're using a premi
 * Added : Popup Builder
 * Added : Lottie Widget
 * Added : Settings Tab
-* Fixed : Fixing responsive display issues in the audio player widget.
-* Fixed : Icon display problem in the scroll-to-top extension.
+* Fixed : Responsive display issues in the Audio Player Widget
+* Fixed : Icon display problem in the Scroll-to-Top Extension
 
 = 1.1.2 =
-* Fixed : Compatibility with PHP 7.
+* Fixed : Compatibility with PHP 7
 
 = 1.1.1 =
 * Added : Tabs Widget
 
 = 1.1.0 =
-* Enhanced the speed and security of existing features.
+* Enhanced speed and security of existing features
 
 = 1.0.0 =
-* Initial version released with a wide range of features.
+* Initial version released with a wide range of features

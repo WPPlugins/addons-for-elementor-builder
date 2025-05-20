@@ -55,11 +55,25 @@ $system = new System();
 
                 <div class="afeb-changelog-list-box">
                     <div class="afeb-changelog-date">
-                        <?php esc_html_e('May 19, 2025', 'addons-for-elementor-builder'); ?>
+                        <?php esc_html_e('May 20, 2025', 'addons-for-elementor-builder'); ?>
                         <span class="afeb-changelog-version">
                             <?php
                             /* translators: %1$s is replaced with current Plug-in version */
                             echo esc_html(sprintf(__('Version %1$s', 'addons-for-elementor-builder'), AFEB_VERSION));
+                            ?>
+                        </span>
+                    </div>
+                    <ul class="afeb-changelog-list">
+                        <li>
+                            <?php esc_html_e('Fixed : Issue in the Advanced Menus Widget', 'addons-for-elementor-builder'); ?>
+                        </li>
+                    </ul>
+                    <div class="afeb-changelog-date">
+                        <?php esc_html_e('May 19, 2025', 'addons-for-elementor-builder'); ?>
+                        <span class="afeb-changelog-version">
+                            <?php
+                            /* translators: %1$s is replaced with current Plug-in version */
+                            echo esc_html(sprintf(__('Version %1$s', 'addons-for-elementor-builder'), '1.5.0'));
                             ?>
                         </span>
                     </div>
@@ -89,19 +103,19 @@ $system = new System();
                             <?php esc_html_e('Added : Visibility Controls Extension', 'addons-for-elementor-builder'); ?>
                         </li>
                         <li>
-                            <?php esc_html_e('Improved : Adding live search and Ajax functionality to the Search Widget', 'addons-for-elementor-builder'); ?>
+                            <?php esc_html_e('Added : Live search and Ajax functionality in the Search Widget', 'addons-for-elementor-builder'); ?>
                         </li>
                         <li>
-                            <?php esc_html_e('Improved : Adding the layout animation feature to the Dynamic Grid/Carousel Widget', 'addons-for-elementor-builder'); ?>
+                            <?php esc_html_e('Added : Layout animation feature in the Dynamic Grid/Carousel Widget', 'addons-for-elementor-builder'); ?>
                         </li>
                         <li>
-                            <?php esc_html_e('Improved : Adding the irregular grid feature for the 2-column layout to the Dynamic Grid/Carousel Widget', 'addons-for-elementor-builder'); ?>
+                            <?php esc_html_e('Added : Irregular grid feature for the 2-column layout in the Dynamic Grid/Carousel Widget', 'addons-for-elementor-builder'); ?>
                         </li>
                         <li>
-                            <?php esc_html_e('Improved : Adding the \'Stay in Column\' feature to the Sticky Extension', 'addons-for-elementor-builder'); ?>
+                            <?php esc_html_e('Added : \'Stay in Column\' feature in the Sticky Extension', 'addons-for-elementor-builder'); ?>
                         </li>
                         <li>
-                            <?php esc_html_e('Improved : Adding the feature to display pages related to each demo in the Templates Kit section', 'addons-for-elementor-builder'); ?>
+                            <?php esc_html_e('Added : Feature to display pages related to each demo in the Templates Kit section', 'addons-for-elementor-builder'); ?>
                         </li>
                     </ul>
                 </div>
