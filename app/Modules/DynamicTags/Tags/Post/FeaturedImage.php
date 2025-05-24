@@ -89,10 +89,21 @@ class FeaturedImage extends Data_Tag
     public function get_value(array $options = [])
     {
         $thumbnail_id = get_post_thumbnail_id();
-        $data = ($thumbnail_id) ? [
-            'id' => $thumbnail_id,
-            'url' => wp_get_attachment_image_src($thumbnail_id, 'full')[0],
-        ] : $this->get_settings('fi_flbc');
+
+        if ($thumbnail_id) {
+            $image_src = wp_get_attachment_image_src($thumbnail_id, 'full');
+
+            if ($image_src) {
+                $data = [
+                    'id' => $thumbnail_id,
+                    'url' => $image_src[0],
+                ];
+            } else {
+                $data = $this->get_settings('fi_flbc');
+            }
+        } else {
+            $data = $this->get_settings('fi_flbc');
+        }
 
         return $data;
     }

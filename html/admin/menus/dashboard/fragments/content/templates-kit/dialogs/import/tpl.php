@@ -40,7 +40,7 @@ if (!defined('ABSPATH')) exit; ?>
             data-message="<?php esc_html_e('The import process can take a few seconds depending on the size of the kit you are importing and speed of the connection.', 'addons-for-elementor-builder'); ?>"
             data-error-message="<?php esc_html_e('Please check the error text below and try again after fixing it or contact support.', 'addons-for-elementor-builder'); ?>">
         </div>
-        <div class="afeb-template-import-tip afeb-alert afeb-error"
+        <div class="afeb-template-import-tip afeb-alert afeb-info"
             data-message="<?php esc_html_e('Please do NOT close this browser window until import is completed.', 'addons-for-elementor-builder'); ?>">
         </div>
         <div class="afeb-template-import-progress-wrap">

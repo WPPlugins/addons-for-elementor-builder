@@ -5,11 +5,11 @@ Tags: elementor, elementor page builder, elementor addons, elementor widget, ele
 Requires at least: 4.0.0
 Requires PHP: 7.2
 Tested up to: 6.8
-Stable tag: 1.5.1
+Stable tag: 1.5.2
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
-Enhance your Elementor experience with Vertex Addons — a powerful and lightweight collection of creative Elementor widgets and extensions. Designed for speed and flexibility, Vertex Addons helps you build stunning, professional websites without writing a single line of code. Perfect for designers, developers, and agencies looking for high-quality Elementor addons.
+Enhance Elementor with Vertex Addons — fast, lightweight widgets & extensions to build stunning sites without code. Perfect for pros & agencies.
 
 == Description ==
 
@@ -174,6 +174,10 @@ Yes, the free version can be used on unlimited websites. If you're using a premi
 6. Wrapper Link
 
 == Changelog ==
+
+= 1.5.2 =
+* Fixed : Issues in the Dynamic Grid/Carousel Widget
+* Fixed : Issues related to the Templates Kit importer
 
 = 1.5.1 =
 * Fixed : Issue in the Advanced Menus Widget

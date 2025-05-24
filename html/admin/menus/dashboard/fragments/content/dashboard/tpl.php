@@ -55,11 +55,28 @@ $system = new System();
 
                 <div class="afeb-changelog-list-box">
                     <div class="afeb-changelog-date">
-                        <?php esc_html_e('May 20, 2025', 'addons-for-elementor-builder'); ?>
+                        <?php esc_html_e('May 24, 2025', 'addons-for-elementor-builder'); ?>
                         <span class="afeb-changelog-version">
                             <?php
                             /* translators: %1$s is replaced with current Plug-in version */
                             echo esc_html(sprintf(__('Version %1$s', 'addons-for-elementor-builder'), AFEB_VERSION));
+                            ?>
+                        </span>
+                    </div>
+                    <ul class="afeb-changelog-list">
+                        <li>
+                            <?php esc_html_e('Fixed : Issues in the Dynamic Grid/Carousel Widget', 'addons-for-elementor-builder'); ?>
+                        </li>
+                        <li>
+                            <?php esc_html_e('Fixed : Issues related to the Templates Kit importer', 'addons-for-elementor-builder'); ?>
+                        </li>
+                    </ul>
+                    <div class="afeb-changelog-date">
+                        <?php esc_html_e('May 20, 2025', 'addons-for-elementor-builder'); ?>
+                        <span class="afeb-changelog-version">
+                            <?php
+                            /* translators: %1$s is replaced with current Plug-in version */
+                            echo esc_html(sprintf(__('Version %1$s', 'addons-for-elementor-builder'), '1.5.1'));
                             ?>
                         </span>
                     </div>
@@ -77,7 +94,7 @@ $system = new System();
                             ?>
                         </span>
                     </div>
-                    <ul class="afeb-changelog-list">
+                    <ul class="afeb-changelog-list" style="overflow-y: scroll;height: 200px;">
                         <li>
                             <?php esc_html_e('Added : Creative Button Widget', 'addons-for-elementor-builder'); ?>
                         </li>

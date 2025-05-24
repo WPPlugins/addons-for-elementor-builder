@@ -83,13 +83,20 @@
 
         // Hide the items when leaving the page (if animation is enabled)
         if (enableAnimation) {
-            $(window).on('beforeunload', () => window.afebDynamicGridMixer.hide());
+            $(window).on('beforeunload', () => {
+                // Hide animations or changes before the page reloads or navigates
+                window.afebDynamicGridMixer.hide();
+
+                // Prevent the "Changes you made may not be saved" warning by returning undefined
+                return undefined;  // This tells the browser that there are no unsaved changes
+            });
+
         }
 
         // Initialize Slick carousel if needed
-        const carouselItems = $('.afeb-dynamic-carousel .afeb-dynamic-grid-carousel-items');
+        const carouselItems = $scope.find('.afeb-dynamic-carousel .afeb-dynamic-grid-carousel-items');
 
-        if (!carouselItems.find('> div.afeb-error').length) {
+        if (!$scope.find('.afeb-dynamic-carousel > div.afeb-error').length) {
             carouselItems.slick();
         }
     };

@@ -201,56 +201,72 @@ class TemplatesKit extends Base
     }
 
     /**
-     * Fix Elementor Images
-     * 
-     * @param string $kit_id
-     * 
+     * Fix Elementor image URLs by replacing demo URLs with current site URL
+     * and removing unwanted path segments from Elementor metadata.
+     *
+     * This function iterates over all Elementor-related posts (pages, builders, popups)
+     * and updates their `_elementor_data` and `_elementor_page_settings` meta fields
+     * to remove `/sites/{number}` paths and replace demo site URLs with the live site URL.
+     *
+     * @param string $kit_id The demo kit ID used to build the demo URL.
+     *
      * @since 1.4.0
      */
     public function fix_elementor_images($kit_id)
     {
         $args = [
-            'post_type' => [Builder::BUILDER_POST_TYPE, Popup::POPUP_POST_TYPE, 'page'],
-            'posts_per_page' => '-1',
-            'meta_key' => '_elementor_version'
+            'post_type'      => [Builder::BUILDER_POST_TYPE, Popup::POPUP_POST_TYPE, 'page'],
+            'posts_per_page' => -1,
+            'meta_key'       => '_elementor_version',
         ];
 
         $elementor_pages = new WP_Query($args);
 
-        if ($elementor_pages->have_posts()) {
-            while ($elementor_pages->have_posts()) {
-
-                $elementor_pages->the_post();
-
-                $site_url = get_site_url();
-                $site_url = str_replace('/', '\/', $site_url);
-                $demo_site_url = Base::AFEB_DEMO_URL . '/' . $kit_id;
-                $demo_site_url = str_replace('/', '\/', $demo_site_url);
-                $data = get_post_meta(get_the_ID(), '_elementor_data', true);
-
-                if (!empty($data)) {
-                    $data = preg_replace('/\\\{1}\/sites\\\{1}\/\d+/', '', $data);
-                    $data = str_replace($demo_site_url, $site_url, $data);
-                    $data = json_decode($data, true);
-                }
-
-                update_metadata('post', get_the_ID(), '_elementor_data', $data);
-
-                $page_settings = get_post_meta(get_the_ID(), '_elementor_page_settings', true);
-                $page_settings = json_encode($page_settings);
-
-                if (!empty($page_settings)) {
-                    $page_settings = preg_replace('/\\\{1}\/sites\\\{1}\/\d+/', '', $page_settings);
-                    $page_settings = str_replace($demo_site_url, $site_url, $page_settings);
-                    $page_settings = json_decode($page_settings, true);
-                }
-
-                update_metadata('post', get_the_ID(), '_elementor_page_settings', $page_settings);
-            }
+        if (!$elementor_pages->have_posts()) {
+            return;
         }
 
-        wp_reset_query();
+        $site_url      = preg_quote(get_site_url(), '/');
+        $demo_site_url = preg_quote(Base::AFEB_DEMO_URL . '/' . $kit_id, '/');
 
+        while ($elementor_pages->have_posts()) {
+            $elementor_pages->the_post();
+            $post_id = get_the_ID();
+
+            $this->replace_elementor_data($post_id, $site_url, $demo_site_url, '_elementor_data');
+            $this->replace_elementor_data($post_id, $site_url, $demo_site_url, '_elementor_page_settings');
+        }
+
+        wp_reset_postdata();
         Plugin::instance()->files_manager->clear_cache();
+    }
+
+    /**
+     * Replace demo site URLs and unwanted path segments in Elementor meta data.
+     *
+     * @param int    $post_id       The post ID.
+     * @param string $site_url      The live site URL (escaped for regex).
+     * @param string $demo_site_url The demo site URL (escaped for regex).
+     * @param string $meta_key      The meta key to update (e.g., '_elementor_data').
+     *
+     * @since 1.4.0
+     */
+    private function replace_elementor_data($post_id, $site_url, $demo_site_url, $meta_key)
+    {
+        $data = get_post_meta($post_id, $meta_key, true);
+
+        if (empty($data)) {
+            return;
+        }
+
+        if (is_array($data)) {
+            $data = json_encode($data);
+        }
+
+        $data = preg_replace('/\/sites\/\d+/', '', $data);
+        $data = str_replace($demo_site_url, $site_url, $data);
+        $data = json_decode($data, true);
+
+        update_metadata('post', $post_id, $meta_key, $data);
     }
 }
