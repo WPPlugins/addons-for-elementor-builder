@@ -2,10 +2,10 @@
 Contributors: webilia
 Donate link: https://vertexaddons.com/
 Tags: elementor, elementor page builder, elementor addons, elementor widget, elementor extensions
-Requires at least: 4.0.0
+Requires at least: 5.0
 Requires PHP: 7.2
 Tested up to: 6.8
-Stable tag: 1.5.2
+Stable tag: 1.5.3
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -16,7 +16,7 @@ Enhance Elementor with Vertex Addons — fast, lightweight widgets & extensions 
 Vertex Addons For Elementor Builder is designed to enhance your page-building experience like never before. It provides a diverse range of powerful and feature-packed widgets that integrate seamlessly with Elementor. Whether you're building a complex website or a simple landing page, Vertex offers all the tools you need to create stunning web designs without writing a single line of code.
 
 ✅ [Demo](https://vertexaddons.com/widgets/)
-✅ [Documentation](https://webilia.com/docs/vertex/?utm_source=vertex+on+wordpress&utm_medium=text&utm_campaign=Wordpress+repository&utm_term=documentation)
+✅ [Documentation](https://api.webilia.com/go/vertex-docs)
 ✅ [Support](https://vertexaddons.com/support/?utm_source=vertex+on+wordpress&utm_medium=text&utm_campaign=Wordpress+repository&utm_term=support)
 ✅ [Live Chat](https://vertexaddons.com/?utm_source=vertex+on+wordpress&utm_medium=text&utm_campaign=Wordpress+repository&utm_term=live+chat)
 
@@ -117,7 +117,10 @@ If you run into any issues, please don't hesitate to reach out to our [support t
 
 == Documentation ==
 
-Want to dive deeper into how each widget works? Check out [Vertex documentation](https://webilia.com/docs/vertex/?utm_source=vertex+on+wordpress&utm_medium=text&utm_campaign=Wordpress+repository&utm_term=vertex+documentation) to learn about every feature and customization option available in the Vertex Addons.
+Want to dive deeper into how each widget works? Check out [Vertex documentation](https://api.webilia.com/go/vertex-docs) to learn about every feature and customization option available in the Vertex Addons.
+
+== Commercial ==
+This plugin is free but offers additional paid commercial upgrades and support. [Learn more](https://vertexaddons.com)
 
 == Installation ==
 Follow these steps to install **Vertex Addons for Elementor** on your WordPress website:
@@ -163,7 +166,6 @@ No coding is required! All widgets and features are fully customizable through t
 = Can I use Vertex Addons on multiple websites? =
 Yes, the free version can be used on unlimited websites. If you're using a premium version, please refer to the license terms on our website.
 
-
 == Screenshots ==
 
 1. Widgets Management Dashboard
@@ -175,9 +177,12 @@ Yes, the free version can be used on unlimited websites. If you're using a premi
 
 == Changelog ==
 
+= 1.5.3 =
+* Fixed : Issues in the Custom Footer Scripts
+
 = 1.5.2 =
 * Fixed : Issues in the Dynamic Grid/Carousel Widget
-* Fixed : Issues related to the Templates Kit importer
+* Fixed : Issues related to the Templates Kit Importer
 
 = 1.5.1 =
 * Fixed : Issue in the Advanced Menus Widget

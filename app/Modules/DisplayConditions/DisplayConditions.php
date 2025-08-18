@@ -48,6 +48,8 @@ class DisplayConditions
 	public function register_controls($context)
 	{
 		global $post;
+        if (!($post instanceof \WP_Post)) return;
+
 		$template_type = get_post_meta($post->ID, '_elementor_template_type', true);
 		$document_type = get_post_meta($post->ID, '_afeb_document_type', true);
 
@@ -266,10 +268,10 @@ class DisplayConditions
 		$post_type = esc_sql($post_type);
 		$query = "SELECT `#__posts`.`ID`,`#__postmeta`.`meta_value` FROM `#__posts` " .
 			"LEFT JOIN `#__postmeta` ON `#__posts`.`ID` = `#__postmeta`.`post_id` And `#__postmeta`.`meta_key` = '_elementor_page_settings' " .
-			"WHERE `#__posts`.`post_status` = 'publish' AND `#__posts`.`post_type` = '{$post_type}'";
+			"WHERE `#__posts`.`post_status` = 'publish' AND `#__posts`.`post_type` = '$post_type'";
 
 		$conditions = [];
-		$db_conditions = (new Db())->slct($query, 'OBJECTLIST');
+		$db_conditions = (new Db())->slct($query);
 		foreach ($db_conditions as $conditions_key => $condition_value) {
 			$meta_value = $condition_value->meta_value;
 
@@ -293,7 +295,7 @@ class DisplayConditions
 				}
 			}
 
-			$relation_type = isset($meta_value['cdnt_rltn_typ']) ? $meta_value['cdnt_rltn_typ'] : 'or';
+			$relation_type = $meta_value['cdnt_rltn_typ'] ?? 'or';
 			$conditions[$conditions_key] = [
 				'conditions' => $this->normalize_conditions($display_conditions),
 				'relation_type' => $relation_type
@@ -306,10 +308,10 @@ class DisplayConditions
 	/**
 	 * Check if the display condition is matches
 	 * 
+	 * @return array
 	 * @since 1.2.0
-	 * 
-	 * @return boolean
-	 */
+     *
+     */
 	public function check_condition($slug = '', $arg = '')
 	{
 		$slug = ltrim($slug, '_');
@@ -505,8 +507,8 @@ class DisplayConditions
 			}
 
 			$result_conditions = array_map(function ($condition) {
-				$conditon_sub_group = isset($condition['sub_group']) ? $condition['sub_group'] : '';
-				$conditon_sub_group_value = isset($condition['sub_group_value']) ? $condition['sub_group_value'] : '';
+				$conditon_sub_group = $condition['sub_group'] ?? '';
+				$conditon_sub_group_value = $condition['sub_group_value'] ?? '';
 				$check_condition = $this->check_condition($conditon_sub_group, $conditon_sub_group_value);
 				$condition['match'] = $check_condition['result'];
 				$condition['priority'] = $check_condition['priority'];
@@ -518,9 +520,9 @@ class DisplayConditions
 			$excludes_matchs = [];
 
 			$priority = 100;
-			foreach ($result_conditions as $key => $condition) {
+			foreach ($result_conditions as $condition) {
 
-				if ($condition['match'] == true && $condition['priority'] < $priority) {
+				if ($condition['match'] && $condition['priority'] < $priority) {
 					$priority = $condition['priority'];
 				}
 
@@ -533,8 +535,8 @@ class DisplayConditions
 				}
 			}
 
-			$is_included = (!empty($includes_matchs) && in_array(true, $includes_matchs)) ? true : false;
-			$is_excluded = (!empty($excludes_matchs) && in_array(true, $excludes_matchs)) ? true : false;
+			$is_included = !empty($includes_matchs) && in_array(true, $includes_matchs);
+			$is_excluded = !empty($excludes_matchs) && in_array(true, $excludes_matchs);
 
 			if ($is_included && !$is_excluded) {
 

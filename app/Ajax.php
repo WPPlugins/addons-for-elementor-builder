@@ -268,7 +268,7 @@ class Ajax extends Base
 
         $kit_id = isset($_POST['afeb_templates_kit']) ? sanitize_file_name(wp_unslash($_POST['afeb_templates_kit'])) : '';
         $random_number = substr(str_shuffle('0123456789abcdefghijklmnopqrstvwxyzABCDEFGHIJKLMNOPQRSTVWXYZ'), 0, 7);
-        $site_settings = @file_get_contents(Base::AFEB_URL . '/' . 'wp-content/uploads/templates-kit/' . $kit_id . '/site-settings.json?' . $random_number);
+        $site_settings = @file_get_contents('https://cdn.webilia.com/u/c/vertex/' . $kit_id . '/site-settings.json?' . $random_number);
         $error = '';
 
         if ($site_settings !== false) {

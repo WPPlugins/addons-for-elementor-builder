@@ -216,7 +216,7 @@ class CustomCssjs
         $document = Plugin::instance()->documents->get(get_the_ID());
         if (!$document) return;
         $custom_js = $document->get_settings('afeb_cstm_ftr_js');
-        if (!empty($custom_js)) return;
+        if (empty($custom_js)) return;
 
         $this->assets->custom_footer_script();
         wp_add_inline_script('afeb-custom-footer-script', $custom_js);

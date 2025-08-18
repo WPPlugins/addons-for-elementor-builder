@@ -142,15 +142,16 @@ class TemplatesKit extends Base
     public function download_template($kit_id)
     {
         $rand_number = substr(str_shuffle('0123456789abcdefghijklmnopqrstvwxyzABCDEFGHIJKLMNOPQRSTVWXYZ'), 0, 7);
-        $remote_file_url = Base::AFEB_URL . '/' . 'wp-content/uploads/templates-kit/' . $kit_id . '/main.xml?=' . $rand_number;
+        $remote_file_url = 'https://cdn.webilia.com/u/c/vertex/' . $kit_id . '/main.xml?=' . $rand_number;
 
         if (!function_exists('download_url'))
             require_once ABSPATH . 'wp-admin/includes/file.php';
 
         $tmp_file = download_url($remote_file_url);
 
-        if (is_wp_error($tmp_file))
+        if (is_wp_error($tmp_file)) {
             wp_send_json_error(['message' => esc_html__('Error: Import File download failed.', 'addons-for-elementor-builder'),]);
+        }
 
         $args = [
             'name' => 'main.xml',

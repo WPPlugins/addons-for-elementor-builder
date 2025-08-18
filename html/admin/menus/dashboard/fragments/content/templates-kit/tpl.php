@@ -13,7 +13,7 @@ if (!defined('ABSPATH')) {
     <div class="afeb-col-lg-4"></div>
     <div class="afeb-col-lg-4">
         <div class="afeb-elements-heading">
-            <h2 class=""><?php echo esc_html_e('What type of website are you building?', 'addons-for-elementor-builder'); ?></h2>
+            <h2 class=""><?php esc_html_e('What type of website are you building?', 'addons-for-elementor-builder'); ?></h2>
         </div>
         <!-- <div class="afeb-elements-search-section">
             <span class="afeb-elements-search-input-icon fa fa-search"></span>
@@ -45,7 +45,7 @@ if (!defined('ABSPATH')) {
 
     foreach ($sorted_kits as $kit_id => $data):
 
-        $image_url = esc_url(Base::AFEB_URL . '/' . 'wp-content/uploads/templates-kit/' . $kit_id . '/');
+        $image_url = 'https://cdn.webilia.com/u/c/vertex/' . $kit_id . '/';
         $preview_text = ' ' . esc_html__('Preview', 'addons-for-elementor-builder') . ' ';
         $preview_url = esc_url(Base::AFEB_DEMO_URL . '/' . $kit_id);
         $back_text = ' ' . esc_html__('Back', 'addons-for-elementor-builder') . ' ';
@@ -69,7 +69,7 @@ if (!defined('ABSPATH')) {
                 <div class="afeb-box-header">
                     <span class="afeb-preview fa fa-plus"></span>
                     <span class="afeb-loader"><i class="fa fa-spin fa-spinner"></i></span>
-                    <img src="<?php echo $image_url . 'home.webp'; ?>">
+                    <img src="<?php echo $image_url . 'home.webp'; ?>" alt="">
                 </div>
                 <div class="afeb-box-body">
                     <h3 class="afeb-element-search-text"><?php echo esc_html($data['name']); ?></h3>

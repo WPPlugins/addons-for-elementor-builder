@@ -26,7 +26,7 @@ if (!defined('ABSPATH')) {
         <!-- Start Topbar Main Section -->
         <div class="afeb-top-bar-main-section">
             <div class="afeb-top-bar-logo">
-                <a href="<?php echo esc_url(Base::AFEB_URL); ?>">
+                <a href="<?php echo esc_url(admin_url('admin.php?page=' . \AFEB\Menus::MENUS_SLUG)); ?>">
                     <div class="afeb-logo"></div>
                     <div class="afeb-logo-text"></div>
                 </a>
@@ -42,7 +42,7 @@ if (!defined('ABSPATH')) {
                         <?php esc_html_e("Get the Pro", 'addons-for-elementor-builder'); ?>
                     </a>
                 <?php endif; ?>
-                <a class="afeb-box-btn afeb-sec-primary-btn" href="<?php echo esc_url(Base::WEBILIA_URL) . '/docs/vertex'; ?>" target="_blank">
+                <a class="afeb-box-btn afeb-sec-primary-btn" href="<?php echo esc_url(Base::WEBILIA_API_URL) . '/go/vertex-docs'; ?>" target="_blank">
                     <?php esc_html_e('Documentation', 'addons-for-elementor-builder'); ?>
                 </a>
             </div>

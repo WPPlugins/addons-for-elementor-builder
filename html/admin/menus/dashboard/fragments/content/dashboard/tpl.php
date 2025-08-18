@@ -55,85 +55,45 @@ $system = new System();
 
                 <div class="afeb-changelog-list-box">
                     <div class="afeb-changelog-date">
-                        <?php esc_html_e('May 24, 2025', 'addons-for-elementor-builder'); ?>
-                        <span class="afeb-changelog-version">
-                            <?php
-                            /* translators: %1$s is replaced with current Plug-in version */
-                            echo esc_html(sprintf(__('Version %1$s', 'addons-for-elementor-builder'), AFEB_VERSION));
-                            ?>
-                        </span>
+                        <?php esc_html_e('August 17, 2025', 'addons-for-elementor-builder'); ?>
+                        <span class="afeb-changelog-version"><?php esc_html_e('Version 1.5.3', 'addons-for-elementor-builder'); ?></span>
                     </div>
                     <ul class="afeb-changelog-list">
-                        <li>
-                            <?php esc_html_e('Fixed : Issues in the Dynamic Grid/Carousel Widget', 'addons-for-elementor-builder'); ?>
-                        </li>
-                        <li>
-                            <?php esc_html_e('Fixed : Issues related to the Templates Kit importer', 'addons-for-elementor-builder'); ?>
-                        </li>
+                        <li><?php esc_html_e('Fixed : Issues in the Custom Footer Scripts', 'addons-for-elementor-builder'); ?></li>
+                    </ul>
+                    <div class="afeb-changelog-date">
+                        <?php esc_html_e('July 9, 2025', 'addons-for-elementor-builder'); ?>
+                        <span class="afeb-changelog-version"><?php esc_html_e('Version 1.5.2', 'addons-for-elementor-builder'); ?></span>
+                    </div>
+                    <ul class="afeb-changelog-list">
+                        <li><?php esc_html_e('Fixed : Issues in the Dynamic Grid/Carousel Widget', 'addons-for-elementor-builder'); ?></li>
+                        <li><?php esc_html_e('Fixed : Issues related to the Templates Kit Importer', 'addons-for-elementor-builder'); ?></li>
                     </ul>
                     <div class="afeb-changelog-date">
                         <?php esc_html_e('May 20, 2025', 'addons-for-elementor-builder'); ?>
-                        <span class="afeb-changelog-version">
-                            <?php
-                            /* translators: %1$s is replaced with current Plug-in version */
-                            echo esc_html(sprintf(__('Version %1$s', 'addons-for-elementor-builder'), '1.5.1'));
-                            ?>
-                        </span>
+                        <span class="afeb-changelog-version"><?php esc_html_e('Version 1.5.1', 'addons-for-elementor-builder'); ?></span>
                     </div>
                     <ul class="afeb-changelog-list">
-                        <li>
-                            <?php esc_html_e('Fixed : Issue in the Advanced Menus Widget', 'addons-for-elementor-builder'); ?>
-                        </li>
+                        <li><?php esc_html_e('Fixed : Issue in the Advanced Menus Widget', 'addons-for-elementor-builder'); ?></li>
                     </ul>
                     <div class="afeb-changelog-date">
                         <?php esc_html_e('May 19, 2025', 'addons-for-elementor-builder'); ?>
-                        <span class="afeb-changelog-version">
-                            <?php
-                            /* translators: %1$s is replaced with current Plug-in version */
-                            echo esc_html(sprintf(__('Version %1$s', 'addons-for-elementor-builder'), '1.5.0'));
-                            ?>
-                        </span>
+                        <span class="afeb-changelog-version"><?php esc_html_e('Version 1.5.0', 'addons-for-elementor-builder'); ?></span>
                     </div>
-                    <ul class="afeb-changelog-list" style="overflow-y: scroll;height: 200px;">
-                        <li>
-                            <?php esc_html_e('Added : Creative Button Widget', 'addons-for-elementor-builder'); ?>
-                        </li>
-                        <li>
-                            <?php esc_html_e('Added : Post Navigation Widget', 'addons-for-elementor-builder'); ?>
-                        </li>
-                        <li>
-                            <?php esc_html_e('Added : Flip Box Widget', 'addons-for-elementor-builder'); ?>
-                        </li>
-                        <li>
-                            <?php esc_html_e('Added : Team Member Carousel Widget', 'addons-for-elementor-builder'); ?>
-                        </li>
-                        <li>
-                            <?php esc_html_e('Added : Slides Widget', 'addons-for-elementor-builder'); ?>
-                        </li>
-                        <li>
-                            <?php esc_html_e('Added : Ripple Effects Extension', 'addons-for-elementor-builder'); ?>
-                        </li>
-                        <li>
-                            <?php esc_html_e('Added : Preloader Extension', 'addons-for-elementor-builder'); ?>
-                        </li>
-                        <li>
-                            <?php esc_html_e('Added : Visibility Controls Extension', 'addons-for-elementor-builder'); ?>
-                        </li>
-                        <li>
-                            <?php esc_html_e('Added : Live search and Ajax functionality in the Search Widget', 'addons-for-elementor-builder'); ?>
-                        </li>
-                        <li>
-                            <?php esc_html_e('Added : Layout animation feature in the Dynamic Grid/Carousel Widget', 'addons-for-elementor-builder'); ?>
-                        </li>
-                        <li>
-                            <?php esc_html_e('Added : Irregular grid feature for the 2-column layout in the Dynamic Grid/Carousel Widget', 'addons-for-elementor-builder'); ?>
-                        </li>
-                        <li>
-                            <?php esc_html_e('Added : \'Stay in Column\' feature in the Sticky Extension', 'addons-for-elementor-builder'); ?>
-                        </li>
-                        <li>
-                            <?php esc_html_e('Added : Feature to display pages related to each demo in the Templates Kit section', 'addons-for-elementor-builder'); ?>
-                        </li>
+                    <ul class="afeb-changelog-list">
+                        <li><?php esc_html_e('Added : Creative Button Widget', 'addons-for-elementor-builder'); ?></li>
+                        <li><?php esc_html_e('Added : Post Navigation Widget', 'addons-for-elementor-builder'); ?></li>
+                        <li><?php esc_html_e('Added : Flip Box Widget', 'addons-for-elementor-builder'); ?></li>
+                        <li><?php esc_html_e('Added : Team Member Carousel Widget', 'addons-for-elementor-builder'); ?></li>
+                        <li><?php esc_html_e('Added : Slides Widget', 'addons-for-elementor-builder'); ?></li>
+                        <li><?php esc_html_e('Added : Ripple Effects Extension', 'addons-for-elementor-builder'); ?></li>
+                        <li><?php esc_html_e('Added : Preloader Extension', 'addons-for-elementor-builder'); ?></li>
+                        <li><?php esc_html_e('Added : Visibility Controls Extension', 'addons-for-elementor-builder'); ?></li>
+                        <li><?php esc_html_e('Added : Live search and Ajax functionality in the Search Widget', 'addons-for-elementor-builder'); ?></li>
+                        <li><?php esc_html_e('Added : Layout animation feature in the Dynamic Grid/Carousel Widget', 'addons-for-elementor-builder'); ?></li>
+                        <li><?php esc_html_e('Added : Irregular grid feature for the 2-column layout in the Dynamic Grid/Carousel Widget', 'addons-for-elementor-builder'); ?></li>
+                        <li><?php esc_html_e('Added : \'Stay in Column\' feature in the Sticky Extension', 'addons-for-elementor-builder'); ?></li>
+                        <li><?php esc_html_e('Added : Feature to display pages related to each demo in the Templates Kit section', 'addons-for-elementor-builder'); ?></li>
                     </ul>
                 </div>
                 <div class="afeb-space afeb-mr-20"></div>
@@ -529,7 +489,7 @@ $system = new System();
             <div class="afeb-space afeb-mr-20"></div>
             <div class="afeb-box-body">
                 <p class="afeb-col-lg-9 afeb-pd-0">
-                    <?php esc_html_e("We are really thankful to you that you have chosen our plugin. If our plugin brings a smile in your face while working, please share your happiness by giving us a 5 starts rating in WordPress Org. It will make us happy and won't take more than 2 mins.", 'addons-for-elementor-builder'); ?>
+                    <?php esc_html_e("We are really thankful to you that you have chosen our plugin. If our plugin brings a smile in your face while working, please share your happiness by giving us a 5 starts rating in WordPress Org. It will make us happy and won't take more than 2 minutes.", 'addons-for-elementor-builder'); ?>
                 </p>
                 <div class="afeb-space afeb-mr-20"></div>
                 <a class="afeb-box-btn afeb-primary-btn" href="https://wordpress.org/support/plugin/addons-for-elementor-builder/reviews/?filter=5" target="_blank">

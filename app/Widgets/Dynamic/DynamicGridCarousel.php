@@ -7,6 +7,7 @@ use AFEB\Controls\CHelper;
 use AFEB\Controls\Helper as New_Helper;
 use AFEB\Helper as AFEBHelper;
 use AFEB\Widgets;
+use AFEB\PRO\Widgets\Dynamic\Helper as PRO_DGCHelper;
 use Elementor\Widget_Base;
 
 if (!defined('ABSPATH')) {
@@ -37,6 +38,11 @@ class DynamicGridCarousel extends Widget_Base
     private $controls;
 
     /**
+     * @var ClassHelper
+     */
+    private $DGCHelper;
+
+    /**
      * @var string $keys
      */
     private $keys = 'dgrd_tmp,dgrd_lyt,dgrd_sldr_num_of_sldr,dgrd_sldr_num_of_sldr,' .
@@ -55,6 +61,7 @@ class DynamicGridCarousel extends Widget_Base
         $this->assets = new Assets();
         $this->CHelper = new CHelper();
         $this->controls = new New_Helper($this);
+        $this->DGCHelper = class_exists(PRO_DGCHelper::class) ? new PRO_DGCHelper($this) : new Helper($this);
 
         $this->assets->mixitup_pkg_script();
         $this->assets->slick_pkg();
@@ -155,6 +162,8 @@ class DynamicGridCarousel extends Widget_Base
 
     public function perspective_fields_options($controls) {}
 
+    public function custom_post_type_query_fields_options() {}
+
     public function register_filter_content_section() {}
 
     public function register_filter_style_section() {}
@@ -209,6 +218,7 @@ class DynamicGridCarousel extends Widget_Base
                     ]
                 ],
                 'default' => '3',
+                'frontend_available' => true,
                 'selectors' => ['{{WRAPPER}}' => '--afeb-dynamic-grid-item-column: {{VALUE}}',],
                 'condition' => ['dgrd_lyt' => 'grid', 'dgrd_tmp!' => ''],
             ]);
@@ -233,7 +243,8 @@ class DynamicGridCarousel extends Widget_Base
                 'prefix_class' => 'afeb-dynamic-grid-irregular-',
                 'condition' => ['dgrd_lyt!' => 'carousel', 'dgrd_tmp!' => '', 'dgrd_clmns_wdt' => '2',],
             ]);
-            /*$this->controls->select('layout_irregular_grid_three_columns', [
+
+            $this->controls->select('layout_irregular_grid_three_columns', [
                 'label' => esc_html__('Irregular Grid', 'addons-for-elementor-builder'),
                 'meta_options' => [
                     $this->get_name(),
@@ -254,7 +265,7 @@ class DynamicGridCarousel extends Widget_Base
                 ],
                 'prefix_class' => 'afeb-dynamic-grid-irregular-',
                 'condition' => ['dgrd_lyt!' => 'carousel', 'dgrd_tmp!' => '', 'dgrd_clmns_wdt' => '3',],
-            ]);*/
+            ]);
 
             $cndtn = ['dgrd_lyt' => 'grid', 'dgrd_tmp!' => ''];
             $this->CHelper->num($obj, 'dgrd_itm_pr_pge', esc_html__('Items Per Page', 'addons-for-elementor-builder'), 1, null, null, 6, '', '', $cndtn);
@@ -325,17 +336,25 @@ class DynamicGridCarousel extends Widget_Base
          *
          */
         $this->CHelper->add_cnt_sctn($this, 'cs2', esc_html__('Query', 'addons-for-elementor-builder'), function ($obj) {
-            $this->CHelper->slct($obj, 'dgrd_src', esc_html__('Source', 'addons-for-elementor-builder'), [
-                'posts' => esc_html__('Posts', 'addons-for-elementor-builder'),
-                'pages' => esc_html__('Pages', 'addons-for-elementor-builder'),
-                'archive' => esc_html__('Current Query', 'addons-for-elementor-builder'),
-            ], 'posts');
+            $this->controls->select('dgrd_src', [
+                'label' => esc_html__('Source', 'addons-for-elementor-builder'),
+                'meta_options' => [
+                    $this->get_name(),
+                    [
+                        'posts' => esc_html__('Posts', 'addons-for-elementor-builder'),
+                        'pages' => esc_html__('Pages', 'addons-for-elementor-builder'),
+                        'archive' => esc_html__('Current Query', 'addons-for-elementor-builder'),
+                    ]
+                ],
+                'default' => 'posts',
+            ]);
             $this->CHelper->slct($obj, 'dgrd_slct', esc_html__('Selection', 'addons-for-elementor-builder'), [
                 'dynamic' => esc_html__('Dynamic', 'addons-for-elementor-builder'),
                 'manual' => esc_html__('Manual', 'addons-for-elementor-builder'),
             ], 'dynamic', ['dgrd_src' => ['posts', 'pages']]);
             $this->CHelper->dslct2($obj, 'dgrd_slct_pst', esc_html__('Select Posts', 'addons-for-elementor-builder'), 'get_posts_by_type', 'post', 'lbc', ['dgrd_src' => 'posts', 'dgrd_slct' => 'manual'], 1);
             $this->CHelper->dslct2($obj, 'dgrd_slct_pge', esc_html__('Select Pages', 'addons-for-elementor-builder'), 'get_posts_by_type', 'page', 'lbc', ['dgrd_src' => 'pages', 'dgrd_slct' => 'manual'], 1);
+            $this->custom_post_type_query_fields_options();
             $obj->start_controls_tabs('dgrd_tax_tbs');
             /**
              * Categories
@@ -459,7 +478,7 @@ class DynamicGridCarousel extends Widget_Base
                         'numbers' => esc_html__('Numbers', 'addons-for-elementor-builder'),
                         'prev_next' => esc_html__('Previous/Next', 'addons-for-elementor-builder'),
                         'numbers_and_prev_next' => esc_html__('Numbers + Previous/Next', 'addons-for-elementor-builder'),
-                        // 'pv_load_on_click' => esc_html__('Load on Click', 'addons-for-elementor-builder')
+                        'pv_load_on_click' => esc_html__('Load on Click', 'addons-for-elementor-builder')
                     ]
                 ],
                 'default' => '',
@@ -630,37 +649,43 @@ class DynamicGridCarousel extends Widget_Base
      * @since 1.3.0
      * 
      * @param array $settings
-     * @param string $wid
      */
-    protected function render_attrs($settings = [])
+    public function render_attrs($settings = [])
     {
-        $classes = [];
-        $data_attr = [
-            'id' => 'afeb-dynamic-grid-carousel-' . esc_attr($this->get_id()),
-            'style' => 'display:none;',
-            'data-attrs' => wp_json_encode(array_merge([
-                'enable' => !empty($settings['layout_animation']) ? esc_attr($settings['layout_animation']) : '',
-                'perspective' => !empty($settings['layout_animation_perspective']) ? esc_attr($settings['layout_animation_perspective']) : '',
-                'perspective_distance' => !empty($settings['layout_animation_perspective_distance']) ? esc_attr($settings['layout_animation_perspective_distance']) : '',
-                'effect_in' => !empty($settings['layout_animation_effect_in']) ? esc_attr($settings['layout_animation_effect_in']) : 'scale',
-                'effect_out' => !empty($settings['layout_animation_effect_out']) ? esc_attr($settings['layout_animation_effect_out']) : 'scale',
-                'page_id' => intval(get_the_ID()),
-                'widget_id' => esc_attr($this->get_id()),
-            ], $this->data_attrs($settings))),
-        ];
+        $id = esc_attr($this->get_id());
+        $layout = $settings['layout_animation'] ?? '';
+        $perspective = $settings['layout_animation_perspective'] ?? '';
+        $perspective_distance = $settings['layout_animation_perspective_distance'] ?? '';
+        $effect_in = $settings['layout_animation_effect_in'] ?? 'scale';
+        $effect_out = $settings['layout_animation_effect_out'] ?? 'scale';
 
-        $classes[] = 'afeb-dynamic-grid-carousel';
+        $attrs = array_merge([
+            'enable' => esc_attr($layout),
+            'perspective' => esc_attr($perspective),
+            'perspective_distance' => esc_attr($perspective_distance),
+            'effect_in' => esc_attr($effect_in),
+            'effect_out' => esc_attr($effect_out),
+            'page_id' => intval(get_the_ID()),
+            'widget_id' => $id,
+        ], $this->data_attrs($settings));
 
-        if (isset($settings['dgrd_lyt'])) {
-            $classes[] = $settings['dgrd_lyt'] == 'carousel' ?
-                'afeb-dynamic-carousel afeb-slick' : 'afeb-dynamic-grid';
+        $classes = ['afeb-dynamic-grid-carousel'];
+        if (!empty($settings['dgrd_lyt'])) {
+            $classes[] = $settings['dgrd_lyt'] === 'carousel' ? 'afeb-dynamic-carousel afeb-slick' : 'afeb-dynamic-grid';
         }
 
-        $data_attr['class'] = implode(' ', $classes);
-        $this->add_render_attribute(['dynamic_grid' => $data_attr]);
+        $this->add_render_attribute([
+            'dynamic_grid' => [
+                'id' => "afeb-dynamic-grid-carousel-$id",
+                'style' => 'display:none;',
+                'class' => implode(' ', $classes),
+                'data-attrs' => wp_json_encode($attrs),
+            ]
+        ]);
 
-        echo $this->get_render_attribute_string('dynamic_grid');
+        return $this->get_render_attribute_string('dynamic_grid');
     }
+
 
     public function before_render()
     {
@@ -678,23 +703,10 @@ class DynamicGridCarousel extends Widget_Base
      */
     protected function render()
     {
-        $helper = new Helper();
         $settings = $this->get_settings_for_display();
         $render_settings = Widgets::render_settings($settings, explode(',', $this->keys));
 
         update_post_meta(get_the_ID(), '_elementor_settings_for_editor_' . $this->get_id(), $render_settings);
-?>
-        <div <?php $this->render_attrs($settings); ?>>
-            <?php
-            $this->render_grid_filters($settings);
-            $helper->render_items($this, $settings);
-            $this->render_pagination($settings);
-            ?>
-        </div>
-<?php
+        $this->DGCHelper->render($settings);
     }
-
-    public function render_grid_filters($settings) {}
-
-    public function render_pagination($settings) {}
 }

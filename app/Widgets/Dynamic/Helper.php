@@ -20,316 +20,334 @@ if (!defined('ABSPATH')) {
 class Helper
 {
     /**
-     * Render DynamicGridCarousel widget output on the frontend
-     *
-     * @since 1.3.0
+     * @var Widget_Base
      */
-    public function render_items($context, $settings = [])
+    public $widget;
+
+    /**
+     * @var DOMDocument
+     */
+    private $dom;
+
+    public function __construct($widget)
     {
-        $document_id = !empty($settings['dgrd_tmp']) ? intval($settings['dgrd_tmp']) : false;
-        $msg = '';
+        $this->widget = $widget;
+    }
 
-        if ($document_id === false)
-            $msg = esc_html__('Please select a template to continue.', 'addons-for-elementor-builder');
+    /**
+     * Renders the dynamic grid carousel content based on the provided settings.
+     *
+     * @param array $settings The widget settings array.
+     */
+    public function render(array $settings): void
+    {
+        $document_id = intval($settings['dgrd_tmp'] ?? 0);
 
-        $document_states  = get_post_field('post_status', $document_id);
-
-        if ($document_states !== 'publish')
-            $msg = esc_html__('This template is not available. Please use another template to continue.', 'addons-for-elementor-builder');
-
-        if (trim($msg)) {
-            echo wp_kses(AFEBHelper::front_notice($msg, 'error'), AFEBHelper::allowed_tags(['div']));
+        // Initial check and display error message
+        $error_msg = $this->get_template_error_message($document_id);
+        if (!empty($error_msg)) {
+            echo '<div ' . $this->widget->render_attrs($settings) . '>';
+            echo wp_kses(AFEBHelper::front_notice($error_msg, 'error'), AFEBHelper::allowed_tags(['div']));
+            echo '</div>';
             return;
         }
 
-        $query = $this->get_query($settings);
+        // Handle carousel settings
         $carousel_data = '';
-        if ($settings['dgrd_lyt'] == 'carousel') {
-            $slick = [
-                'adaptiveHeight' => false,
-                'arrows' => $settings['dgrd_sldr_arrows'] ? true : false,
-                'autoplay' => $settings['dgrd_sldr_ato_ply'] ? true : false,
-                'autoplaySpeed' => $settings['dgrd_sldr_ato_ply_spd'] ?
-                    intval($settings['dgrd_sldr_ato_ply_spd']) : 2000,
-                'centerMode' => false,
-                'dots' => $settings['dgrd_sldr_dots'] == 'dots' ? true : false,
-                'infinite' => $settings['dgrd_sldr_infnt_scrl'] ? true : false,
-                'nextArrow' => '<i class="slick-next '
-                    . (isset($settings['dgrd_sldr_arr_nxt_ic']['value']) ?
-                        esc_attr($settings['dgrd_sldr_arr_nxt_ic']['value']) : '') . '"></i>',
-                'pauseOnHover' => $settings['dgrd_sldr_puse_on_hvr'] ? true : false,
-                'prevArrow' => '<i class="slick-prev '
-                    . (isset($settings['dgrd_sldr_arr_prv_ic']['value']) ?
-                        esc_attr($settings['dgrd_sldr_arr_prv_ic']['value']) : '') . '"></i>',
-                'responsive' => [
-                    [
-                        'breakpoint' => 769,
-                        'settings' => [
-                            'slidesToShow' => !empty($settings['dgrd_sldr_on_dsply_tablet']['size']) ?
-                                intval($settings['dgrd_sldr_on_dsply_tablet']['size']) : 2,
-                            'slidesToScroll' => !empty($settings['dgrd_sldr_on_scrl_tablet']['size']) ?
-                                intval($settings['dgrd_sldr_on_scrl_tablet']['size']) : 1,
-                            'touchMove' => true
-                        ]
-                    ],
-                    [
-                        'breakpoint' => 481,
-                        'settings' => [
-                            'slidesToShow' => !empty($settings['dgrd_sldr_on_dsply_mobile']['size']) ?
-                                intval($settings['dgrd_sldr_on_dsply_mobile']['size']) : 1,
-                            'slidesToScroll' => !empty($settings['dgrd_sldr_on_scrl_mobile']['size']) ?
-                                intval($settings['dgrd_sldr_on_scrl_mobile']['size']) : 1,
-                            'touchMove' => true
-                        ]
+        if ($settings['dgrd_lyt'] === 'carousel') {
+            $slick_options = $this->get_carousel_slick_options($settings);
+            $this->widget->add_render_attribute('dynamic_carousel', 'data-slick', wp_json_encode($slick_options));
+            $carousel_data = $this->widget->get_render_attribute_string('dynamic_carousel');
+        }
+
+        // Prepare WP_Query arguments
+        $args = $this->prepare_wp_query_args($settings);
+
+        // Execute WP_Query
+        $query = new WP_Query($args);
+        Plugin::instance()->db->switch_to_query($args);
+
+        echo '<div ' . $this->widget->render_attrs($settings) . '>'; // Start main container
+        $this->render_grid_filters($settings);
+
+        if ($query->have_posts()) {
+            $this->dom = new DOMDocument();
+
+            echo '<div class="afeb-dynamic-grid-carousel-items targets"' . $carousel_data . '>';
+
+            while ($query->have_posts()) {
+                $query->the_post();
+                $post_id = get_the_ID();
+                $content = Plugin::instance()->frontend->get_builder_content($document_id, true);
+
+                if (!empty($content)) {
+                    // Sanitize and manipulate item content DOM
+                    $processed_content = $this->process_item_content($content, $post_id);
+
+                    // Get the default allowed tags for 'post' context
+                    $allowed_tags = wp_kses_allowed_html('post');
+
+                    // **Allow the <style> tag**
+                    $allowed_tags['style'] = [];
+
+                    // Ensure final output is sanitized
+                    echo wp_kses($processed_content, $allowed_tags);
+                }
+            }
+
+            echo '</div>'; // End targets
+
+            // Handle pagination
+            $this->render_pagination($settings, $query);
+
+            wp_reset_postdata();
+        } else {
+            // Display "No items found" message
+            $no_item_msg = !empty($settings['dgrd_msg_nth_fnd']) ?
+                $settings['dgrd_msg_nth_fnd'] : esc_html__('There is no item to display', 'addons-for-elementor-builder');
+            echo wp_kses(AFEBHelper::front_notice($no_item_msg, 'error'), AFEBHelper::allowed_tags(['div']));
+        }
+
+        Plugin::instance()->db->restore_current_query();
+
+        echo '</div>'; // End main container
+    }
+
+    /**
+     * Checks the template status and returns an error message if issues exist.
+     *
+     * @param int $document_id The ID of the template.
+     * @return string The error message or an empty string if no errors are found.
+     */
+    protected function get_template_error_message(int $document_id): string
+    {
+        if ($document_id === 0) {
+            return esc_html__('Please select a template to continue.', 'addons-for-elementor-builder');
+        }
+
+        $document_status = get_post_field('post_status', $document_id);
+        if ($document_status !== 'publish') {
+            return esc_html__('This template is not available. Please use another template to continue.', 'addons-for-elementor-builder');
+        }
+        return '';
+    }
+
+    /**
+     * Returns the Slick Carousel options based on widget settings.
+     *
+     * @param array $settings The widget settings.
+     * @return array An array of Slick options.
+     */
+    protected function get_carousel_slick_options(array $settings): array
+    {
+        return [
+            'adaptiveHeight' => false,
+            'arrows'         => !empty($settings['dgrd_sldr_arrows']),
+            'autoplay'       => !empty($settings['dgrd_sldr_ato_ply']),
+            'autoplaySpeed'  => intval($settings['dgrd_sldr_ato_ply_spd'] ?? 2000),
+            'centerMode'     => false,
+            'dots'           => ($settings['dgrd_sldr_dots'] ?? '') === 'dots',
+            'infinite'       => !empty($settings['dgrd_sldr_infnt_scrl']),
+            'nextArrow'      => '<i class="slick-next ' . esc_attr($settings['dgrd_sldr_arr_nxt_ic']['value'] ?? '') . '"></i>',
+            'pauseOnHover'   => !empty($settings['dgrd_sldr_puse_on_hvr']),
+            'prevArrow'      => '<i class="slick-prev ' . esc_attr($settings['dgrd_sldr_arr_prv_ic']['value'] ?? '') . '"></i>',
+            'responsive'     => [
+                [
+                    'breakpoint' => 769,
+                    'settings'   => [
+                        'slidesToShow' => !empty($settings['dgrd_sldr_on_dsply_tablet']['size']) ? intval($settings['dgrd_sldr_on_dsply_tablet']['size']) : 2,
+                        'slidesToScroll' => !empty($settings['dgrd_sldr_on_scrl_tablet']['size']) ? intval($settings['dgrd_sldr_on_scrl_tablet']['size']) : 1,
+                        'touchMove'      => true
                     ]
                 ],
-                'slidesToShow' => !empty($settings['dgrd_sldr_on_dsply']['size']) ?
-                    intval($settings['dgrd_sldr_on_dsply']['size']) : 3,
-                'slidesToScroll' => !empty($settings['dgrd_sldr_on_scrl']['size']) ?
-                    intval($settings['dgrd_sldr_on_scrl']['size']) : 1,
-            ];
-
-            $context->add_render_attribute([
-                'dynamic_carousel' => [
-                    'data-slick' => [wp_json_encode($slick)]
-                ]
-            ]);
-
-            $carousel_data = $context->get_render_attribute_string('dynamic_carousel');
-        }
-
-        echo '<div class="afeb-dynamic-grid-carousel-items targets"' . $carousel_data . '>';
-        $is_content = $this->dynamic_loop_item($document_id, $query->posts);
-
-        if ($is_content === false) {
-            $msg = !empty($settings['dgrd_msg_nth_fnd']) ?
-                $settings['dgrd_msg_nth_fnd'] : esc_html__('There is no item to display', 'addons-for-elementor-builder');
-            echo wp_kses(AFEBHelper::front_notice($msg, 'error'), AFEBHelper::allowed_tags(['div']));
-        }
-
-        echo '</div>';
-
-        if (!empty($settings['dgrd_pge']) && (strpos($settings['dgrd_pge'], 'load_on_click') === false)) {
-
-            echo '<div class="afeb-dynamic-grid-pagination">';
-
-            $total = $GLOBALS['wp_query']->max_num_pages;
-            $GLOBALS['wp_query']->max_num_pages = $query->max_num_pages;
-
-            $prev_lbl = !empty($settings['dgrd_pge_prv_lbl']) ?
-                $settings['dgrd_pge_prv_lbl'] : esc_html__('Previous', 'addons-for-elementor-builder');
-
-            $nxt_lbl = !empty($settings['dgrd_pge_nxt_lbl']) ?
-                $settings['dgrd_pge_nxt_lbl'] : esc_html__('Next', 'addons-for-elementor-builder');
-
-            if ($settings['dgrd_pge'] == 'prev_next') {
-                previous_posts_link($prev_lbl);
-                next_posts_link($nxt_lbl);
-            } else {
-                $current = isset($GLOBALS['wp_query']->query['paged']) ?
-                    $GLOBALS['wp_query']->query['paged'] : 1;
-
-                if ($settings['dgrd_pge'] == 'numbers') {
-                    $prev_lbl = $nxt_lbl = '';
-                }
-
-                $mid_size = empty($settings['dgrd_pge_shrtn']) ? 99999 : 2;
-
-                the_posts_pagination(
-                    [
-                        'current' => $current,
-                        'mid_size' => $mid_size,
-                        'prev_text' => $prev_lbl,
-                        'next_text' => $nxt_lbl
+                [
+                    'breakpoint' => 481,
+                    'settings'   => [
+                        'slidesToShow' => !empty($settings['dgrd_sldr_on_dsply_mobile']['size']) ? intval($settings['dgrd_sldr_on_dsply_mobile']['size']) : 1,
+                        'slidesToScroll' => !empty($settings['dgrd_sldr_on_scrl_mobile']['size']) ? intval($settings['dgrd_sldr_on_scrl_mobile']['size']) : 1,
+                        'touchMove'      => true
                     ]
-                );
-            }
-
-            $GLOBALS['wp_query']->max_num_pages = $total;
-
-            echo '</div>';
-        }
+                ]
+            ],
+            'slidesToShow' => !empty($settings['dgrd_sldr_on_dsply']['size']) ? intval($settings['dgrd_sldr_on_dsply']['size']) : 3,
+            'slidesToScroll' => !empty($settings['dgrd_sldr_on_scrl']['size']) ? intval($settings['dgrd_sldr_on_scrl']['size']) : 1,
+        ];
     }
 
     /**
-     * Get DynamicGridCarousel Query
+     * Prepares the WP_Query arguments based on widget settings.
      *
-     * @since 1.3.0
-     *
-     * @return array
+     * @param array $settings The widget settings.
+     * @return array WP_Query arguments.
      */
-    public function get_query($settings = [])
+    protected function prepare_wp_query_args(array $settings): array
     {
+        $layout = $settings['dgrd_lyt'] ?? '';
+        $orderby = in_array($settings['dgrd_ordrby'] ?? '', ['title', 'ID', 'date', 'author', 'comment_count', 'rand', 'modified', 'parent']) ? $settings['dgrd_ordrby'] : 'date';
+        $order = in_array(strtoupper($settings['dgrd_ordr'] ?? 'DESC'), ['ASC', 'DESC']) ? strtoupper($settings['dgrd_ordr']) : 'DESC';
+
+        $posts_per_page = intval($layout === 'carousel' ?
+            ($settings['dgrd_sldr_num_of_sldr'] ?? -1) : ($settings['dgrd_itm_pr_pge'] ?? -1));
+
         $args = [
-            'post_status' => 'publish',
-            'posts_per_page' => $settings['dgrd_lyt'] == 'carousel' ?
-                (!empty($settings['dgrd_sldr_num_of_sldr']) ?
-                    intval($settings['dgrd_sldr_num_of_sldr']) : -1)
-                : (!empty($settings['dgrd_itm_pr_pge']) ?
-                    intval($settings['dgrd_itm_pr_pge']) : -1),
-            'orderby' => !empty($settings['dgrd_ordrby']) ? sanitize_text_field($settings['dgrd_ordrby']) : 'date',
-            'order' => !empty($settings['dgrd_ordr']) ? sanitize_text_field($settings['dgrd_ordr']) : 'DESC',
-            'paged' => get_query_var('paged') ? get_query_var('paged') : get_query_var('page')
+            'post_status'         => 'publish',
+            'post_type'           => ($settings['dgrd_src'] === 'pages') ? 'page' : 'post',
+            'posts_per_page'      => $posts_per_page,
+            'orderby'             => $orderby,
+            'order'               => $order,
+            'paged'               => max(1, get_query_var('paged') ?: get_query_var('page')),
+            'ignore_sticky_posts' => 1,
         ];
 
-        switch ($settings['dgrd_src']) {
-            case 'posts':
-                $args['post_type'] = 'post';
+        $args['post__not_in'] = array_merge($args['post__not_in'] ?? [], [get_the_ID()]);
 
-                if (isset($settings['dgrd_slct']) && $settings['dgrd_slct'] == 'manual')
-                    $args['post__in'] = !empty($settings['dgrd_slct_pst']) ? $settings['dgrd_slct_pst'] : [''];
-
-                $args['ignore_sticky_posts'] = 1;
-                $tax_query = [];
-
-                if (!empty($settings['dgrd_cat_include'])) {
-
-                    $term = is_array($settings['dgrd_cat_include']) ?
-                        $settings['dgrd_cat_include'] : explode(',', str_replace(', ', ',', $settings['dgrd_cat_include']));
-                    $term = map_deep($term, 'intval');
-                    $tax_query[] = [
-                        'taxonomy' => 'category',
-                        'field' => 'term_id',
-                        'terms' => $term
-                    ];
-                }
-
-                if (!empty($settings['dgrd_cat_exclude'])) {
-
-                    $term = is_array($settings['dgrd_cat_exclude']) ?
-                        $settings['dgrd_cat_exclude'] : explode(',', str_replace(', ', ',', $settings['dgrd_cat_exclude']));
-                    $term = map_deep($term, 'intval');
-                    $tax_query[] = [
-                        'taxonomy' => 'category',
-                        'field' => 'term_id',
-                        'terms' => $term,
-                        'operator' => 'NOT IN',
-                    ];
-                }
-
-                if (!empty($settings['dgrd_tag_include'])) {
-
-                    $term = is_array($settings['dgrd_tag_include']) ?
-                        $settings['dgrd_tag_include'] : explode(',', str_replace(', ', ',', $settings['dgrd_tag_include']));
-                    $term = map_deep($term, 'intval');
-                    $tax_query[] = [
-                        'taxonomy' => 'post_tag',
-                        'field' => 'term_id',
-                        'terms' => $term,
-                    ];
-                }
-
-                if (!empty($settings['dgrd_tag_exclude'])) {
-
-                    $term = is_array($settings['dgrd_tag_exclude']) ?
-                        $settings['dgrd_tag_exclude'] : explode(',', str_replace(', ', ',', $settings['dgrd_tag_exclude']));
-                    $term = map_deep($term, 'intval');
-                    $tax_query[] = [
-                        'taxonomy' => 'post_tag',
-                        'field' => 'term_id',
-                        'terms' => $term,
-                        'operator' => 'NOT IN',
-                    ];
-                }
-
-                if (count($tax_query) > 0)
-                    $args['tax_query'] = $tax_query;
-                break;
-            case 'pages':
-                $args['post_type'] = 'page';
-
-                if (isset($settings['dgrd_slct']) && $settings['dgrd_slct'] == 'manual')
-                    $args['post__in'] = !empty($settings['dgrd_slct_pge']) ? $settings['dgrd_slct_pge'] : [''];
-
-                $args['ignore_sticky_posts'] = 1;
-                break;
-            case 'archive':
-                global $wp_query;
-                $args = wp_parse_args($args, $wp_query->query_vars);
-                break;
-        };
-
-        $query = new WP_Query($args);
-        wp_reset_query();
-
-        return $query;
-    }
-
-    /**
-     * Print dynamic loop item
-     *
-     * @since 1.3.0
-     *
-     * @return string
-     */
-    public function dynamic_loop_item($document_id, $items = [])
-    {
-        global $wp_query;
-        $default_object = $wp_query->queried_object;
-        $is_content = false;
-
-        if (count($items)) {
-            $is_content = true;
-            $index = 0;
-            foreach ($items as $item_object) {
-                if (empty($item_object))
-                    continue;
-
-                $wp_query->queried_object = $item_object;
-
-                $content = $this->get_dynamic_item($document_id, $item_object);
-                echo $content;
-
-                $index++;
-            }
-
-            wp_reset_query();
-
-            $wp_query->queried_object = $default_object;
+        if (isset($settings['dgrd_slct']) && $settings['dgrd_slct'] === 'manual') {
+            // Ensure all post IDs are integers for security.
+            $suffix = ['post' => 'pst', 'page' => 'pge'];
+            $args['post__in'] = !empty($settings['dgrd_slct_' . $suffix[$args['post_type']]]) ? array_map('intval', $settings['dgrd_slct_' . $suffix[$args['post_type']]]) : [-1];
         }
 
-        return $is_content;
-    }
-
-    /**
-     * Get dynamic item
-     *
-     * @since 1.3.0
-     *
-     * @return string
-     */
-    public function get_dynamic_item($document_id, $item_object)
-    {
-        if ($item_object && get_class($item_object) === 'WP_Post') {
-            global $post;
-            $post = $item_object;
-            setup_postdata($post);
+        $tax_query = $this->build_tax_query($settings);
+        if ($tax_query) {
+            $args['tax_query'] = $tax_query;
         }
 
-        $content = Plugin::instance()->frontend->get_builder_content($document_id, true);
+        // Merge with the main WP_Query on archive pages
+        if ($settings['dgrd_src'] === 'archive') {
+            global $wp_query;
+            $args = wp_parse_args($args, $wp_query->query_vars);
+        }
 
-        if (!empty($content)) {
-            $dom = new DOMDocument();
-            libxml_use_internal_errors(true);
-            $dom->loadHTML('<?xml encoding="utf-8" ?>' . $content);
-            libxml_clear_errors();
+        // Build a custom query using the provided settings
+        if (!in_array($settings['dgrd_src'], ['posts', 'pages', 'archive'], true)) {
+            $args = array_merge($args, $this->build_custom_post_type_query($settings));
+        }
 
-            $divs = $dom->getElementsByTagName('div');
-            if ($divs->length > 0) {
-                $first_div = $divs->item(0);
-                $current_class = $first_div->getAttribute('class');
-                $new_class = implode(' ', get_post_class('afeb-dynamic-grid-carousel-item mix', !empty($item_object->ID) ? intval($item_object->ID) : -1));
+        return $args;
+    }
 
-                if (!empty($current_class)) {
-                    $first_div->setAttribute('class', esc_attr($current_class) . ' ' . esc_attr($new_class));
-                } else {
-                    $first_div->setAttribute('class', esc_attr($new_class));
-                }
-
-                $content = $dom->saveHTML();
+    private function build_tax_query($settings)
+    {
+        $tax_query = [];
+        foreach (['cat_include' => 'category', 'cat_exclude' => 'category', 'tag_include' => 'post_tag', 'tag_exclude' => 'post_tag'] as $key => $taxonomy) {
+            if (!empty($settings['dgrd_' . $key])) {
+                $terms = is_array($settings['dgrd_' . $key]) ? $settings['dgrd_' . $key] : explode(',', str_replace(', ', ',', $settings['dgrd_' . $key]));
+                $terms = map_deep($terms, 'intval');
+                $tax_query[] = [
+                    'taxonomy' => $taxonomy,
+                    'field' => 'term_id',
+                    'terms' => $terms,
+                    'operator' => ($key === 'cat_exclude' || $key === 'tag_exclude') ? 'NOT IN' : 'IN',
+                ];
             }
         }
 
-        return $content;
+        return $tax_query;
     }
+
+    public function build_custom_post_type_query($settings = [])
+    {
+        return [];
+    }
+
+    /**
+     * Processes the item content (e.g., adding CSS classes).
+     *
+     * @param string $content The HTML content of the item.
+     * @param int $post_id The ID of the current post.
+     * @return string The processed and sanitized HTML content.
+     */
+    protected function process_item_content(string $content, int $post_id): string
+    {
+        // Use DOMDocument only for structural changes and always sanitize the output.
+        // While Elementor's get_builder_content is generally safe, any DOM manipulation
+        // necessitates re-sanitizing the final output for maximum security.
+        $new_class = implode(' ', get_post_class('afeb-dynamic-grid-carousel-item mix', $post_id));
+
+        // Suppress XML errors to prevent breaking on malformed HTML, but be aware of potential hidden issues.
+        libxml_use_internal_errors(true);
+        // Use LIBXML_HTML_NOIMPLIED and LIBXML_HTML_NODEFDTD to prevent DOMDocument from adding <html>, <body>, <!DOCTYPE> tags.
+        $this->dom->loadHTML('<?xml encoding="utf-8" ?>' . $content, LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD);
+        libxml_clear_errors();
+
+        $divs = $this->dom->getElementsByTagName('div');
+        if ($divs->length > 0) {
+            $first_div = $divs->item(0);
+            $current_class = $first_div->getAttribute('class');
+            $updated_class = trim($current_class . ' ' . $new_class);
+            $first_div->setAttribute('class', esc_attr($updated_class));
+        }
+        $output = $this->dom->saveHTML();
+
+        // Remove any remaining HTML/BODY/DOCTYPE tags that DOMDocument might have added,
+        // although LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD should minimize this.
+        // The final wp_kses_post will handle allowed tags anyway.
+        $output = preg_replace('/<!DOCTYPE.+?>/', '', str_replace(array('<html>', '</html>', '<body>', '</body>'), array('', '', '', ''), $output));
+
+        return $output;
+    }
+
+    /**
+     * Renders the pagination for the query.
+     *
+     * @param array $settings The widget settings.
+     * @param WP_Query $query The WP_Query object.
+     */
+    protected function render_pagination(array $settings, WP_Query $query): void
+    {
+        if (empty($settings['dgrd_pge'])) {
+            return;
+        }
+
+        $current_url = home_url();
+        // Sanitize GET parameters for security
+        $current_query_args = map_deep($_GET, 'sanitize_text_field');
+
+        // Remove 'paged' from current query arguments if it exists
+        if (isset($current_query_args['paged'])) {
+            unset($current_query_args['paged']);
+        }
+
+        $pagination_args = [
+            'base'      => esc_url(trailingslashit($current_url) . '?paged=%#%'),
+            'total'     => intval($query->max_num_pages),
+            'current'   => max(1, get_query_var('paged')),
+            'prev_text' => $settings['dgrd_pge_prv_lbl'] ?? esc_html__('Previous', 'addons-for-elementor-builder'),
+            'next_text' => $settings['dgrd_pge_nxt_lbl'] ?? esc_html__('Next', 'addons-for-elementor-builder'),
+            'add_args'  => $current_query_args,
+        ];
+
+        switch ($settings['dgrd_pge']) {
+            case 'numbers':
+                $pagination_args['prev_next'] = false;
+            case 'numbers_and_prev_next':
+                $pagination_args['mid_size'] = empty($settings['dgrd_pge_shrtn']) ? 99999 : 2;
+                $paginate_links = paginate_links($pagination_args);
+                // Sanitize pagination links as they contain HTML
+                echo $paginate_links ? '<div class="afeb-dynamic-grid-pagination">' . wp_kses_post($paginate_links) . '</div>' : '';
+                break;
+
+            case 'prev_next':
+                $pagination_args['type'] = 'array';
+                $paginate_links = paginate_links($pagination_args);
+
+                if ($paginate_links && is_array($paginate_links)) {
+                    echo '<div class="afeb-dynamic-grid-pagination afeb-prev-next">';
+                    foreach ($paginate_links as $link) {
+                        if (strpos($link, 'prev page-numbers') !== false || strpos($link, 'next page-numbers') !== false) {
+                            // Sanitize individual pagination links
+                            echo wp_kses_post($link);
+                        }
+                    }
+                    echo '</div>';
+                }
+                break;
+        }
+
+        $this->render_ajax_pagination($settings);
+    }
+
+    public function render_grid_filters($settings) {}
+
+    public function render_ajax_pagination($settings) {}
 }

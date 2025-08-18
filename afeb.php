@@ -22,7 +22,7 @@ final class Vertex_Addons_For_Elementor
      *
      * @var string
      */
-    public $version = '1.5.2';
+    public $version = '1.5.3';
 
     /**
      * The single instance of the class
@@ -42,10 +42,11 @@ final class Vertex_Addons_For_Elementor
      * @since 1.0.0
      *
      */
-    public static function instance()
+    public static function instance(): ?Vertex_Addons_For_Elementor
     {
         // Getting an instance of class
-        if (is_null(self::$instance)) {
+        if (is_null(self::$instance))
+        {
             self::$instance = new self();
 
             do_action('afeb/loaded');
@@ -132,7 +133,8 @@ final class Vertex_Addons_For_Elementor
         (new Handler())->init();
         (new PostTypes())->init();
 
-        if (is_admin()) {
+        if (is_admin())
+        {
             (new Menus())->init();
             (new NavMenus())->init();
             (new TemplatesKit())->filters();
@@ -162,7 +164,7 @@ final class Vertex_Addons_For_Elementor
  * @return Vertex_Addons_For_Elementor
  * @since 1.0.0
  */
-function vertex_addons_for_elementor()
+function vertex_addons_for_elementor(): ?Vertex_Addons_For_Elementor
 {
     return Vertex_Addons_For_Elementor::instance();
 }

@@ -221,12 +221,12 @@ class FormBuilder extends Widget_Base
                                     'checkbox' => esc_html__('Checkbox', 'addons-for-elementor-builder'),
                                     'date' => esc_html__('Date', 'addons-for-elementor-builder'),
                                     'time' => esc_html__('Time', 'addons-for-elementor-builder'),
-                                    // 'pv_upload' => esc_html__('File Upload', 'addons-for-elementor-builder'),
+                                    'pv_upload' => esc_html__('File Upload', 'addons-for-elementor-builder'),
                                     'password' => esc_html__('Password', 'addons-for-elementor-builder'),
                                     'html' => esc_html__('HTML', 'addons-for-elementor-builder'),
-                                    // 'pv_recaptcha_v3' => esc_html__('reCAPTCHA V3', 'addons-for-elementor-builder'),
+                                    'pv_recaptcha_v3' => esc_html__('reCAPTCHA V3', 'addons-for-elementor-builder'),
                                     'hidden' => esc_html__('Hidden', 'addons-for-elementor-builder'),
-                                    // 'pv_step' => esc_html__('Step', 'addons-for-elementor-builder'),
+                                    'pv_step' => esc_html__('Step', 'addons-for-elementor-builder'),
                                 ]
                             ],
                             'default' => 'text',
@@ -270,7 +270,7 @@ class FormBuilder extends Widget_Base
                                     [
                                         'name' => 'field_type',
                                         'operator' => '!in',
-                                        'value' => ['recaptcha-v3', 'hidden', 'html', 'step',],
+                                        'value' => ['recaptcha_v3', 'hidden', 'html', 'step',],
                                     ],
                                 ],
                             ],
@@ -333,7 +333,7 @@ class FormBuilder extends Widget_Base
                                     [
                                         'name' => 'field_type',
                                         'operator' => '!in',
-                                        'value' => ['hidden', 'recaptcha-v3', 'step',],
+                                        'value' => ['hidden', 'recaptcha_v3', 'step',],
                                     ],
                                 ],
                             ],
@@ -1423,7 +1423,6 @@ class FormBuilder extends Widget_Base
                 'submit-group' => [
                     'class' => [
                         'afeb-field-group',
-                        'afeb-stp-btns-wrap',
                         'afeb-column',
                         'afeb-form-field-type-submit',
                     ],
@@ -1587,7 +1586,7 @@ class FormBuilder extends Widget_Base
                         if (
                             $print_label &&
                             !empty($settings['show_labels']) &&
-                            $item['field_type'] != 'recaptcha-v3' &&
+                            $item['field_type'] != 'recaptcha_v3' &&
                             ($item['field_label'] || $item['required'])
                         ) {
                         ?>
@@ -1621,7 +1620,7 @@ class FormBuilder extends Widget_Base
                                 echo $helper->make_radio_checkbox_field($this, $item, $item['field_type']); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
                                 break;
 
-                            case 'recaptcha-v3':
+                            case 'recaptcha_v3':
                                 $this->render_recaptcha_v3_field($item, $item_index);
                                 break;
 
@@ -1678,6 +1677,10 @@ class FormBuilder extends Widget_Base
                 <?php endforeach; ?>
                 <?php
                 if ($step_exists === 'exists') {
+                    if ($step_count > 1) {
+                        $this->add_render_attribute('submit-group', 'class', 'afeb-stp-btns-wrap');
+                    }
+
                     echo '<div ' . $this->get_render_attribute_string('submit-group') . '>';
 
                     if ($step_count <= 2) {

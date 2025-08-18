@@ -88,6 +88,32 @@ class DynamicSelectAPI
 		return $output;
 	}
 
+	public function get_authors($request): array
+	{
+		if (!current_user_can('edit_posts')) {
+			return [];
+		}
+
+		$output = $args = [];
+		if (isset($request['s'])) {
+			$args['search'] = '*' . sanitize_text_field($request['s']) . '*';
+		}
+
+		$args['search_columns'] = ['display_name'];
+		$args['fields'] = 'all';
+
+		foreach (get_users($args) as $author) {
+			if (!empty($author->ID)) {
+				$output[] = [
+					'id' => $author->ID,
+					'text' => $author->display_name,
+				];
+			}
+		}
+
+		return ['results' => $output];
+	}
+
 	public function get_posts_by_type($request): array
 	{
 		if (!current_user_can('edit_posts'))
@@ -112,6 +138,14 @@ class DynamicSelectAPI
 		}
 
 		$output = $args = [];
+
+		$slug = isset($request['query_slug']) ?
+			sanitize_text_field($request['query_slug']) : 'none';
+
+		if (strpos($slug, 'hide_empty') !== false) {
+			$args['hide_empty'] = false;
+		}
+
 		if (isset($request['s'])) {
 			$args['name__like'] = sanitize_text_field($request['s']);
 		}
@@ -122,7 +156,10 @@ class DynamicSelectAPI
 				$taxonomy = '';
 				if (!empty($term->taxonomy)) {
 
-					if (in_array($term->taxonomy, ['nav_menu', 'wp_theme', 'elementor_library_type'])) {
+					if (
+						in_array($term->taxonomy, ['nav_menu', 'wp_theme', 'elementor_library_type']) ||
+						(strpos($slug, 'custom_tax') !== false && in_array($term->taxonomy, ['category', 'post_tag']))
+					) {
 						continue;
 					}
 
