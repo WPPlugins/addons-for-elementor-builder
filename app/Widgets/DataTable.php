@@ -5,7 +5,6 @@ namespace AFEB\Widgets;
 use AFEB\Assets;
 use AFEB\Controls\CHelper;
 use AFEB\Helper;
-use AFEB\Strs;
 use Elementor\Icons_Manager;
 use Elementor\Repeater;
 use Elementor\Widget_Base;
@@ -411,7 +410,7 @@ class DataTable extends Widget_Base
              */
             $this->CHelper->add_tb($obj, 'btns_icn_t1', esc_html__('Normal', 'addons-for-elementor-builder'), function ($obj, $opt) {
                 $this->CHelper->hed($obj, 'btn_bfr_icn_hed', esc_html__('Before Icon', 'addons-for-elementor-builder'));
-                $clr = Strs::lbls('clr');
+                $clr = esc_html__('Color', 'addons-for-elementor-builder');
                 $this->CHelper->clr($obj, 'btn_bfr_icn_clr', $opt[0], $clr);
                 $size = ['px' => ['min' => 0, 'max' => 100]];
                 $slctr = [$opt[0] => 'height: {{SIZE}}{{UNIT}}; width: {{SIZE}}{{UNIT}}'];
@@ -428,7 +427,7 @@ class DataTable extends Widget_Base
              */
             $this->CHelper->add_tb($obj, 'btns_icn_t2', esc_html__('Hover', 'addons-for-elementor-builder'), function ($obj, $opt) {
                 $this->CHelper->hed($obj, 'btn_bfr_icn_hed_hvr', esc_html__('Before Icon', 'addons-for-elementor-builder'));
-                $clr = Strs::lbls('clr');
+                $clr = esc_html__('Color', 'addons-for-elementor-builder');
                 $this->CHelper->clr($obj, 'btn_bfr_icn_clr_hvr', $opt[0] . ':hover span > *:first-child', $clr);
                 $this->CHelper->dvdr($obj, 'div_6');
                 $this->CHelper->hed($obj, 'btn_aftr_icn_hed_hvr', esc_html__('After Icon', 'addons-for-elementor-builder'));
@@ -566,7 +565,7 @@ class DataTable extends Widget_Base
              */
             $this->CHelper->add_tb($obj, 'srch_lbl_icn_t1', esc_html__('Normal', 'addons-for-elementor-builder'), function ($obj, $opt) {
                 $this->CHelper->hed($obj, 'srch_lbl_bfr_icn_hed', esc_html__('Before Icon', 'addons-for-elementor-builder'));
-                $clr = Strs::lbls('clr');
+                $clr = esc_html__('Color', 'addons-for-elementor-builder');
                 $this->CHelper->clr($obj, 'srch_lbl_bfr_icn_clr', $opt[0], $clr);
                 $slctr = [$opt[0] => 'height: {{SIZE}}{{UNIT}}; width: {{SIZE}}{{UNIT}}'];
                 $size = ['px' => ['min' => 0, 'max' => 100]];
@@ -585,7 +584,7 @@ class DataTable extends Widget_Base
              */
             $this->CHelper->add_tb($obj, 'srch_lbl_icn_t2', esc_html__('Hover', 'addons-for-elementor-builder'), function ($obj, $opt) {
                 $this->CHelper->hed($obj, 'srch_lbl_bfr_icn_hed_hvr', esc_html__('Before Icon', 'addons-for-elementor-builder'));
-                $clr = Strs::lbls('clr');
+                $clr = esc_html__('Color', 'addons-for-elementor-builder');
                 $this->CHelper->clr($obj, 'srch_lbl_bfr_icn_clr_hvr', $opt[0] . ':hover > *:first-child', $clr);
                 $this->CHelper->dvdr($obj, 'div_10');
                 $this->CHelper->hed($obj, 'srch_lbl_aftr_icn_hed_hvr', esc_html__('After Icon', 'addons-for-elementor-builder'));
@@ -927,7 +926,13 @@ class DataTable extends Widget_Base
         <div <?php $this->render_attrs($settings); ?>>
             <?php
             if ($this->BTN_Error):
-                echo wp_kses(Helper::front_notice(Strs::msgs('btn_err'), 'error'), Helper::allowed_tags(['div']));
+                echo wp_kses(
+                    Helper::front_notice(
+                        esc_html__('You cannot add a repeated button. Please modify it to another button or delete it', 'addons-for-elementor-builder'),
+                        'error'
+                    ),
+                    Helper::allowed_tags(['div'])
+                );
             elseif ($settings['src'] == 'cstm'):
                 $header_count = count($settings['hdr_lbls']) + 1;
                 $row_count = floor(count($settings['bdy_itms']) / $header_count);
@@ -963,9 +968,21 @@ class DataTable extends Widget_Base
                     </table>
                 <?php
                 elseif ($count < $row_count):
-                    echo wp_kses(Helper::front_notice(Strs::msgs('new_rw'), 'error'), Helper::allowed_tags(['div']));
+                    echo wp_kses(
+                        Helper::front_notice(
+                            esc_html__('You must start a new row, Please change the action to "Start New Row"', 'addons-for-elementor-builder'),
+                            'error'
+                        ),
+                        Helper::allowed_tags(['div'])
+                    );
                 else:
-                    echo wp_kses(Helper::front_notice(Strs::msgs('new_cel'), 'error'), Helper::allowed_tags(['div']));
+                    echo wp_kses(
+                        Helper::front_notice(
+                            esc_html__('You must add a new cell, Please change the action to "Add New Cell"', 'addons-for-elementor-builder'),
+                            'error'
+                        ),
+                        Helper::allowed_tags(['div'])
+                    );
                 endif;
                 ?>
             <?php endif; ?>

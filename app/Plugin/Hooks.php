@@ -32,7 +32,7 @@ class Hooks
      * @since 1.0.0
      * @return Hooks
      */
-    public static function instance()
+    public static function instance(): Hooks
     {
         // Get an instance of Class
         if (is_null(self::$instance)) {
@@ -74,11 +74,11 @@ class Hooks
     /**
      * Runs on plugin activation
      * 
-     * @since 1.0.0
-     * 
      * @param boolean $network
+     *@since 1.0.0
+     *
      */
-    public function activate($network = false)
+    public function activate(bool $network = false)
     {
         $current_blog_id = get_current_blog_id();
 
@@ -115,11 +115,11 @@ class Hooks
     /**
      * Install the plugin on a certain blog
      * 
-     * @since 1.0.0
-     * 
      * @param int $blog_id
+     *@since 1.0.0
+     *
      */
-    public function install($blog_id = 1)
+    public function install(int $blog_id = 1)
     {
         // Redirect user to "Vertex Addons for Elementor" Dashboard
         add_option('_afeb_activation_redirect', true);
@@ -131,11 +131,11 @@ class Hooks
     /**
      * Runs on plugin deactivation
      * 
-     * @since 1.0.0
-     * 
      * @param boolean $network
+     *@since 1.0.0
+     *
      */
-    public function deactivate($network = false)
+    public function deactivate(bool $network = false)
     {
         /**
          * Refresh WordPress rewrite rules
@@ -188,11 +188,11 @@ class Hooks
     /**
      * Remove plugin from a blog
      * 
-     * @since 1.0.0
-     * 
      * @param int $blog_id
+     *@since 1.0.0
+     *
      */
-    public static function purge($blog_id = 1)
+    public static function purge(int $blog_id = 1)
     {
         // Delete the data or not!
         $delete = apply_filters('afeb/purge', true);

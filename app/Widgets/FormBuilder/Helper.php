@@ -160,10 +160,16 @@ class Helper
 
     public function make_radio_checkbox_field($context, $item, $type)
     {
-        $options = preg_split("/\\r\\n|\\r|\\n/", $item['field_options']);
-        $explode_check = explode('|', $options[0]);
+        $options = array_values(
+            array_filter(
+                preg_split("/\\r\\n|\\r|\\n/", $item['field_options']),
+                static function ($option) {
+                    return trim($option) !== '';
+                }
+            )
+        );
 
-        if (!isset($explode_check[1]) || (isset($explode_check[1]) && !trim($explode_check[1]))) {
+        if (empty($options)) {
             return '';
         }
 
@@ -246,4 +252,252 @@ class Helper
         </button>
 <?php
     }
+    /**
+     * Get all available field types for the form builder.
+     *
+     * @return array
+     */
+    public static function get_field_types(): array
+    {
+        return [
+                'text'         => esc_html__('Text', 'addons-for-elementor-builder'),
+                'textarea'     => esc_html__('Textarea', 'addons-for-elementor-builder'),
+                'email'        => esc_html__('Email', 'addons-for-elementor-builder'),
+                'url'          => esc_html__('URL', 'addons-for-elementor-builder'),
+                'number'       => esc_html__('Number', 'addons-for-elementor-builder'),
+                'tel'          => esc_html__('Tel', 'addons-for-elementor-builder'),
+                'radio'        => esc_html__('Radio', 'addons-for-elementor-builder'),
+                'select'       => esc_html__('Select', 'addons-for-elementor-builder'),
+                'checkbox'     => esc_html__('Checkbox', 'addons-for-elementor-builder'),
+                'date'         => esc_html__('Date', 'addons-for-elementor-builder'),
+                'time'         => esc_html__('Time', 'addons-for-elementor-builder'),
+                'upload'       => esc_html__('File Upload', 'addons-for-elementor-builder'),
+                'password'     => esc_html__('Password', 'addons-for-elementor-builder'),
+                'html'         => esc_html__('HTML', 'addons-for-elementor-builder'),
+                'recaptcha_v3' => esc_html__('reCAPTCHA V3', 'addons-for-elementor-builder'),
+                'hidden'       => esc_html__('Hidden', 'addons-for-elementor-builder'),
+                'step'         => esc_html__('Step', 'addons-for-elementor-builder'),
+        ];
+    }
+
+    /**
+     * Get the default fields structure for a new form.
+     *
+     * @return array
+     */
+    public static function get_default_fields(): array
+    {
+        return [
+                [
+                        '_id'          => 'field_' . wp_generate_password(8, false, false),
+                        'type'         => 'text',
+                        'label'        => esc_html__('Untitled', 'addons-for-elementor-builder'),
+                        'placeholder'  => '',
+                        'required'     => false,
+                        'value'        => '',
+                        'column_width' => 100,
+                ],
+        ];
+    }
+
+    /**
+     * Whitelisted file types for upload fields.
+     *
+     * @return array
+     */
+    public static function get_whitelisted_file_types(): array
+    {
+        $defaults = [
+                'extensions' => ['jpg', 'jpeg', 'png', 'gif', 'pdf', 'doc', 'docx', 'zip'],
+                'mime_types' => [
+                        'image/jpeg', 'image/png', 'image/gif',
+                        'application/pdf',
+                        'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+                        'application/zip'
+                ],
+                'max_size'   => 5 * 1024 * 1024, // 5MB
+        ];
+
+        return apply_filters('afeb/form_builder/whitelisted_file_types', $defaults);
+    }
+
+    /**
+     * Validate uploaded files array with enhanced security and error handling.
+     *
+     * @param array $files Array of files to validate (either $_FILES array or URLs)
+     * @param array $rules {
+     *     @type int    $max_size    Maximum file size in bytes
+     *     @type array  $exts        Allowed file extensions (e.g., ['jpg', 'png'])
+     *     @type array  $mime_types  Allowed mime types (wp_get_mime_types() format)
+     * }
+     * @param bool  $is_required Whether the field is required
+     * @return array {
+     *     @type bool   $valid   Whether all files are valid
+     *     @type array  $files   Array of validated file URLs
+     *     @type array  $errors  Array of error messages
+     * }
+     */
+    public static function validate_uploaded_files($files, $rules = [], $is_required = false)
+    {
+        $normalized_files = [];
+        $errors = [];
+
+        // Convert MB to bytes if needed (common case where max_size is in MB)
+        $max_size = !empty($rules['max_size']) ?
+                (is_numeric($rules['max_size']) ? (int)$rules['max_size'] * 1024 * 1024 : wp_max_upload_size())
+                : wp_max_upload_size();
+
+        $allowed_exts = !empty($rules['exts']) ? array_map('strtolower', (array)$rules['exts']) : [];
+        $allowed_mimes = !empty($rules['mime_types']) ? (array)$rules['mime_types'] : wp_get_mime_types();
+
+        if (!is_array($files)) {
+            $files = $files ? [$files] : [];
+        }
+
+        foreach ($files as $file)
+        {
+            // Handle newly uploaded files
+            if (is_array($file) && isset($file['tmp_name']))
+            {
+                // Skip empty files
+                if (empty($file['name']) || empty($file['tmp_name'])) continue;
+
+                // Basic security check
+                if (!is_uploaded_file($file['tmp_name']))
+                {
+                    $errors[] = __('Security verification failed for uploaded file.', 'addons-for-elementor-builder');
+                    continue;
+                }
+
+                // Check for upload errors
+                if ($file['error'] !== UPLOAD_ERR_OK)
+                {
+                    $errors[] = self::get_upload_error_message($file['error'], $file['name']);
+                    continue;
+                }
+
+                // Validate file type
+                $filetype = wp_check_filetype_and_ext($file['tmp_name'], $file['name'], $allowed_mimes);
+                if (!$filetype['ext'] || !$filetype['type'])
+                {
+                    $errors[] = sprintf(__('"%s" is not a valid file type.', 'addons-for-elementor-builder'), esc_html($file['name']));
+                    continue;
+                }
+
+                // Check against allowed extensions
+                if (!empty($allowed_exts) && !in_array(strtolower($filetype['ext']), $allowed_exts, true))
+                {
+                    $errors[] = sprintf(
+                            __('"%s" is not an allowed file type. Allowed: %s', 'addons-for-elementor-builder'),
+                            esc_html($file['name']),
+                            esc_html(implode(', ', $allowed_exts))
+                    );
+                    continue;
+                }
+
+                // Check file size
+                if ($file['size'] > $max_size)
+                {
+                    $errors[] = sprintf(
+                            __('"%s" exceeds maximum file size of %s.', 'addons-for-elementor-builder'),
+                            esc_html($file['name']),
+                            size_format($max_size)
+                    );
+                    continue;
+                }
+
+                if ( ! function_exists( 'wp_handle_upload' ) ) require_once ABSPATH . 'wp-admin/includes/file.php';
+
+                // Handle the upload
+                $upload = \wp_handle_upload($file, [
+                        'test_form' => false,
+                        'test_type' => true,
+                        'mimes' => $allowed_mimes
+                ]);
+
+                if (isset($upload['error']))
+                {
+                    $errors[] = sprintf(__('Error uploading "%s": %s', 'addons-for-elementor-builder'), esc_html($file['name']), esc_html($upload['error']));
+                    continue;
+                }
+
+                $normalized_files[] = esc_url_raw($upload['url']);
+            }
+            // Handle existing URLs (for multi-step forms)
+            elseif (is_string($file) && filter_var($file, FILTER_VALIDATE_URL)) $normalized_files[] = esc_url_raw($file);
+        }
+
+        // Required field check
+        if ($is_required && empty($normalized_files)) $errors[] = __('This field is required.', 'addons-for-elementor-builder');
+
+        return [
+            'valid' => empty($errors),
+            'files' => $normalized_files,
+            'errors' => $errors,
+        ];
+    }
+
+
+    /**
+     * Get user-friendly upload error message
+     */
+    private static function get_upload_error_message($error_code, $filename): string
+    {
+        $messages = [
+                UPLOAD_ERR_INI_SIZE   => __('"%s" exceeds server upload limit.', 'addons-for-elementor-builder'),
+                UPLOAD_ERR_FORM_SIZE  => __('"%s" exceeds form upload limit.', 'addons-for-elementor-builder'),
+                UPLOAD_ERR_PARTIAL    => __('"%s" was only partially uploaded.', 'addons-for-elementor-builder'),
+                UPLOAD_ERR_NO_FILE    => __('No file was uploaded for "%s".', 'addons-for-elementor-builder'),
+                UPLOAD_ERR_NO_TMP_DIR => __('Missing temporary folder for "%s".', 'addons-for-elementor-builder'),
+                UPLOAD_ERR_CANT_WRITE => __('Failed to write "%s" to disk.', 'addons-for-elementor-builder'),
+                UPLOAD_ERR_EXTENSION  => __('Server extension stopped "%s" upload.', 'addons-for-elementor-builder'),
+        ];
+
+        return sprintf(
+                $messages[$error_code] ?? __('Upload error for "%s".', 'addons-for-elementor-builder'),
+                esc_html($filename)
+        );
+    }
+
+
+
+    /**
+     * Normalize submission fields into associative array keyed by _id.
+     *
+     * @param array $fields_meta
+     * @param array $posted_fields
+     * @return array
+     */
+    public static function normalize_submission_fields_by_id(array $fields_meta, array $posted_fields = []): array
+    {
+        $out = [];
+        $index_map = []; // Track original positions
+
+        // First pass: create index map
+        foreach ($fields_meta as $index => $field) {
+            $id = $field['_id'] ?? '';
+            if ($id) {
+                $index_map[$id] = $index;
+            }
+        }
+
+        // Second pass: build ordered output
+        foreach ($fields_meta as $field) {
+            $id = $field['_id'] ?? '';
+            if (!$id) continue;
+
+            $out[$id] = $field;
+            if (isset($posted_fields[$id])) {
+                $out[$id]['value'] = $posted_fields[$id];
+            }
+        }
+
+        // Third pass: sort by original positions
+        uasort($out, function($a, $b) use ($index_map) {
+            return $index_map[$a['_id']] <=> $index_map[$b['_id']];
+        });
+
+        return $out;
+    }
+
 }

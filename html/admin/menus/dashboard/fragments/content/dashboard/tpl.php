@@ -55,6 +55,19 @@ $system = new System();
 
                 <div class="afeb-changelog-list-box">
                     <div class="afeb-changelog-date">
+                        <?php esc_html_e('October 22, 2025', 'addons-for-elementor-builder'); ?>
+                        <span class="afeb-changelog-version"><?php esc_html_e('Version 1.6.0', 'addons-for-elementor-builder'); ?></span>
+                    </div>
+                    <ul class="afeb-changelog-list">
+                        <li><?php esc_html_e('Added : Woo Checkout Widget', 'addons-for-elementor-builder'); ?></li>
+                        <li><?php esc_html_e('Added : Woo Add To Cart Widget', 'addons-for-elementor-builder'); ?></li>
+                        <li><?php esc_html_e('Added : Woo Product Category Widget', 'addons-for-elementor-builder'); ?></li>
+                        <li><?php esc_html_e('Added : Woo Product Tags Widget', 'addons-for-elementor-builder'); ?></li>
+                        <li><?php esc_html_e('Added : Product Image Widget', 'addons-for-elementor-builder'); ?></li>
+                        <li><?php esc_html_e('Added : Product Content Widget', 'addons-for-elementor-builder'); ?></li>
+                        <li><?php esc_html_e('Added : Product Excerpt Widget', 'addons-for-elementor-builder'); ?></li>
+                    </ul>
+                    <div class="afeb-changelog-date">
                         <?php esc_html_e('August 17, 2025', 'addons-for-elementor-builder'); ?>
                         <span class="afeb-changelog-version"><?php esc_html_e('Version 1.5.3', 'addons-for-elementor-builder'); ?></span>
                     </div>

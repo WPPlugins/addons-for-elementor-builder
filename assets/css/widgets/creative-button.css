@@ -6,7 +6,7 @@
     font-weight: 600;
     fill: #5936c6;
     letter-spacing: 1.5px;
-    line-height: 1;
+    line-height: inherit;
     text-transform: capitalize;
     padding: 20px 24px;
     overflow: hidden;

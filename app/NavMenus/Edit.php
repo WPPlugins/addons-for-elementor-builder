@@ -114,10 +114,10 @@ class Edit extends NavMenus
             !empty($_POST['update-nav-menu-nonce']) &&
             wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['update-nav-menu-nonce'])), 'update-nav_menu')
         ) {
-            $activation = isset($_POST['afeb_advanced_menu_activation'][$id]) ? intval($_POST['afeb_advanced_menu_activation'][$id]) : null;
+            $activation = isset($_POST['afeb_advanced_menu_activation'][$id]) ? intval(wp_unslash($_POST['afeb_advanced_menu_activation'][$id])) : null;
             if ($activation !== null) update_post_meta($id, 'afeb_advanced_menu_activation', $activation);
 
-            $iconpicker = isset($_POST['afeb_advanced_menu_icon'][$id]) ? sanitize_text_field($_POST['afeb_advanced_menu_icon'][$id]) : null;
+            $iconpicker = isset($_POST['afeb_advanced_menu_icon'][$id]) ? sanitize_text_field(wp_unslash($_POST['afeb_advanced_menu_icon'][$id])) : null;
             if ($iconpicker !== null) update_post_meta($id, 'afeb_advanced_menu_icon', $iconpicker);
         }
     }

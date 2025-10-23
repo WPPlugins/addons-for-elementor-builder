@@ -5,7 +5,6 @@ namespace AFEB\Widgets;
 use AFEB\Assets;
 use AFEB\Controls\CHelper;
 use AFEB\Helper;
-use AFEB\Strs;
 use Elementor\Repeater;
 use Elementor\Widget_Base;
 
@@ -146,7 +145,16 @@ class Map extends Widget_Base
         $this->CHelper->add_cnt_sctn($this, 'cs2', esc_html__('Settings', 'addons-for-elementor-builder'), function ($obj) {
             $cndtn = ['mp_prvdr' => 'gmap'];
             $this->CHelper->txt($obj, 'mp_key', esc_html__('Google API Key', 'addons-for-elementor-builder'), '', '', 'lblk,dai', $cndtn);
-            $this->CHelper->raw_html($obj, 'dsbl_api_ky', Strs::msgs('dsbl_api_ky'), 'elementor-panel-alert elementor-panel-alert-info', $cndtn);
+            $this->CHelper->raw_html(
+                $obj,
+                'dsbl_api_ky',
+                esc_html__(
+                    'The API key is disabled in the editor. To view changes with the API key, use the preview mode',
+                    'addons-for-elementor-builder'
+                ),
+                'elementor-panel-alert elementor-panel-alert-info',
+                $cndtn
+            );
             $this->CHelper->sh_swtchr($obj, 'zom_cntrl', esc_html__('Zoom', 'addons-for-elementor-builder'), 1);
             $this->CHelper->slct($obj, 'mp_typ', esc_html__('Map Type', 'addons-for-elementor-builder'), [
                 'roadmap' => esc_html__('Road Map', 'addons-for-elementor-builder'),

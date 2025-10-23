@@ -1,165 +1,226 @@
 <?php
+if ( ! defined( 'ABSPATH' ) ) exit;
 
-use AFEB\Form;
-use AFEB\Helper;
-use AFEB\Strs;
+$post_id = get_the_ID();
+$fields  = get_post_meta( $post_id, 'afeb_form_fields', true );
+$fields  = is_array( $fields ) ? $fields : [];
 
-if (!defined('ABSPATH')) exit;
-
+wp_nonce_field( 'afeb_submissions_cpt', '_afeb_submissions_nonce' );
 ?>
-<table class="form-table">
-    <tbody>
-        <?php
-        global $post;
-        $post_id = isset($post->ID) ? absint($post->ID) : -1;
-        $form_fields = get_post_meta($post_id, 'afeb_form_fields', true);
+<div id="afeb-submission-edit">
+    <table class="widefat fixed striped">
+        <thead>
+        <tr>
+            <th style="width: 25%;"><?php esc_html_e( 'Field Label', 'addons-for-elementor-builder' ); ?></th>
+            <th><?php esc_html_e( 'Value', 'addons-for-elementor-builder' ); ?></th>
+        </tr>
+        </thead>
+        <tbody>
+        <?php foreach ( $fields as $key => $field ) :
+            $type  = $field['type'] ?? 'text';
 
-        if (is_array($form_fields) && count($form_fields) > 0) {
-            $unknown_label = esc_html__('Unknown', 'addons-for-elementor-builder');
+            $label_candidates = [
+                $field['label'] ?? '',
+                $field['field_label'] ?? '',
+                $field['name'] ?? '',
+                $field['_id'] ?? '',
+                is_string( $key ) ? $key : '',
+            ];
 
-            foreach ($form_fields as $field_key => $field_data) {
-                $sanitized_form_field_key = sanitize_key($field_key);
-        ?>
-                <tr>
-                    <th scope="row">
-                        <label for="<?php echo esc_attr($sanitized_form_field_key); ?>">
-                            <?php echo !empty($field_data['label']) ? esc_html($field_data['label']) : $unknown_label; ?>
-                        </label>
-                    </th>
-                    <td>
-                        <?php
-                        $value = !empty($field_data['value']) ? $field_data['value'] : '';
-                        $type = !empty($field_data['type']) ? sanitize_key($field_data['type']) : '';
-                        $new_options = $explode_options = [];
-                        $options = !empty($field_data['options']) ? preg_split("/\\r\\n|\\r|\\n/", $field_data['options']) : [];
+            $label = '';
+            foreach ( $label_candidates as $candidate ) {
+                if ( is_string( $candidate ) && '' !== trim( $candidate ) ) {
+                    $label = $candidate;
+                    break;
+                }
+            }
 
-                        foreach ($options as $key => $option) {
-                            $explode_options = explode(' ', $option);
-                        }
+            if ( '' === $label ) {
+                $label = ucwords( trim( preg_replace( '/[\-_]+/', ' ', (string) $type ) ) );
+            }
 
-                        foreach ($explode_options as $key => $option) {
-                            if (strpos($option, '|') !== false) {
-                                list($label, $key) = explode('|', $option);
-                                $new_options[sanitize_key($key)] = esc_html($label);
-                            }
-                        }
+            if ( '' === $label ) {
+                $label = sprintf( /* translators: %d: fallback field number */ __( 'Field %d', 'addons-for-elementor-builder' ), intval( $key ) + 1 );
+            }
 
-                        switch ($type) {
-                            case 'text':
-                            case 'email':
-                            case 'url':
-                            case 'number':
-                            case 'tel':
-                            case 'date':
-                            case 'time':
-                            case 'password':
-                            case 'hidden':
-                            case 'textarea':
-                                echo Form::input([
-                                    'class' => 'widefat',
-                                    'type' => $type,
-                                    'name'  => "afeb-form-fields[{$sanitized_form_field_key}]",
-                                    'value' => $value
-                                ], $value);
-                                break;
+            $normalized_label = ucwords( trim( preg_replace( '/[\-_]+/', ' ', (string) $label ) ) );
+            $label = $normalized_label ?: $label;
+            $value = $field['value'] ?? '';
 
-                            case 'radio':
-                            case 'checkbox':
-                                $radio_hidden = false;
-                                foreach ($new_options as $option_value => $label) {
-                                    $args = [
-                                        'class' => 'widefat',
-                                        'type' => $type,
-                                        'name'  => "afeb-form-fields[{$sanitized_form_field_key}]",
-                                        'value' => $option_value
-                                    ];
+            $display_value = is_array( $value ) ? implode( ', ', array_filter($value) ) : $value;
+            $field_meta = [
+                '_id'     => $field['_id'] ?? '',
+                'type'    => $type,
+                'label'   => $label,
+                'name'    => $field['name'] ?? '',
+                'options' => $field['options'] ?? [],
+                'index'   => $key,
+            ];
+            ?>
+            <tr class="afeb-submission-row" data-field-meta='<?php echo esc_attr( wp_json_encode( $field_meta ) ); ?>'>
+                <td><strong><?php echo esc_html( $label ); ?></strong></td>
+                <td>
+                    <!-- Read-only view -->
+                    <div class="afeb-read-view">
+                        <?php if ( $type === 'upload' && ! empty( $value ) ) :
+                            // Decode any encoded delimiters (%7C or double-encoded %257C)
+                            $raw_value = is_array( $value ) ? implode('|', $value) : $value;
+                            $decoded   = urldecode( urldecode( $raw_value ) );
 
-                                    echo '<label>';
+                            // Now split by pipe and clean up
+                            $urls = explode( '|', rtrim( $decoded, '|' ) );
+                            $urls = array_filter( array_map( 'trim', $urls ) );
 
-                                    if ($type == 'checkbox') {
-
-                                        if (count($new_options) > 1) {
-                                            $args['name'] = $args['name'] . '[]';
-                                        }
-
-                                        $new_args = $args;
-                                        $new_args['type'] = 'hidden';
-                                        $new_args['value'] = '';
-
-                                        echo Form::input($new_args);
-
-                                        if ((is_array($value) && in_array($option_value, $value)) || $option_value == $value) {
-                                            $args['checked'] = 'checked';
-                                        }
-                                    }
-
-                                    if ($type == 'radio') {
-
-                                        if ($radio_hidden === false) {
-                                            $new_args = $args;
-                                            $new_args['type'] = 'hidden';
-                                            $new_args['value'] = '';
-
-                                            echo Form::input($new_args);
-                                            $radio_hidden = true;
-                                        }
-
-                                        if ($option_value === $value) {
-                                            $args['checked'] = 'checked';
-                                        }
-                                    }
-
-                                    echo Form::input($args) . ' ' . esc_html($label) . '<br><br></label>';
+                            foreach ( $urls as $url ) {
+                                if ( empty( $url ) ) {
+                                    continue;
                                 }
+                                $filename = basename( parse_url( $url, PHP_URL_PATH ) );
+                                printf(
+                                    '<div><a href="%s" target="_blank">%s</a></div>',
+                                    esc_url( $url ),
+                                    esc_html( $filename )
+                                );
+                            }
+
+                        else :
+                            echo nl2br( esc_html( $display_value ) );
+                        endif; ?>
+
+                    </div>
+
+                    <!-- Edit view -->
+                    <div class="afeb-edit-view" style="display:none;">
+                        <input type="hidden" class="afeb-field-meta" value='<?php echo esc_attr( wp_json_encode( $field_meta ) ); ?>' />
+                        <?php
+                        $input_name = sprintf( 'afeb-form-fields[%s]', esc_attr($key) );
+                        switch ( $type ) {
+                            case 'textarea':
+                                printf(
+                                    '<textarea name="%1$s" class="widefat" rows="3">%2$s</textarea>',
+                                    $input_name,
+                                    esc_textarea( is_array($value) ? implode("\n", $value) : $value )
+                                );
                                 break;
 
-                            case 'select':
-                                echo Form::select([
-                                    'class' => 'widefat',
-                                    'name'  => "afeb-form-fields[{$sanitized_form_field_key}]"
-                                ], ['values' => $new_options, 'selected' => $value]);
+                            case 'checkbox':
+                                $vals = is_array($value) ? $value : [$value];
+                                foreach ( $vals as $v ) {
+                                    printf(
+                                        '<input type="text" name="%1$s[]" class="widefat" value="%2$s" />',
+                                        $input_name,
+                                        esc_attr( $v )
+                                    );
+                                }
+                                printf( '<input type="text" name="%1$s[]" class="widefat" value="" />', $input_name );
                                 break;
 
                             case 'upload':
-                                // Handle the value as an array of file URLs
-                                $file_urls = is_array($value) ? $value : explode('|', trim($value, '|'));
-
-                                foreach ($file_urls as $file_url) {
-                                    // Sanitize and validate the file URL
-                                    $file_url = esc_url_raw(trim($file_url));
-                                    if (!filter_var($file_url, FILTER_VALIDATE_URL)) {
-                                        continue;
-                                    }
-
-                                    // Ensure the file is within the WordPress uploads directory
-                                    $wp_upload_dir = wp_upload_dir();
-                                    if (strpos($file_url, $wp_upload_dir['baseurl']) !== 0) {
-                                        continue;
-                                    }
-
-                                    // Extract file extension
-                                    $file_path = parse_url($file_url, PHP_URL_PATH);
-
-                                    // Secure output: display file link
-                                    $file_name = basename($file_path);
-                                    echo '<a href="' . esc_url($file_url) . '" target="_blank" title="' . esc_attr($file_name) . '" style="text-decoration:none">' . esc_html($file_name) . '</a><br><br>';
+                                $vals = is_array($value) ? $value : [$value];
+                                foreach ( $vals as $url ) {
+                                    printf(
+                                        '<input type="url" name="%1$s[]" class="widefat" value="%2$s" placeholder="%3$s" />',
+                                        $input_name,
+                                        esc_url( $url ),
+                                        esc_attr__( 'File URL or upload a new one below', 'addons-for-elementor-builder' )
+                                    );
                                 }
+                                printf( '<input type="file" name="%1$s[]" />', $input_name );
                                 break;
 
                             default:
-                                echo esc_html__('Unsupported field type or no value provided.', 'addons-for-elementor-builder');
+                                printf(
+                                    '<input type="text" name="%1$s" class="widefat" value="%2$s" />',
+                                    $input_name,
+                                    esc_attr( is_array($value) ? implode(', ', $value) : $value )
+                                );
                                 break;
                         }
                         ?>
-                    </td>
-                </tr>
-        <?php
-            }
+                    </div>
+                </td>
+            </tr>
+        <?php endforeach; ?>
+        </tbody>
+    </table>
 
-            wp_nonce_field('afeb_submissions_cpt', '_afeb_submissions_nonce');
-        } else {
-            echo '<tr><td>' . wp_kses(Helper::front_notice(Strs::msgs('no_itm'), 'error'), Helper::allowed_tags(['div'])) . '<td></tr>';
-        }
-        ?>
-    </tbody>
-</table>
+    <p class="submit">
+        <button type="button" id="afeb-edit-submission" class="button"><?php esc_html_e( 'Edit', 'addons-for-elementor-builder' ); ?></button>
+        <button type="button" id="afeb-save-submission" class="button button-primary" style="display:none;"><?php esc_html_e( 'Save Submission', 'addons-for-elementor-builder' ); ?></button>
+        <span id="afeb-save-status" style="margin-left: 10px;"></span>
+    </p>
+</div>
+
+<script type="text/javascript">
+    jQuery(document).ready(function($){
+        $('#afeb-edit-submission').on('click', function(e){
+            e.preventDefault();
+            $('.afeb-read-view').hide();
+            $('.afeb-edit-view').show();
+            $('#afeb-edit-submission').hide();
+            $('#afeb-save-submission').show();
+        });
+
+        $('#afeb-save-submission').on('click', function(e){
+            e.preventDefault();
+            var $status = $('#afeb-save-status');
+            $status.text('<?php echo esc_js( __( 'Saving...', 'addons-for-elementor-builder' ) ); ?>');
+
+            var formData = new FormData($('#afeb-submission-edit form')[0] || document.createElement('form'));
+            // Append AJAX action manually
+            formData.append('action', 'afeb_update_submission');
+            formData.append('post_id', '<?php echo esc_js($post_id); ?>');
+            formData.append('nonce', '<?php echo wp_create_nonce( 'afeb_admin_submission' ); ?>');
+
+            // Append our fields manually from DOM
+            $('#afeb-submission-edit').find('input[name],textarea[name],select[name]').each(function(){
+                var elName = $(this).attr('name');
+                if($(this).attr('type') === 'file'){
+                    if (this.files.length) {
+                        for (var i=0; i<this.files.length; i++) {
+                            formData.append(elName, this.files[i]);
+                        }
+                    }
+                } else {
+                    formData.append(elName, $(this).val());
+                }
+            });
+
+            $.ajax({
+                url: ajaxurl,
+                type: 'POST',
+                data: formData,
+                processData: false,
+                contentType: false,
+                dataType: 'json',
+                success: function(resp){
+                    if (resp.success) {
+                        $status.css('color','green').text(resp.data && resp.data.message ? resp.data.message : 'Saved.');
+                        $('.afeb-edit-view').hide();
+                        $('.afeb-read-view').each(function(){
+                            var $cell = $(this);
+                            var values = $cell.siblings('.afeb-edit-view')
+                            .find('input:not([type="file"]):not(.afeb-field-meta):not([type="hidden"]), textarea')
+                            .map(function(){
+                                return $(this).val();
+                            }).get()
+                            .filter(function(val){
+                                return val && val.toString().trim() !== '';
+                            });
+
+                            var display = values.join(', ').replace(/\n/g, '<br>');
+                            $cell.html(display).show();
+                        });
+                        $('#afeb-edit-submission').show();
+                        $('#afeb-save-submission').hide();
+                    } else {
+                        $status.css('color','red').text(resp.data && resp.data.message ? resp.data.message : 'Error');
+                    }
+                },
+                error: function(){
+                    $status.css('color','red').text('<?php echo esc_js( __( 'AJAX error.', 'addons-for-elementor-builder' ) ); ?>');
+                }
+            });
+        });
+    });
+</script>

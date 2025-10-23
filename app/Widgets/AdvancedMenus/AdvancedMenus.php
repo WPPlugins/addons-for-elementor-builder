@@ -3,7 +3,6 @@
 namespace AFEB\Widgets\AdvancedMenus;
 
 use AFEB\Assets;
-use AFEB\Strs;
 use AFEB\Controls\Helper as CHelper;
 use AFEB\Helper;
 use AFEB\NavMenus\AdvancedMenuWalker;
@@ -1028,7 +1027,13 @@ class AdvancedMenus extends Widget_Base
         $menu = !empty($settings['menu']) ? wp_get_nav_menu_object($settings['menu']) : false;
 
         if (!$menu) {
-            echo wp_kses(Helper::front_notice(Strs::msgs('slct_mnu'), 'error'), Helper::allowed_tags(['div']));
+            echo wp_kses(
+                Helper::front_notice(
+                    esc_html__('Please select a Menu From Setting!', 'addons-for-elementor-builder'),
+                    'error'
+                ),
+                Helper::allowed_tags(['div'])
+            );
             return;
         };
 
@@ -1055,7 +1060,13 @@ class AdvancedMenus extends Widget_Base
         $dropdown_menu_html = wp_nav_menu($args);
 
         if (empty($menu_html)) {
-            echo wp_kses(Helper::front_notice(Strs::msgs('no_itm'), 'error'), Helper::allowed_tags(['div']));
+            echo wp_kses(
+                Helper::front_notice(
+                    esc_html__('Unfortunately, there is no item to display', 'addons-for-elementor-builder'),
+                    'error'
+                ),
+                Helper::allowed_tags(['div'])
+            );
             return;
         }
 

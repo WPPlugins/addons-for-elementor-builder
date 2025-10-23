@@ -207,9 +207,16 @@ class DynamicSelectAPI
 		$args = ['def_item' => 'non'];
 		$options = Helper::get_post_types($exclude, $args);
 
-		if (isset($request['s'])) {
-			$options = preg_grep("/.*?{$request['s']}.*?/i", $options);
-		}
+        if (isset($request['s'])) {
+            $search_term = $request['s'];
+            if (is_scalar($search_term)) {
+                $search_term = sanitize_text_field(wp_unslash((string) $search_term));
+                if ($search_term !== '') {
+                    $pattern = sprintf('/.*?%s.*?/i', preg_quote($search_term, '/'));
+                    $options = preg_grep($pattern, $options);
+                }
+            }
+        }
 
 
 		$options = $this->get_options($options);

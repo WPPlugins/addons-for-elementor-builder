@@ -89,56 +89,48 @@ class FormBuilderHandler extends Handler
         $this->page_id = 0;
         $this->err_msg = '';
 
-        if (!empty($_POST['page_id']))
-        {
+        if (!empty($_POST['page_id'])) {
             $this->page_id = intval($_POST['page_id']);
-
-            if (in_array(get_post_status($this->page_id), ['future', 'draft', 'pending']))
-            {
+            if (in_array(get_post_status($this->page_id), ['future', 'draft', 'pending'])) {
                 $this->err_msg = esc_html__('Please publish the page first and then try again', 'addons-for-elementor-builder');
             }
-        }
-        else
-        {
+        } else {
             $this->err_msg = esc_html__('The page ID is not set', 'addons-for-elementor-builder');
         }
 
         $this->form_id = false;
-        if (empty($this->err_msg))
-        {
-            if (!empty($_POST['form_id']))
-            {
-                $this->form_id = sanitize_text_field($_POST['form_id']);
+        if (empty($this->err_msg)) {
+            if (!empty($_POST['form_id'])) {
+                $this->form_id = sanitize_text_field(wp_unslash($_POST['form_id']));
                 setcookie('afeb_form_submit_error_' . $this->form_id, '', time() + 2);
-            }
-            else
-            {
+            } else {
                 $this->err_msg = esc_html__('The form ID is not set', 'addons-for-elementor-builder');
             }
         }
-        if (empty($this->err_msg))
-        {
-            if (empty($_POST['afeb_form_submit_nonce']))
-                $this->err_msg = esc_html__('The submitted form is not secure, Nonce is not set', 'addons-for-elementor-builder');
-        }
-        if (empty($this->err_msg) && !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['afeb_form_submit_nonce'])), 'afeb_form_submit_action'))
-            $this->err_msg = esc_html__('Security token did not match', 'addons-for-elementor-builder');
 
-        if (!empty($this->err_msg))
-        {
-            if ($this->ajax)
-            {
+        if (empty($this->err_msg)) {
+            // Skip nonce for admin edit submission
+            if (!(defined('DOING_AJAX') && DOING_AJAX && isset($_POST['action']) && $_POST['action'] === 'afeb_update_submission')) {
+                if (empty($_POST['afeb_form_submit_nonce'])) {
+                    $this->err_msg = esc_html__('The submitted form is not secure, Nonce is not set', 'addons-for-elementor-builder');
+                }
+                if (empty($this->err_msg) && !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['afeb_form_submit_nonce'])), 'afeb_form_submit_action')) {
+                    $this->err_msg = esc_html__('Security token did not match', 'addons-for-elementor-builder');
+                }
+            }
+        }
+
+        if (!empty($this->err_msg)) {
+            if ($this->ajax) {
                 wp_send_json_error($this->err_msg);
             }
-
-            if (!empty($this->form_id))
-            {
+            if (!empty($this->form_id)) {
                 setcookie('afeb_form_submit_error_' . $this->form_id, esc_html($this->err_msg), time() + 2);
             }
+            $referer = $this->get_referer_url();
 
-            if (!empty($_SERVER['HTTP_REFERER']))
-            {
-                wp_safe_redirect(esc_url_raw($_SERVER['HTTP_REFERER']));
+            if (!empty($referer)) {
+                wp_safe_redirect($referer);
                 exit();
             }
         }
@@ -154,234 +146,266 @@ class FormBuilderHandler extends Handler
         $this->check_common_errors();
 
         $settings = Widgets::get_widget_preview_settings($this->page_id, $this->form_id);
-        $form_fields = !empty($_POST['form_fields']) && is_array($_POST['form_fields']) ? array_values($_POST['form_fields']) : [];
-        $settings_form_fields = !empty($settings['form_fields']) ? $settings['form_fields'] : [];
-        $normal_settings_form_fields = $settings_form_fields;
+        $form_fields = $this->sanitize_posted_fields($_POST['form_fields'] ?? []);
+        $field_order = $this->get_field_order($_POST['field_order'] ?? '', $settings);
+        $settings_fields = $settings['form_fields'] ?? [];
+
+        // Handle file uploads
+        $uploaded_files = $this->process_uploaded_files($_FILES['form_fields'] ?? [], $settings_fields);
+        if (isset($uploaded_files['errors'])) {
+            $this->handle_error(
+                __('Some fields have errors.', 'addons-for-elementor-builder'),
+                $uploaded_files['errors']
+            );
+        }
+
+        // Prepare normal fields
+        $new_fields = $this->prepare_form_fields($field_order, $settings_fields, $form_fields, $uploaded_files['files'] ?? []);
+
+        // Verify reCAPTCHA
+        if ($this->has_recaptcha_error($settings_fields)) {
+            $this->handle_error(__('Recaptcha verification failed', 'addons-for-elementor-builder'));
+        }
+
+        // Execute submission actions
+        $result = $this->execute_submit_actions($settings, $new_fields);
+
+        // Handle success / failure
+        if (!$result['success']) {
+            $this->handle_error($result['message']);
+        }
+
+        $this->handle_success($result['message'], $result['redirect']);
+    }
+
+
+    /* ============================================================
+     * ===============     PRIVATE HELPER METHODS     ===============
+     * ============================================================
+     */
+
+    private function sanitize_posted_fields($fields)
+    {
+        return is_array($fields) ? array_map('wp_unslash', $fields) : [];
+    }
+
+    private function get_field_order($posted_order, $settings)
+    {
+        if (!empty($posted_order)) {
+            return json_decode(stripslashes($posted_order), true);
+        }
+        return array_column($settings['form_fields'] ?? [], '_id');
+    }
+
+    private function process_uploaded_files($files, $settings_fields)
+    {
+        $errors = [];
+        $uploaded = [];
+
+        foreach ($files['name'] ?? [] as $field_id => $names) {
+            if (empty($names)) continue;
+
+            $field = $this->find_field_by_id($settings_fields, $field_id);
+            if (empty($field) || ($field['field_type'] ?? '') !== 'upload') continue;
+
+            $normalized = $this->normalize_files($files, $field_id);
+            $allowed_exts = $this->get_allowed_extensions($field);
+
+            $validation = \AFEB\Widgets\FormBuilder\Helper::validate_uploaded_files(
+                $normalized,
+                [
+                    'mime_types' => wp_get_mime_types(),
+                    'exts'       => $allowed_exts,
+                    'max_size'   => !empty($field['max_file_size'])
+                        ? (int)$field['max_file_size'] * 1024 * 1024
+                        : wp_max_upload_size(),
+                ],
+                !empty($field['required'])
+            );
+
+            if (!$validation['valid']) {
+                $errors[$field_id] = implode(' ', (array)$validation['errors']);
+            } else {
+                $uploaded[$field_id] = $validation['files'];
+            }
+        }
+
+        return !empty($errors) ? ['errors' => $errors] : ['files' => $uploaded];
+    }
+
+    private function normalize_files($files, $field_id)
+    {
+        $out = [];
+        if (is_array($files['name'][$field_id])) {
+            foreach ($files['name'][$field_id] as $i => $name) {
+                if (empty($name)) continue;
+                $out[] = [
+                    'name'     => $files['name'][$field_id][$i],
+                    'type'     => $files['type'][$field_id][$i],
+                    'tmp_name' => $files['tmp_name'][$field_id][$i],
+                    'error'    => $files['error'][$field_id][$i],
+                    'size'     => $files['size'][$field_id][$i],
+                ];
+            }
+        } else {
+            $out[] = [
+                'name'     => $files['name'][$field_id],
+                'type'     => $files['type'][$field_id],
+                'tmp_name' => $files['tmp_name'][$field_id],
+                'error'    => $files['error'][$field_id],
+                'size'     => $files['size'][$field_id],
+            ];
+        }
+        return $out;
+    }
+
+    private function get_allowed_extensions($field)
+    {
+        return !empty($field['allowed_file_types'])
+            ? array_map('strtolower', array_map('trim', explode(',', $field['allowed_file_types'])))
+            : [];
+    }
+
+    private function find_field_by_id($fields, $id)
+    {
+        foreach ($fields as $f) {
+            if (($f['_id'] ?? '') === $id) return $f;
+        }
+        return null;
+    }
+
+    private function prepare_form_fields($order, $settings_fields, $form_fields, $uploaded_files)
+    {
+        $fields = [];
+        foreach ($order as $id) {
+            $f = $this->find_field_by_id($settings_fields, $id);
+            if (empty($f) || in_array($f['field_type'], ['step', 'html', 'recaptcha_v3'])) continue;
+
+            $value = $this->get_field_value($f['field_type'], $form_fields[$id] ?? '', $uploaded_files[$id] ?? []);
+            $fields[] = [
+                '_id'     => $id,
+                'label'   => $f['field_label'] ?? '',
+                'type'    => $f['field_type'] ?? '',
+                'options' => $f['field_options'] ?? '',
+                'value'   => $value,
+            ];
+        }
+        return $fields;
+    }
+
+    private function get_field_value($type, $value, $uploaded)
+    {
+        if ($type === 'upload') return $uploaded;
+
+        switch ($type) {
+            case 'email':    return sanitize_email($value);
+            case 'url':      return sanitize_url($value);
+            case 'textarea': return sanitize_textarea_field($value);
+            case 'tel':
+            case 'number':   return preg_replace('/[^\d+]/', '', $value);
+            case 'checkbox': return is_array($value)
+                ? map_deep($value, 'sanitize_text_field')
+                : sanitize_text_field($value);
+            default:         return sanitize_text_field($value);
+        }
+    }
+
+    private function has_recaptcha_error($settings_fields)
+    {
         $has_recaptcha = false;
-
-        foreach ($normal_settings_form_fields as $form_field_index => $form_field)
+        foreach ($settings_fields as $f)
         {
-            if (!empty($form_field['field_type']))
+            if (($f['field_type'] ?? '') === 'recaptcha_v3')
             {
-                if (
-                    $form_field['field_type'] == 'step' ||
-                    $form_field['field_type'] == 'html'
-                )
-                {
-                    unset($normal_settings_form_fields[$form_field_index]);
-                }
-
-                if ($form_field['field_type'] == 'recaptcha_v3')
-                {
-                    $has_recaptcha = true;
-                    unset($normal_settings_form_fields[$form_field_index]);
-                }
+                $has_recaptcha = true;
+                break;
             }
         }
 
-        $normal_settings_form_fields = array_values($normal_settings_form_fields);
-
-        $new_form_fields = [];
-        $loop_break = false;
-
-        foreach ($normal_settings_form_fields as $form_field_key => $form_field)
+        $ajax_verify_recaptcha = get_option('_afebp_ajax_verify_recaptcha', 'no');
+        if ($has_recaptcha && !$this->ajax && $ajax_verify_recaptcha === 'no')
         {
-            $new_form_fields[$form_field_key]['_id'] = !empty($form_field['field_id']) ? sanitize_text_field($form_field['field_id']) : '';
-            $new_form_fields[$form_field_key]['label'] = !empty($form_field['field_label']) ? sanitize_text_field($form_field['field_label']) : '';
-            $new_form_fields[$form_field_key]['type'] = !empty($form_field['field_type']) ? sanitize_text_field($form_field['field_type']) : '';
-            $new_form_fields[$form_field_key]['options'] = !empty($form_field['field_options']) ? sanitize_text_field($form_field['field_options']) : '';
-
-            // Check for reCAPTCHA
-            $ajax_verify_recaptcha = get_option('_afebp_ajax_verify_recaptcha');
-            $ajax_verify_recaptcha = $ajax_verify_recaptcha ?: 'no';
-            if (
-                !$this->ajax &&
-                $has_recaptcha &&
-                $ajax_verify_recaptcha == 'no'
-            )
-            { //Check PRO is Active
-                update_option('_afebp_ajax_verify_recaptcha', 'no');
-
-                $recaptcha_response = $_POST['afeb_form_field_recaptcha_v3'] ?? '';
-                $is_valid_recaptcha = false;
-
-                if (class_exists('\AFEB\PRO\Helper'))
-                {
-                    $is_valid_recaptcha = AFEBPHelper::verify_recaptcha($recaptcha_response);
-                }
-
-                if ($is_valid_recaptcha !== true)
-                {
-                    $loop_break = true;
-                    break;
-                }
-            }
-
-            switch ($new_form_fields[$form_field_key]['type'])
+            $recaptcha_response = $_POST['afeb_form_field_recaptcha_v3'] ?? '';
+            if (class_exists('\AFEB\PRO\Helper') && method_exists('AFEBPHelper', 'verify_recaptcha'))
             {
-                case 'text':
-                case 'radio':
-                case 'select':
-                case 'search':
-                case 'date':
-                case 'time':
-                case 'password':
-                case 'html':
-                case 'hidden':
-                    $new_form_fields[$form_field_key]['value'] = !empty($form_fields[$form_field_key]) ? sanitize_text_field($form_fields[$form_field_key]) : '';
-                    break;
-                case 'checkbox':
-                    if (!empty($form_fields[$form_field_key]))
-                    {
-                        if (is_array($form_fields[$form_field_key]))
-                        {
-                            $new_form_fields[$form_field_key]['value'] = map_deep($form_fields[$form_field_key], 'sanitize_text_field');
-                        }
-                        else
-                        {
-                            $new_form_fields[$form_field_key]['value'] = sanitize_text_field($form_fields[$form_field_key]);
-                        }
-                    }
-                    else
-                    {
-                        $new_form_fields[$form_field_key]['value'] = '';
-                    }
-                    break;
-                case 'tel':
-                case 'number':
-                    $new_form_fields[$form_field_key]['value'] = !empty($form_fields[$form_field_key]) ? preg_replace('/[^\d+]/', '', $form_fields[$form_field_key]) : '';
-                    break;
-                case 'email':
-                    $new_form_fields[$form_field_key]['value'] = !empty($form_fields[$form_field_key]) ? sanitize_email($form_fields[$form_field_key]) : '';
-                    break;
-                case 'url':
-                    $new_form_fields[$form_field_key]['value'] = !empty($form_fields[$form_field_key]) ? sanitize_url($form_fields[$form_field_key]) : '';
-                    break;
-                case 'textarea':
-                    $new_form_fields[$form_field_key]['value'] = !empty($form_fields[$form_field_key]) ? sanitize_textarea_field($form_fields[$form_field_key]) : '';
-                    break;
-                case 'upload':
-                    $new_form_fields[$form_field_key]['value'] = '';
-
-                    if (isset($form_fields[$form_field_key]))
-                    {
-                        $value = explode('|', rtrim($form_fields[$form_field_key], '|'));
-                        $value = map_deep($value, 'sanitize_url');
-
-                        $new_form_fields[$form_field_key]['value'] = $value;
-                    }
-                    break;
-            }
-        }
-
-        // reCAPTCHA Error
-        if ($loop_break)
-        {
-            $this->err_msg = esc_html__('Recaptcha Error', 'addons-for-elementor-builder');
-            setcookie('afeb_form_submit_error_' . $this->form_id, esc_html($this->err_msg), time() + 2);
-
-            if (!empty($_SERVER['HTTP_REFERER']))
-            {
-                wp_safe_redirect(esc_url_raw($_SERVER['HTTP_REFERER']));
-                exit();
+                $is_valid = AFEBPHelper::verify_recaptcha($recaptcha_response);
+                if ($is_valid !== true) return true;
             }
         }
 
         update_option('_afebp_ajax_verify_recaptcha', 'no');
+        return false;
+    }
 
-        $submit_actions = !empty($settings['submit_actions']) && is_array($settings['submit_actions']) ? $settings['submit_actions'] : [];
-        $new_form_fields = array_values($new_form_fields);
-        $redirect = in_array('redirect', $submit_actions) && !empty($settings['redirect_to']) ? sanitize_url($settings['redirect_to']) : '';
+    private function execute_submit_actions($settings, $fields)
+    {
+        $actions = $settings['submit_actions'] ?? [];
+        $redirect = in_array('redirect', $actions) && !empty($settings['redirect_to'])
+            ? sanitize_url($settings['redirect_to'])
+            : '';
         $error = false;
 
-        if (in_array('submission', $submit_actions))
-        {
-            $form_title = isset($_POST['form_name']) ? sanitize_text_field($_POST['form_name']) : '';
-            $id = wp_insert_post([
-                'post_status' => 'publish',
-                'post_title' => $form_title,
-                'post_type' => Submissions::SUBMISSIONS_POST_TYPE,
-                'post_name' => Submissions::SUBMISSIONS_POST_TYPE,
-            ]);
+        // Save submission
+        if (in_array('submission', $actions) && !$this->save_submission($settings, $fields)) $error = true;
 
-            if ($id)
-            {
-                if ($form_title == '')
-                {
-                    $id = intval($id);
-                    wp_update_post([
-                        'ID' => $id,
-                        'post_title' => "Vertex Submission_$id",
-                    ]);
-                }
+        // Send email
+        if (in_array('email', $actions) && $this->send_email($settings, $fields) === false) $error = true;
 
-                $form_name = isset($_POST['form_name']) ? sanitize_text_field($_POST['form_name']) : '';
+        return [
+            'success'  => !$error,
+            'message'  => $error
+                ? ($settings['error_message'] ?? __('The operation was unsuccessful.', 'addons-for-elementor-builder'))
+                : ($settings['success_message'] ?? __('The operation was successful.', 'addons-for-elementor-builder')),
+            'redirect' => $redirect,
+        ];
+    }
 
-                if (trim($form_name))
-                    update_post_meta($id, 'afeb_form_name', $form_name);
+    private function save_submission($settings, $fields)
+    {
+        $form_title = sanitize_text_field(isset($_POST['form_name']) ? wp_unslash($_POST['form_name']) : '');
+        $id = wp_insert_post([
+            'post_status' => 'publish',
+            'post_title'  => $form_title ?: "Vertex Submission",
+            'post_type'   => Submissions::SUBMISSIONS_POST_TYPE,
+        ]);
 
-                update_post_meta($id, 'afeb_form_id', $this->form_id);
-                update_post_meta($id, 'afeb_page_id', $this->page_id);
-                update_post_meta($id, 'afeb_user_ip', $this->get_client_ip());
-                update_post_meta($id, 'afeb_user_agent', sanitize_textarea_field(wp_unslash($_SERVER['HTTP_USER_AGENT'])));
-                update_post_meta($id, 'afeb_form_fields', $new_form_fields);
-            }
-            else
-            {
-                $error = true;
-            }
-        }
+        if (!$id) return false;
 
-        if (in_array('email', $submit_actions))
-        {
-            if ($this->send_email($settings, $new_form_fields) === false)
-            {
-                $error = true;
-            }
-        }
+        if (trim($form_title)) update_post_meta($id, 'afeb_form_name', $form_title);
 
-        if ($error)
-        {
-            $this->err_msg = !empty($settings['error_message']) ?
-                $settings['error_message'] : esc_html__('The operation was unsuccessful.', 'addons-for-elementor-builder');
+        update_post_meta($id, 'afeb_form_id', $this->form_id);
+        update_post_meta($id, 'afeb_page_id', $this->page_id);
+        update_post_meta($id, 'afeb_user_ip', $this->get_client_ip());
+        update_post_meta($id, 'afeb_user_agent', sanitize_textarea_field($_SERVER['HTTP_USER_AGENT'] ?? ''));
+        update_post_meta($id, 'afeb_form_fields', $fields);
 
-            if ($this->ajax)
-            {
-                wp_send_json_error($this->err_msg);
-            }
+        return true;
+    }
 
-            setcookie('afeb_form_submit_error_' . $this->form_id, esc_html($this->err_msg), time() + 2);
-        }
-        else
-        {
-            $sucs_msg = !empty($settings['success_message']) ?
-                $settings['success_message'] : esc_html__('The operation was successful.', 'addons-for-elementor-builder');
+    private function handle_error($message, $field_errors = [])
+    {
+        if ($this->ajax) wp_send_json_error(['message' => $message, 'errors' => $field_errors]);
 
-            if ($this->ajax)
-            {
-                wp_send_json_success($sucs_msg);
-            }
+        setcookie('afeb_form_submit_error_' . $this->form_id, esc_html($message), time() + 2);
+        wp_safe_redirect(wp_get_referer() ?: home_url());
+        exit;
+    }
 
-            setcookie('afeb_form_submit_success_' . $this->form_id, esc_html($sucs_msg), time() + 2);
-        }
+    private function handle_success($message, $redirect = '')
+    {
+        if ($this->ajax) wp_send_json_success(['message' => $message, 'redirect' => $redirect]);
 
-        if ($redirect != '')
-        {
-            wp_safe_redirect(esc_url_raw($redirect));
-            exit();
-        }
+        setcookie('afeb_form_submit_success_' . $this->form_id, esc_html($message), time() + 2);
 
-        if (isset($_SERVER['HTTP_REFERER']))
-        {
-            wp_safe_redirect(esc_url_raw($_SERVER['HTTP_REFERER']));
-            exit();
-        }
+        if ($redirect) wp_safe_redirect($redirect);
+        else wp_safe_redirect(wp_get_referer() ?: home_url());
+
+        exit;
     }
 
     public function _unstable_get_super_global_value($super_global, $key)
     {
-        if (!isset($super_global[$key]))
-            return null;
+        if (!isset($super_global[$key])) return null;
 
         if ($super_global === $_FILES)
         {
@@ -450,7 +474,18 @@ class FormBuilderHandler extends Handler
                 $label = $form_field['label'] ?? '';
                 $value = $form_field['value'] ?? '';
 
-                $all_email_content[] = is_array($value) ? trim($label) . ': ' . implode("\n", $value) . "\n" : trim($label) . ': ' . $value . "\n";
+                // Clean up multi-file upload URLs to remove trailing pipes (%7C issue)
+                if (($form_field['type'] ?? '') === 'upload') {
+                    if (!is_array($value)) {
+                        $parts = explode('|', rtrim($value, '|'));
+                        $parts = array_filter($parts);
+                        $value = $parts; // now $value is an array of clean URLs
+                    }
+                }
+
+                $all_email_content[] = is_array($value)
+                    ? trim($label) . ': ' . implode("\n", $value) . "\n"
+                    : trim($label) . ': ' . $value . "\n";
             }
 
             $all_email_content = implode("\n", $all_email_content);
@@ -512,7 +547,7 @@ class FormBuilderHandler extends Handler
                     break;
 
                 case 'page_url':
-                    $value = isset($_POST['referrer']) ? sanitize_url($_POST['referrer']) : '';
+                    $value = isset($_POST['referrer']) ? sanitize_url(wp_unslash($_POST['referrer'])) : '';
                     $meta_fields['page_url'] = [
                         'title' => esc_html__('Page URL', 'addons-for-elementor-builder'),
                         'value' => $value,
@@ -520,7 +555,7 @@ class FormBuilderHandler extends Handler
                     break;
 
                 case 'page_title':
-                    $value = isset($_POST['referer_title']) ? sanitize_url($_POST['referer_title']) : '';
+                    $value = isset($_POST['referer_title']) ? sanitize_text_field(wp_unslash($_POST['referer_title'])) : '';
                     $meta_fields['page_title'] = [
                         'title' => esc_html__('Page Title', 'addons-for-elementor-builder'),
                         'value' => $value,
@@ -612,5 +647,19 @@ class FormBuilderHandler extends Handler
         }
 
         return (bool) $email_sent;
+    }
+
+    private function get_referer_url(): string
+    {
+        $referer = wp_get_raw_referer();
+
+        if (empty($referer) && isset($_SERVER['HTTP_REFERER']))
+        {
+            $referer = wp_unslash($_SERVER['HTTP_REFERER']);
+        }
+
+        $referer = !empty($referer) ? sanitize_url($referer) : '';
+
+        return $referer ?: '';
     }
 }

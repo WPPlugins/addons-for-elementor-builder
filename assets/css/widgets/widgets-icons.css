@@ -2,8 +2,28 @@
     background-image: url(../../img/widgets/accordion.svg)
 }
 
+.afeb-iconsvg-products-category::before {
+    background-image: url(../../img/widgets/products-category.svg)
+}
+
+.afeb-iconsvg-product-excerpt::before {
+    background-image: url(../../img/widgets/product-excerpt.svg);
+}
+
+.afeb-iconsvg-product-tags::before {
+    background-image: url(../../img/widgets/product-tags.svg);
+}
+
+.afeb-iconsvg-product-content::before {
+    background-image: url(../../img/widgets/product-content.svg);
+}
+
 .afeb-iconsvg-advanced-menus::before {
     background-image: url(../../img/widgets/advanced-menus.svg)
+}
+
+.afeb-iconsvg-product-img::before {
+    background-image: url(../../img/widgets/product-img.svg)
 }
 
 .afeb-iconsvg-alert-box::before {
@@ -98,10 +118,6 @@
     background-image: url(../../img/widgets/page-title.svg)
 }
 
-.afeb-iconsvg-post-author:before {
-    background-image: url(../../img/widgets/post-author.svg)
-}
-
 .afeb-iconsvg-post-content:before {
     background-image: url(../../img/widgets/post-content.svg)
 }
@@ -136,10 +152,6 @@
 
 .afeb-iconsvg-post-navigation:before {
     background-image: url(../../img/widgets/post-navigation.svg)
-}
-
-.afeb-iconsvg-posts-grid:before {
-    background-image: url(../../img/widgets/posts-grid.svg)
 }
 
 .afeb-iconsvg-price-box::before {
@@ -185,3 +197,7 @@
 .afeb-iconsvg-timeline::before {
     background-image: url(../../img/widgets/timeline.svg)
 }
+.afeb-iconsvg-checkout::before {
+    background-image: url(../../img/widgets/checkout.svg)
+}
+

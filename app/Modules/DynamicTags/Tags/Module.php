@@ -6,6 +6,7 @@ use AFEB\Modules\DynamicTags\Tags\Archive\Module as ArchiveModule;
 use AFEB\Modules\DynamicTags\Tags\Author\Module as AuthorModule;
 use AFEB\Modules\DynamicTags\Tags\Post\Module as PostModule;
 use AFEB\Modules\DynamicTags\Tags\Site\Module as SiteModule;
+use AFEB\Modules\DynamicTags\Tags\Woo\Module as WooModule;
 
 if (!defined('ABSPATH')) {
     exit;
@@ -47,6 +48,7 @@ class Module
             new ArchiveModule();
             new SiteModule();
             new AuthorModule();
+            new WooModule();
         });
     }
 }

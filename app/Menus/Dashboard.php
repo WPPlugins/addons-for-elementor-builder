@@ -79,7 +79,7 @@ class Dashboard extends Menus
      */
     public function output()
     {
-        $this->tab = isset($_GET['tab']) ? sanitize_text_field($_GET['tab']) : 'dashboard'; // Get the current tab
+        $this->tab = isset($_GET['tab']) ? sanitize_text_field(wp_unslash($_GET['tab'])) : 'dashboard'; // Get the current tab
 
         // Generate output
         $this->get_template_part($this->get_path() . '/html/admin/menus/dashboard/');

@@ -52,16 +52,115 @@ class Helper
 
     private function add(string $id, array $args)
     {
+        // Sanitize selectors globally to prevent G.match crashes
+        if (isset($args['selectors'])) {
+            $args['selectors'] = $this->sanitize_selectors($args['selectors']);
+        }
+
         // Add Responsive Control
         if ($this->responsive) {
             $this->widget->add_responsive_control($id, $args);
-
             $this->responsive = false;
             return;
         }
 
         // Regular Control
         $this->widget->add_control($id, $args);
+    }
+
+
+    private function get_dummy_endpoint_html($endpoint)
+    {
+        switch ($endpoint) {
+            case 'dashboard':
+                return '<h2>Dashboard</h2><p>Welcome to your account preview.</p>';
+            case 'orders':
+                return '<h2>My Orders</h2><table><tr><th>Order</th><th>Date</th><th>Status</th></tr><tr><td>#1234</td><td>Jan 1, 2025</td><td>Completed</td></tr></table>';
+            case 'view-order':
+                return '<h2>Order #1234</h2><p>Status: Completed</p>';
+            case 'edit-address':
+                return '<h2>Edit Address</h2><p>Address form preview...</p>';
+            case 'edit-account':
+                return '<h2>Edit Account</h2><p>Account details form preview...</p>';
+            case 'downloads':
+                return '<h2>Downloads</h2><p>No downloads available in preview.</p>';
+            case 'payment-methods':
+                return '<h2>Payment Methods</h2><p>No payment methods saved in preview.</p>';
+            default:
+                return '<p>Preview for ' . esc_html($endpoint) . '</p>';
+        }
+    }
+
+    public function typography_important(array $args) {
+        if (!isset($args['name'])) {
+            throw new \InvalidArgumentException('Name is required for typography_important');
+        }
+        if (!isset($args['selector'])) {
+            throw new \InvalidArgumentException('Selector is required for typography_important');
+        }
+
+        $default_options = [
+            'typography' => ['selector' => $args['selector']],
+            'font_family' => [
+                'selectors' => [
+                    $args['selector'] => 'font-family: {{VALUE}} !important;'
+                ]
+            ],
+            'font_size' => [
+                'selectors' => [
+                    $args['selector'] => 'font-size: {{SIZE}}{{UNIT}} !important;'
+                ]
+            ],
+            'font_weight' => [
+                'selectors' => [
+                    $args['selector'] => 'font-weight: {{VALUE}} !important;'
+                ]
+            ],
+            'text_transform' => [
+                'selectors' => [
+                    $args['selector'] => 'text-transform: {{VALUE}} !important;'
+                ]
+            ],
+            'font_style' => [
+                'selectors' => [
+                    $args['selector'] => 'font-style: {{VALUE}} !important;'
+                ]
+            ],
+            'text_decoration' => [
+                'selectors' => [
+                    $args['selector'] => 'text-decoration: {{VALUE}} !important;'
+                ]
+            ],
+            'line_height' => [
+                'selectors' => [
+                    $args['selector'] => 'line-height: {{SIZE}}{{UNIT}} !important;'
+                ]
+            ],
+            'letter_spacing' => [
+                'selectors' => [
+                    $args['selector'] => 'letter-spacing: {{SIZE}}{{UNIT}} !important;'
+                ]
+            ],
+            'word_spacing' => [
+                'selectors' => [
+                    $args['selector'] => 'word-spacing: {{SIZE}}{{UNIT}} !important;'
+                ]
+            ]
+        ];
+
+        // Merge with any existing fields_options
+        if (isset($args['fields_options'])) {
+            $args['fields_options'] = array_merge($default_options, $args['fields_options']);
+        } else {
+            $args['fields_options'] = $default_options;
+        }
+
+        // Ensure the base selector is set
+        if (!isset($args['selector'])) {
+            $args['selector'] = '{{WRAPPER}}';
+        }
+
+        return $this->typography($args);
     }
 
     public function section(string $id, array $args, $callback = null)
@@ -71,6 +170,16 @@ class Helper
         $callback && $callback();
 
         $this->widget->end_controls_section();
+    }
+    public function get_default_tab_names() {
+        return [
+            'dashboard' => esc_html__('Dashboard', 'addons-for-elementor-builder-pro'),
+            'orders' => esc_html__('Orders', 'addons-for-elementor-builder-pro'),
+            'downloads' => esc_html__('Downloads', 'addons-for-elementor-builder-pro'),
+            'edit-address' => esc_html__('Addresses', 'addons-for-elementor-builder-pro'),
+            'edit-account' => esc_html__('Account Details', 'addons-for-elementor-builder-pro'),
+            'customer-logout' => esc_html__('Logout', 'addons-for-elementor-builder-pro')
+        ];
     }
 
     public function tab_advanced_section(string $id, array $args, $callback = null)
@@ -143,9 +252,9 @@ class Helper
 
     /**
      * Displays a dynamic select box control
-     * 
+     *
      * @since 1.3.0
-     * 
+     *
      * @param string $id
      * @param array $args
      */
@@ -184,9 +293,9 @@ class Helper
 
     /**
      * Elementor popover toggle control
-     * 
+     *
      * @since 1.5.0
-     * 
+     *
      * @param string $id
      * @param array $args
      * @param object $callback
@@ -296,8 +405,14 @@ class Helper
 
     public function border(array $args)
     {
+        // Auto‑unique if not provided
+        if (empty($args['name'])) {
+            static $i = 0;
+            $i++;
+            $args['name'] = 'border_' . $i;
+        }
+
         $this->widget->add_group_control(Group_Control_Border::get_type(), $this->merge([
-            'name' => 'border',
             'selector' => '{{WRAPPER}}',
             'separator' => 'before',
         ], $args));
@@ -364,8 +479,13 @@ class Helper
 
     public function typography(array $args)
     {
+        if (empty($args['name'])) {
+            static $i = 0;
+            $i++;
+            $args['name'] = 'typography_' . $i;
+        }
+
         $this->widget->add_group_control(Group_Control_Typography::get_type(), $this->merge([
-            'name' => 'typography',
             'selector' => '{{WRAPPER}}',
             'global' => [
                 'default' => Global_Typography::TYPOGRAPHY_TEXT,
@@ -473,24 +593,34 @@ class Helper
 
     /**
      * Displays an HTML content in the panel
-     * 
+     *
      * @since 1.0.1
-     * 
+     *
      * @param string $id
      * @param array $args
      */
-    public function raw_html(string $id, array $args)
+    public function raw_html(string $id, $raw, array $args = [])
     {
+        // If $raw is an array, merge directly
+        if (is_array($raw)) {
+            $this->add($id, $this->merge([
+                'type' => \Elementor\Controls_Manager::RAW_HTML,
+            ], $raw));
+            return;
+        }
+
+        // If $raw is a string, wrap it in array format
         $this->add($id, $this->merge([
-            'type' => Controls_Manager::RAW_HTML,
+            'type' => \Elementor\Controls_Manager::RAW_HTML,
+            'raw'  => $raw,
         ], $args));
     }
 
     /**
      * Allows you to build repeatable blocks of fields
-     * 
+     *
      * @since 1.0.1
-     * 
+     *
      * @param string $id
      * @param array $args
      */
@@ -504,9 +634,9 @@ class Helper
 
     /**
      * Elementor switcher control displays an on/off
-     * 
+     *
      * @since 1.0.1
-     * 
+     *
      * @param string $id
      * @param array $args
      */
@@ -519,9 +649,9 @@ class Helper
 
     /**
      * Elementor switcher control displays an show/hide
-     * 
+     *
      * @since 1.0.1
-     * 
+     *
      * @param string $id
      * @param array $args
      */
@@ -535,9 +665,9 @@ class Helper
 
     /**
      * Elementor switcher control displays an yes/no
-     * 
+     *
      * @since 1.0.1
-     * 
+     *
      * @param string $id
      * @param array $args
      */
@@ -551,9 +681,9 @@ class Helper
 
     /**
      * Displays a simple text input field
-     * 
+     *
      * @since 1.0.1
-     * 
+     *
      * @param string $id
      * @param array $args
      */
@@ -569,9 +699,9 @@ class Helper
 
     /**
      * Displays a simple text area input field
-     * 
+     *
      * @since 1.0.1
-     * 
+     *
      * @param string $id
      * @param array $args
      */
@@ -588,9 +718,9 @@ class Helper
 
     /**
      * Displays a code editor input field
-     * 
+     *
      * @since 1.5.0
-     * 
+     *
      * @param string $id
      * @param array $args
      */
@@ -605,9 +735,9 @@ class Helper
 
     /**
      * Displays a simple WYSIWYG input field
-     * 
+     *
      * @since 1.5.0
-     * 
+     *
      * @param string $id
      * @param array $args
      */
@@ -624,9 +754,9 @@ class Helper
 
     /**
      * Displays a simple number input field
-     * 
+     *
      * @since 1.0.1
-     * 
+     *
      * @param string $id
      * @param array $args
      */
@@ -641,9 +771,9 @@ class Helper
 
     /**
      * Displays the icons chooser
-     * 
+     *
      * @since 1.0.1
-     * 
+     *
      * @param string $id
      * @param array $args
      */
@@ -659,9 +789,9 @@ class Helper
 
     /**
      * Adds a hidden input field to the panel
-     * 
+     *
      * @since 1.0.1
-     * 
+     *
      * @param string $id
      * @param array $args
      */
@@ -674,9 +804,9 @@ class Helper
 
     /**
      * Displays a text heading between controls in the panel
-     * 
+     *
      * @since 1.0.1
-     * 
+     *
      * @param string $id
      * @param array $args
      */
@@ -686,4 +816,160 @@ class Helper
             'type' => Controls_Manager::HEADING
         ], $args));
     }
+    /**
+     * Sanitize Elementor selectors array to prevent JS errors (e.g. G.match issue).
+     *
+     * @param array|string $selectors
+     * @return array|string
+     */
+    private function sanitize_selectors($selectors) {
+        if (is_array($selectors)) {
+            $clean = [];
+            foreach ($selectors as $key => $value) {
+                if (is_string($key) && trim($key) !== '') {
+                    $clean[$key] = $value;
+                } else {
+                    // Optional: log or debug
+                    error_log('AFEBP: Removed bad selector key => ' . var_export($key, true));
+                }
+            }
+            return $clean;
+        }
+        return $selectors; // May be empty string or null, that's fine
+    }
+
+    // --- START: Compatibility aliases for legacy CHelper used by FormBuilder ---
+    public function add_cnt_sctn(
+        $widget,
+        $id = '',
+        $label = '',
+        $call_back = null,
+        $options = [],
+        $condition = [],
+        $conditions = [],
+        $tab = ''
+    ) {
+        $args = [
+            'label' => $label,
+            'tab' => empty($tab) ? \Elementor\Controls_Manager::TAB_CONTENT : $tab,
+            'condition' => $condition,
+            'conditions' => $conditions,
+        ];
+        $this->section($id, $args, function() use ($call_back, $widget, $options) {
+            if ($call_back !== null && is_callable($call_back)) {
+                $call_back($widget, $options);
+            }
+        });
+    }
+
+    public function add_stl_sctn(
+        $widget,
+        $id = '',
+        $label = '',
+        $call_back = null,
+        $options = [],
+        $condition = [],
+        $conditions = []
+    ) {
+        $args = [
+            'label' => $label,
+            'tab' => \Elementor\Controls_Manager::TAB_STYLE,
+            'condition' => $condition,
+            'conditions' => $conditions,
+        ];
+        $this->section($id, $args, function() use ($call_back, $widget, $options) {
+            if ($call_back !== null && is_callable($call_back)) {
+                $call_back($widget, $options);
+            }
+        });
+    }
+
+    public function add_adv_sctn(
+        $widget,
+        $id = '',
+        $label = '',
+        $call_back = null,
+        $options = [],
+        $condition = [],
+        $conditions = []
+    ) {
+        $args = [
+            'label' => $label,
+            'tab' => \Elementor\Controls_Manager::TAB_ADVANCED,
+            'condition' => $condition,
+            'conditions' => $conditions,
+        ];
+        $this->section($id, $args, function() use ($call_back, $widget, $options) {
+            if ($call_back !== null && is_callable($call_back)) {
+                $call_back($widget, $options);
+            }
+        });
+    }
+
+    public function add_set_sctn(
+        $widget,
+        $id = '',
+        $label = '',
+        $call_back = null,
+        $options = [],
+        $condition = [],
+        $conditions = []
+    ) {
+        $args = [
+            'label' => $label,
+            'tab' => \Elementor\Controls_Manager::TAB_SETTINGS,
+            'condition' => $condition,
+            'conditions' => $conditions,
+        ];
+        $this->section($id, $args, function() use ($call_back, $widget, $options) {
+            if ($call_back !== null && is_callable($call_back)) {
+                $call_back($widget, $options);
+            }
+        });
+    }
+
+    public function dvdr($widget, $style = 'thick')
+    {
+        $this->divider('divider_' . wp_rand(), ['style' => $style]);
+    }
+
+    public function hed($widget, $label = '')
+    {
+        $this->heading('heading_' . wp_rand(), ['label' => $label]);
+    }
+
+    public function hddn($widget, $id, $args = [])
+    {
+        $this->hidden($id, $args);
+    }
+
+
+    public function dtm_pckr($widget, $id = '', $label = '', $default = '')
+    {
+        $this->control($id, [
+            'label' => !empty($label) ? $label : __('Date / Time', 'addons-for-elementor-builder'),
+            'type' => \Elementor\Controls_Manager::DATE_TIME,
+            'default' => $default
+        ]);
+    }
+
+    public function anim($widget, $id = 'animation', $args = [])
+    {
+        $this->control($id, $this->merge([
+            'label' => !empty($args['label']) ? $args['label'] : esc_html__('Entrance Animation', 'addons-for-elementor-builder'),
+            'type' => \Elementor\Controls_Manager::ANIMATION,
+            'frontend_available' => isset($args['frontend_available']) ? (bool)$args['frontend_available'] : false,
+        ], $args));
+    }
+
+    public function h_anim($widget, $id = 'hover_animation', $args = [])
+    {
+        $this->control($id, $this->merge([
+            'label' => !empty($args['label']) ? $args['label'] : esc_html__('Hover Animation', 'addons-for-elementor-builder'),
+            'type' => 'afeb_hover_animation',
+            'label_block' => true,
+        ], $args));
+    }
+// --- END: Compatibility aliases ---
+
 }

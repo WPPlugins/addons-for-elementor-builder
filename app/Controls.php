@@ -5,14 +5,16 @@ namespace AFEB;
 use AFEB\Controls\DynamicSelect\DynamicSelect;
 use AFEB\Controls\ImageSelect;
 use AFEB\Controls\ProVersion;
+use Elementor\Controls_Manager;
 
-if (!defined('ABSPATH')) {
+if (!defined('ABSPATH'))
+{
     exit;
 }
 
 /**
  * "Vertex Addons for Elementor" Controls Class
- * 
+ *
  * @class Controls
  * @version 1.0.0
  */
@@ -20,7 +22,7 @@ class Controls extends Base
 {
     /**
      * Initialize "Vertex Addons for Elementor" Controls
-     * 
+     *
      * @since 1.0.0
      */
     public function init()
@@ -30,7 +32,7 @@ class Controls extends Base
 
     /**
      * Controls Class Actions
-     * 
+     *
      * @since 1.0.0
      */
     public function actions()
@@ -40,12 +42,12 @@ class Controls extends Base
 
     /**
      * Register controls
-     * 
+     *
+     * @param Controls_Manager $controls_manager
      * @since 1.0.0
-     * 
-     * @param object $controls_manager
+     *
      */
-    public function register_controls($controls_manager)
+    public function register_controls(Controls_Manager $controls_manager)
     {
         $controls_manager->register(new ImageSelect());
         $controls_manager->register(new ProVersion());

@@ -13,7 +13,7 @@ if (!defined('ABSPATH')) {
 
 /**
  * "Vertex Addons for Elementor" DynamicGrid Widget Helper Class
- * 
+ *
  * @class Helper
  * @version 1.3.0
  */
@@ -299,23 +299,56 @@ class Helper
             return;
         }
 
-        $current_url = home_url();
+        global $wp_rewrite;
+
         // Sanitize GET parameters for security
         $current_query_args = map_deep($_GET, 'sanitize_text_field');
 
         // Remove 'paged' from current query arguments if it exists
-        if (isset($current_query_args['paged'])) {
-            unset($current_query_args['paged']);
+        unset($current_query_args['paged'], $current_query_args['page']);
+
+        if ($wp_rewrite instanceof \WP_Rewrite && $wp_rewrite->using_permalinks())
+        {
+            $first_page_link = get_pagenum_link(1);
+
+            $parsed_url = wp_parse_url(remove_query_arg('paged', $first_page_link));
+
+            $base = $parsed_url['scheme'] . '://' . $parsed_url['host'];
+
+            if (!empty($parsed_url['port'])) {
+                $base .= ':' . $parsed_url['port'];
+            }
+
+            if (!empty($parsed_url['path'])) {
+                $base .= trailingslashit($parsed_url['path']);
+            } else {
+                $base .= '/';
+            }
+
+            $base = esc_url($base . '%_%');
+
+            $format = 'page/%#%/';
+        }
+        else
+        {
+            $base   = str_replace(999999999, '%#%', esc_url(get_pagenum_link(999999999)));
+            $format = '?paged=%#%';
         }
 
+        $current_page = max(1, get_query_var('paged') ?: get_query_var('page') ?: 1);
+
         $pagination_args = [
-            'base'      => esc_url(trailingslashit($current_url) . '?paged=%#%'),
+            'base'      => $base,
+            'format'    => $format,
             'total'     => intval($query->max_num_pages),
-            'current'   => max(1, get_query_var('paged')),
+            'current'   => $current_page,
             'prev_text' => $settings['dgrd_pge_prv_lbl'] ?? esc_html__('Previous', 'addons-for-elementor-builder'),
             'next_text' => $settings['dgrd_pge_nxt_lbl'] ?? esc_html__('Next', 'addons-for-elementor-builder'),
             'add_args'  => $current_query_args,
         ];
+
+        $is_ajax = $this->is_ajax_pagination_enabled($settings);
+        $pagination_attributes = $is_ajax ? ' data-pagination-type="' . esc_attr($settings['dgrd_pge']) . '"' : '';
 
         switch ($settings['dgrd_pge']) {
             case 'numbers':
@@ -323,8 +356,15 @@ class Helper
             case 'numbers_and_prev_next':
                 $pagination_args['mid_size'] = empty($settings['dgrd_pge_shrtn']) ? 99999 : 2;
                 $paginate_links = paginate_links($pagination_args);
+                if ($is_ajax) {
+                    $paginate_links = $this->add_ajax_attributes_to_links($paginate_links);
+                }
+                $classes = ['afeb-dynamic-grid-pagination'];
+                if ($is_ajax) {
+                    $classes[] = 'afeb-dynamic-grid-pagination--ajax';
+                }
                 // Sanitize pagination links as they contain HTML
-                echo $paginate_links ? '<div class="afeb-dynamic-grid-pagination">' . wp_kses_post($paginate_links) . '</div>' : '';
+                echo $paginate_links ? '<div class="' . esc_attr(implode(' ', $classes)) . '"' . $pagination_attributes . '>' . wp_kses_post($paginate_links) . '</div>' : '';
                 break;
 
             case 'prev_next':
@@ -332,8 +372,15 @@ class Helper
                 $paginate_links = paginate_links($pagination_args);
 
                 if ($paginate_links && is_array($paginate_links)) {
-                    echo '<div class="afeb-dynamic-grid-pagination afeb-prev-next">';
+                    $classes = ['afeb-dynamic-grid-pagination', 'afeb-prev-next'];
+                    if ($is_ajax) {
+                        $classes[] = 'afeb-dynamic-grid-pagination--ajax';
+                    }
+                    echo '<div class="' . esc_attr(implode(' ', $classes)) . '"' . $pagination_attributes . '>';
                     foreach ($paginate_links as $link) {
+                        if ($is_ajax) {
+                            $link = $this->add_ajax_attributes_to_links($link);
+                        }
                         if (strpos($link, 'prev page-numbers') !== false || strpos($link, 'next page-numbers') !== false) {
                             // Sanitize individual pagination links
                             echo wp_kses_post($link);
@@ -344,10 +391,72 @@ class Helper
                 break;
         }
 
-        $this->render_ajax_pagination($settings);
+        $this->render_ajax_pagination($settings, $query);
     }
 
     public function render_grid_filters($settings) {}
 
-    public function render_ajax_pagination($settings) {}
+    public function render_ajax_pagination($settings, WP_Query $query)
+    {
+        if (is_object($this->widget) && method_exists($this->widget, 'render_ajax_pagination')) {
+            $this->widget->render_ajax_pagination($settings, $query);
+        }
+    }
+
+    protected function is_ajax_pagination_enabled(array $settings): bool
+    {
+        if (empty($settings['dgrd_pge'])) {
+            return false;
+        }
+
+        if ($settings['dgrd_pge'] === 'load_on_click') {
+            return true;
+        }
+
+        return !empty($settings['ajax_pagination']) && $settings['ajax_pagination'] === 'yes';
+    }
+
+    protected function add_ajax_attributes_to_links($links)
+    {
+        if (empty($links)) {
+            return $links;
+        }
+
+        $callback = function ($matches) {
+            $attributes = $matches[1];
+            $content = $matches[2];
+
+            if (!preg_match('/href=("|\')(.*?)\1/i', $attributes, $href_match)) {
+                return $matches[0];
+            }
+
+            $href = $href_match[2];
+            $page = $this->get_page_number_from_url($href);
+
+            $attributes = preg_replace('/\sdata-page=("|\').*?\1/i', '', $attributes);
+            $attributes = rtrim($attributes);
+            $attributes .= ' data-page="' . intval($page) . '"';
+
+            return '<a' . $attributes . '>' . $content . '</a>';
+        };
+
+        return preg_replace_callback('/<a([^>]*)>(.*?)<\/a>/i', $callback, $links);
+    }
+
+    protected function get_page_number_from_url($url)
+    {
+        if (empty($url)) {
+            return 1;
+        }
+
+        if (preg_match('/[?&]paged=(\d+)/', $url, $matches)) {
+            return intval($matches[1]);
+        }
+
+        if (preg_match('#/page/(\d+)/?#', $url, $matches)) {
+            return intval($matches[1]);
+        }
+
+        return 1;
+    }
 }

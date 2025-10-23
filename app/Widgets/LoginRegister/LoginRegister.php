@@ -1295,8 +1295,8 @@ class LoginRegister extends Widget_Base
                     $key = $user_login = 'null';
                     $options['err_msg'] = '';
 
-                    if (isset($_GET['afeb-key'])) $key = sanitize_text_field($_GET['afeb-key']);
-                    if (isset($_GET['afeb-login'])) $user_login = sanitize_text_field($_GET['afeb-login']);
+                    if (isset($_GET['afeb-key'])) $key = sanitize_text_field(wp_unslash($_GET['afeb-key']));
+                    if (isset($_GET['afeb-login'])) $user_login = sanitize_text_field(wp_unslash($_GET['afeb-login']));
 
                     $user = check_password_reset_key($key, $user_login);
                     if (is_wp_error($user)) {
@@ -1511,14 +1511,26 @@ class LoginRegister extends Widget_Base
     ?>
         <input type="hidden" name="page_id" value="<?php echo esc_attr($options['page_id']); ?>">
         <input type="hidden" name="widget_id" value="<?php echo esc_attr($options['widget_id']); ?>">
-        <?php $redirect_to_prev_page = !empty($_SERVER['HTTP_REFERER']) ? esc_url_raw($_SERVER['HTTP_REFERER']) : ''; ?>
+        <?php
+        $redirect_to_prev_page = '';
+        $raw_referer = wp_get_raw_referer();
+        if (empty($raw_referer) && isset($_SERVER['HTTP_REFERER'])) {
+            $raw_referer = wp_unslash($_SERVER['HTTP_REFERER']);
+        }
+        if (!empty($raw_referer)) {
+            $redirect_to_prev_page = sanitize_url($raw_referer);
+        }
+
+        $afeb_key = !empty($_GET['afeb-key']) ? sanitize_text_field(wp_unslash($_GET['afeb-key'])) : '';
+        $afeb_login = !empty($_GET['afeb-login']) ? sanitize_text_field(wp_unslash($_GET['afeb-login'])) : '';
+        ?>
         <input type="hidden" name="<?php echo esc_attr('afeb-redirect-to-prev-page'); ?>"
             value="<?php echo esc_attr($redirect_to_prev_page); ?>">
-        <?php if (!empty($_GET['afeb-key'])): ?>
-            <input type="hidden" name="afeb-key" value="<?php echo esc_attr($_GET['afeb-key']); ?>">
+        <?php if (!empty($afeb_key)): ?>
+            <input type="hidden" name="afeb-key" value="<?php echo esc_attr($afeb_key); ?>">
         <?php endif; ?>
-        <?php if (!empty($_GET['afeb-login'])): ?>
-            <input type="hidden" name="afeb-login" value="<?php echo esc_attr($_GET['afeb-login']); ?>">
+        <?php if (!empty($afeb_login)): ?>
+            <input type="hidden" name="afeb-login" value="<?php echo esc_attr($afeb_login); ?>">
         <?php endif; ?>
         <div class="afeb-lr-form-submit-box">
             <input type="submit" name="afeb-<?php echo esc_attr($options['frm_typ']); ?>-submit"

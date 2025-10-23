@@ -173,8 +173,10 @@ class Builder extends PostTypes
             'suppress_filters' => false,
         ]);
 
-        $id = isset($headers[0]->ID) ? $headers[0]->ID : '';
+        $id = $headers[0]->ID ?? '';
+
         $page_settings = get_post_meta($id, '_elementor_page_settings', true);
+        if (! is_array($page_settings)) $page_settings = [];
 
         if ($canvas && empty($page_settings['include_in_canvas_page'])) {
             return;
@@ -246,8 +248,10 @@ class Builder extends PostTypes
             'suppress_filters' => false,
         ]);
 
-        $id = isset($footers[0]->ID) ? $footers[0]->ID : '';
+        $id = $footers[0]->ID ?? '';
+
         $page_settings = get_post_meta($id, '_elementor_page_settings', true);
+        if (!is_array($page_settings)) $page_settings = [];
 
         if ($canvas && empty($page_settings['include_in_canvas_page'])) {
             return;
@@ -263,8 +267,6 @@ class Builder extends PostTypes
             if ($name != '') {
                 $templates[] = "footer-{$name}.php";
             }
-
-
 
             $templates[] = 'footer.php';
 
@@ -302,14 +304,13 @@ class Builder extends PostTypes
         ) {
             $document = Plugin::instance()->documents->get_doc_or_auto_save(get_the_ID());
             $document_settings = $document->get_settings_for_display();
-            $page_template = isset($document_settings['template_type']) ? $document_settings['template_type'] : 'default';
+            $page_template = $document_settings['template_type'] ?? 'default';
             $GLOBALS['afeb_document_type'] = $document_type;
 
             switch ($document_type) {
                 case 'archive':
                 case 'single':
-                    if (!trim($page_template) || (trim($page_template) &&
-                        ($page_template == 'default' || $page_template == 'elementor_header_footer'))) {
+                    if (!trim($page_template) || ($page_template == 'default' || $page_template == 'elementor_header_footer')) {
                         $template = AFEB_ABSPATH . '/html/admin/menus/builder/editor/header-footer/tpl.php';
                     } else {
                         $template = AFEB_ABSPATH . '/html/admin/menus/builder/editor/canvas/tpl.php';
@@ -320,8 +321,6 @@ class Builder extends PostTypes
                     $template = AFEB_ABSPATH . '/html/admin/menus/builder/editor/dynamic-loop-item/tpl.php';
                     break;
                 case 'footer':
-                    $template = AFEB_ABSPATH . '/html/admin/menus/builder/editor/canvas/tpl.php';
-                    break;
                 case 'header':
                     $template = AFEB_ABSPATH . '/html/admin/menus/builder/editor/canvas/tpl.php';
                     break;
@@ -343,7 +342,7 @@ class Builder extends PostTypes
 
             ]);
 
-            $id = isset($pages[0]->ID) ? $pages[0]->ID : '';
+            $id = $pages[0]->ID ?? '';
             $page_settings = get_post_meta($id, '_elementor_page_settings', true);
 
             if (is_int($id) && !empty($page_settings['enable_display_conditons'])) {
@@ -351,10 +350,9 @@ class Builder extends PostTypes
                 $this->post_id = $id;
 
                 $document_settings = get_post_meta($id, '_elementor_page_settings');
-                $page_template = isset($document_settings[0]['template_type']) ? $document_settings[0]['template_type'] : 'default';
+                $page_template = $document_settings[0]['template_type'] ?? 'default';
 
-                if (!trim($page_template) || (trim($page_template) &&
-                    ($page_template == 'default' || $page_template == 'elementor_header_footer'))) {
+                if (!trim($page_template) || ($page_template == 'default' || $page_template == 'elementor_header_footer')) {
                     $template = AFEB_ABSPATH . '/html/admin/menus/builder/editor/header-footer/tpl.php';
                 } else {
                     $template = AFEB_ABSPATH . '/html/admin/menus/builder/editor/canvas/tpl.php';
@@ -500,7 +498,7 @@ class Builder extends PostTypes
     {
         if ($post_type !== self::BUILDER_POST_TYPE) return;
 
-        $post_status = !empty($_GET['post_status']) ? esc_sql(sanitize_text_field($_GET['post_status'])) : '';
+        $post_status = !empty($_GET['post_status']) ? esc_sql(sanitize_text_field(wp_unslash($_GET['post_status']))) : '';
         $post_status_sql = (!trim($post_status) || $post_status == 'all') ?
             "`#__posts` . `post_status` != 'trash'" :
             "`#__posts` . `post_status` = '{$post_status}'";
@@ -518,7 +516,7 @@ class Builder extends PostTypes
         if (count($options) > 1) {
             $options = array_merge(['' => esc_html__('All types', 'addons-for-elementor-builder')], $options);
             $selected = !empty($_GET['afeb_template_type_filter']) ?
-                sanitize_text_field($_GET['afeb_template_type_filter']) : '';
+                sanitize_text_field(wp_unslash($_GET['afeb_template_type_filter'])) : '';
 
             Form::select_e([
                 'id' => 'afeb_template_type_filter',
@@ -536,7 +534,7 @@ class Builder extends PostTypes
                 $query->query_vars['meta_query'] = [
                     [
                         'key' => '_afeb_document_type',
-                        'value' => sanitize_text_field($_GET['afeb_template_type_filter']),
+                        'value' => sanitize_text_field(wp_unslash($_GET['afeb_template_type_filter'])),
                         'compare' => '=',
                     ],
                 ];

@@ -6,7 +6,6 @@ use AFEB\Assets;
 use AFEB\Controls\CHelper;
 use AFEB\Controls\Helper as New_Helper;
 use AFEB\Helper;
-use AFEB\Strs;
 use Elementor\Core\Kits\Documents\Tabs\Global_Typography;
 use Elementor\Widget_Base;
 
@@ -346,7 +345,10 @@ class Countdown extends Widget_Base
 <?php
         } else {
             echo wp_kses(
-                Helper::front_notice(Strs::msgs('use_pro'), 'error'),
+                Helper::front_notice(
+                    esc_html__('To use this feature, Please upgrade the plugin to the %s version', 'addons-for-elementor-builder'),
+                    'error'
+                ),
                 Helper::allowed_tags(['div'])
             );
         }

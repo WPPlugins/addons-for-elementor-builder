@@ -99,12 +99,14 @@ class Menus extends Base
     {
         global $submenu_file, $current_screen;
         if ($current_screen->id == 'toplevel_page_' . self::MENUS_SLUG) {
-            if (isset($_GET['tab']) && $_GET['tab'] == 'widgets') $submenu_file = 'admin.php?page=afeb&tab=widgets';
-            if (isset($_GET['tab']) && $_GET['tab'] == '3rdpt-widgets') $submenu_file = 'admin.php?page=afeb&tab=3rdpt-widgets';
-            if (isset($_GET['tab']) && $_GET['tab'] == 'extensions') $submenu_file = 'admin.php?page=afeb&tab=extensions';
-            if (isset($_GET['tab']) && $_GET['tab'] == 'templates-kit') $submenu_file = 'admin.php?page=afeb&tab=templates-kit';
-            if (isset($_GET['tab']) && $_GET['tab'] == 'settings') $submenu_file = 'admin.php?page=afeb&tab=settings';
-            if (isset($_GET['tab']) && $_GET['tab'] == 'go-pro') $submenu_file = 'admin.php?page=afeb&tab=go-pro';
+            $active_tab = isset($_GET['tab']) ? sanitize_key(wp_unslash($_GET['tab'])) : '';
+
+            if ($active_tab === 'widgets') $submenu_file = 'admin.php?page=afeb&tab=widgets';
+            if ($active_tab === '3rdpt-widgets') $submenu_file = 'admin.php?page=afeb&tab=3rdpt-widgets';
+            if ($active_tab === 'extensions') $submenu_file = 'admin.php?page=afeb&tab=extensions';
+            if ($active_tab === 'templates-kit') $submenu_file = 'admin.php?page=afeb&tab=templates-kit';
+            if ($active_tab === 'settings') $submenu_file = 'admin.php?page=afeb&tab=settings';
+            if ($active_tab === 'go-pro') $submenu_file = 'admin.php?page=afeb&tab=go-pro';
 
             $parent_file = self::MENUS_SLUG;
         }

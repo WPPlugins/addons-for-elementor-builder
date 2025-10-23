@@ -193,16 +193,6 @@ class Submissions extends PostTypes
         return $output;
     }
 
-    /**
-     * Filters the array of row action links
-     * 
-     * @since 1.4.0
-     * 
-     * @param string[] $actions
-     * @param WP_Post $post
-     * 
-     * @return array
-     */
     public function add_meta_boxes()
     {
         add_meta_box('form-fields', esc_html__('Submission', 'addons-for-elementor-builder'), function ($post) {
@@ -239,7 +229,7 @@ class Submissions extends PostTypes
         }
 
         // Nonce is not valid!
-        if (!wp_verify_nonce(sanitize_text_field($_POST['_afeb_submissions_nonce']), 'afeb_submissions_cpt')) {
+        if (!wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['_afeb_submissions_nonce'])), 'afeb_submissions_cpt')) {
             return;
         }
 
@@ -248,8 +238,11 @@ class Submissions extends PostTypes
             return;
         }
 
-        $form_fields = isset($_POST['afeb-form-fields']) ? $_POST['afeb-form-fields'] : [];
+        $form_fields = isset($_POST['afeb-form-fields']) ? wp_unslash($_POST['afeb-form-fields']) : [];
+        if (!is_array($form_fields)) $form_fields = [];
+
         $db_form_fields = get_post_meta($post_id, 'afeb_form_fields', true);
+        if (!is_array($db_form_fields)) $db_form_fields = [];
 
         foreach ($form_fields as $key => $value) {
             if (isset($db_form_fields[$key]['value'])) {

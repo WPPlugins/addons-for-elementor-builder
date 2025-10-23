@@ -55,8 +55,11 @@ $pro_widgets = new ProWidgets();
             <div class="afeb-box-section afeb-element-section">
                 <div class="afeb-box-header">
                     <?php
-                    $img_url = $this->assets_url('img/widgets/' . strtolower(str_replace('_', '-', $widget_key)) . '.svg');
-                    if (isset($widget['pro'])) $img_url = str_replace('addons-for-elementor-builder', 'addons-for-elementor-builder-pro', $img_url);
+                    $image_filename = isset($widget['image']) ? ltrim($widget['image'], '/') : '';
+                    $img_url = $image_filename ? $this->assets_url('img/widgets/' . $image_filename) : '';
+                    if ($img_url && isset($widget['pro'])) {
+                        $img_url = str_replace('addons-for-elementor-builder', 'addons-for-elementor-builder-pro', $img_url);
+                    }
                     ?>
                     <img class="afeb-element-search-img" src="<?php echo esc_url($img_url); ?>" alt="<?php echo (isset($widget['title']) && trim($widget['title'])) ? esc_attr(trim($widget['title'])) : ''; ?>">
                     <h2 class="afeb-element-search-text">

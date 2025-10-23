@@ -6,7 +6,6 @@ use AFEB\Assets;
 use AFEB\Controls\CHelper;
 use AFEB\Controls\Helper as New_Helper;
 use AFEB\Helper;
-use AFEB\Strs;
 use Elementor\Icons_Manager;
 use Elementor\Widget_Base;
 
@@ -123,7 +122,15 @@ class Offcanvas extends Widget_Base
     public function register_controls()
     {
         $this->CHelper->add_cnt_sctn($this, 'cs1', esc_html__('Offcanvas', 'addons-for-elementor-builder'), function ($obj) {
-            $this->CHelper->raw_html($obj, 'use_dsply_cndtn', Strs::msgs('tmplt_desc'), 'elementor-panel-alert elementor-panel-alert-info');
+            $this->CHelper->raw_html(
+                $obj,
+                'use_dsply_cndtn',
+                esc_html__(
+                    'Using this control, you can select a pre-built Elementor template to display in the off-canvas menu, or you can create your custom template using the Elementor template builder first and then select that template for this section',
+                    'addons-for-elementor-builder'
+                ),
+                'elementor-panel-alert elementor-panel-alert-info'
+            );
             $this->controls->dynamic_select('ofcnvs_slct_temp', [
                 'label' => esc_html__('Choose a template', 'addons-for-elementor-builder'),
                 'options' => 'get_posts_by_type',

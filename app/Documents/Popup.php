@@ -5,7 +5,6 @@ namespace AFEB\Documents;
 use AFEB\Assets;
 use AFEB\Controls\CHelper;
 use AFEB\Helper;
-use AFEB\Strs;
 use Elementor\Core\Base\Document;
 
 if (!defined('ABSPATH')) {
@@ -177,7 +176,16 @@ class Popup extends Document
          */
         $this->CHelper->add_set_sctn($this, 'sts2', esc_html__('Display Settings', 'addons-for-elementor-builder'), function ($obj) {
             $cndtn = ['ppup_opn_evnt!' => ''];
-            $this->CHelper->raw_html($obj, 'use_dsply_cndtn', Strs::msgs('use_dsply_cndtn'), 'elementor-panel-alert elementor-panel-alert-info', $cndtn);
+            $this->CHelper->raw_html(
+                $obj,
+                'use_dsply_cndtn',
+                esc_html__(
+                    'For more advanced settings, use the «Conditional Display» option in the Advanced tab',
+                    'addons-for-elementor-builder'
+                ),
+                'elementor-panel-alert elementor-panel-alert-info',
+                $cndtn
+            );
             $this->CHelper->slct($obj, 'ppup_opn_evnt', esc_html__('Open Event', 'addons-for-elementor-builder'), Helper::get_array([
                 '' => esc_html__('Not Selected', 'addons-for-elementor-builder'),
                 'load' => esc_html__('On Page Load', 'addons-for-elementor-builder'),

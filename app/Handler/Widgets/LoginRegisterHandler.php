@@ -4,11 +4,7 @@ namespace AFEB\Handler\Widgets;
 
 use AFEB\Handler;
 use AFEB\Widgets;
-
-if (!defined('ABSPATH'))
-{
-    exit;
-}
+use Exception;
 
 /**
  * "Vertex Addons for Elementor" LoginRegisterHandler Class
@@ -157,7 +153,7 @@ class LoginRegisterHandler extends Handler
 
         if (!empty($_POST['page_id']))
         {
-            $this->page_id = intval($_POST['page_id']);
+            $this->page_id = absint(wp_unslash($_POST['page_id']));
 
             if (in_array(get_post_status($this->page_id), ['future', 'draft', 'pending']))
                 $this->err_msg = esc_html__('Please publish the page first and then try again', 'addons-for-elementor-builder');
@@ -172,7 +168,7 @@ class LoginRegisterHandler extends Handler
         {
             if (!empty($_POST['widget_id']))
             {
-                $this->widget_id = sanitize_text_field($_POST['widget_id']);
+                $this->widget_id = sanitize_text_field(wp_unslash($_POST['widget_id']));
                 setcookie('afeb_' . $action . '_error_' . $this->widget_id, '', time() + 2);
             }
             else
@@ -200,10 +196,12 @@ class LoginRegisterHandler extends Handler
         {
             if (isset($_POST['afeb-lostpassword-username-email']))
             {
-                if (!is_email($_POST['afeb-lostpassword-username-email']) && get_user_by('login', sanitize_text_field($_POST['afeb-lostpassword-username-email'])) === false)
+                $lostpassword_identifier = sanitize_text_field(wp_unslash($_POST['afeb-lostpassword-username-email']));
+
+                if (!is_email($lostpassword_identifier) && get_user_by('login', $lostpassword_identifier) === false)
                     $this->err_msg = esc_html__('There is no user registered with that user name', 'addons-for-elementor-builder');
 
-                if (empty($this->err_msg) && is_email($_POST['afeb-lostpassword-username-email']) && !email_exists(sanitize_email($_POST['afeb-lostpassword-username-email'])))
+                if (empty($this->err_msg) && is_email($lostpassword_identifier) && !email_exists(sanitize_email($lostpassword_identifier)))
                     $this->err_msg = esc_html__('There is no user registered with that email address', 'addons-for-elementor-builder');
             }
         }
@@ -222,8 +220,8 @@ class LoginRegisterHandler extends Handler
 
         if (empty($this->err_msg) && !empty($this->settings['frm_sec_field']))
         {
-            $sec = !empty($_POST['afeb-sec-field']) ? md5(intval($_POST['afeb-sec-field'])) : false;
-            $sec_ans = !empty($_POST['afeb-sec-field-ans']) ? sanitize_text_field($_POST['afeb-sec-field-ans']) : false;
+            $sec = !empty($_POST['afeb-sec-field']) ? md5(absint(wp_unslash($_POST['afeb-sec-field']))) : false;
+            $sec_ans = !empty($_POST['afeb-sec-field-ans']) ? sanitize_text_field(wp_unslash($_POST['afeb-sec-field-ans'])) : false;
 
             if (!$sec || !$sec_ans || $sec !== $sec_ans)
                 $this->err_msg = !empty($this->settings['err_sec']) ? $this->settings['err_sec'] : esc_html__('Invalid security answer, Please try again', 'addons-for-elementor-builder');
@@ -234,9 +232,11 @@ class LoginRegisterHandler extends Handler
             if (!empty($this->widget_id))
                 setcookie('afeb_' . $action . '_error_' . $this->widget_id, esc_html($this->err_msg), time() + 2);
 
-            if (!empty($_SERVER['HTTP_REFERER']))
+            $referer = $this->get_referer_url();
+
+            if (!empty($referer))
             {
-                wp_safe_redirect(esc_url_raw($_SERVER['HTTP_REFERER']));
+                wp_safe_redirect($referer);
                 exit();
             }
         }
@@ -252,12 +252,12 @@ class LoginRegisterHandler extends Handler
         $this->check_common_errors('login');
         do_action('afeb/login_register/before_signon', $_POST, $this->settings, $this);
 
-        $user_login = !empty($_POST['afeb-login-username']) ? sanitize_text_field($_POST['afeb-login-username']) : '';
+        $user_login = !empty($_POST['afeb-login-username']) ? sanitize_text_field(wp_unslash($_POST['afeb-login-username'])) : '';
 
         if (is_email($user_login)) $user_login = sanitize_email($user_login);
 
-        $password = !empty($_POST['afeb-login-password']) ? sanitize_text_field($_POST['afeb-login-password']) : '';
-        $rememberme = !empty($_POST['lgn_itm_rm_chkd']) ? sanitize_text_field($_POST['lgn_itm_rm_chkd']) : '';
+        $password = !empty($_POST['afeb-login-password']) ? sanitize_text_field(wp_unslash($_POST['afeb-login-password'])) : '';
+        $rememberme = !empty($_POST['lgn_itm_rm_chkd']) ? sanitize_text_field(wp_unslash($_POST['lgn_itm_rm_chkd'])) : '';
 
         $login_info = [
             'user_login' => $user_login,
@@ -304,7 +304,7 @@ class LoginRegisterHandler extends Handler
             wp_set_current_user($user_data->ID, $user_login);
             $redirect_act = !empty($this->settings['rdrct_aftr_lgn_act_lbc']) ? sanitize_text_field($this->settings['rdrct_aftr_lgn_act_lbc']) : '';
             $redirect_custom_url = !empty($this->settings['rdrct_aftr_lgn_cstm_url']) ? sanitize_url($this->settings['rdrct_aftr_lgn_cstm_url']['url']) : '';
-            $redirect_to_prev_page_url = !empty($_POST['afeb-redirect-to-prev-page']) ? sanitize_text_field($_POST['afeb-redirect-to-prev-page']) : '';
+            $redirect_to_prev_page_url = !empty($_POST['afeb-redirect-to-prev-page']) ? sanitize_url(wp_unslash($_POST['afeb-redirect-to-prev-page'])) : '';
             $redirect_url = '';
 
             do_action('wp_login', $user_data->user_login, $user_data);
@@ -314,13 +314,15 @@ class LoginRegisterHandler extends Handler
             if ($redirect_act == 'previous_page') $redirect_url = $redirect_to_prev_page_url;
             if (!empty($redirect_url))
             {
-                wp_redirect(esc_url_raw($redirect_url));
+                wp_safe_redirect($redirect_url);
                 exit();
             }
         }
-        if (isset($_SERVER['HTTP_REFERER']))
+        $referer = $this->get_referer_url();
+
+        if (!empty($referer))
         {
-            wp_safe_redirect(esc_url_raw($_SERVER['HTTP_REFERER']));
+            wp_safe_redirect($referer);
             exit();
         }
     }
@@ -371,7 +373,9 @@ class LoginRegisterHandler extends Handler
                 'value' => '',
             ],
         ];
+
         $loop_break = false;
+        $url = null;
 
         if (is_array($register_repeater) && count($register_repeater))
         {
@@ -434,7 +438,7 @@ class LoginRegisterHandler extends Handler
                                 if (!empty($register_repeater_item['reg_itm_max_lnt']))
                                     $register_info['email']['maxlength'] = intval($register_repeater_item['reg_itm_max_lnt']);
 
-                                $register_info['email']['value'] = sanitize_email($_POST['afeb-register-email']);
+                                $register_info['email']['value'] = sanitize_email(wp_unslash($_POST['afeb-register-email']));
                                 if (!is_email($register_info['email']['value']))
                                 {
                                     $this->err_msg = !empty($this->settings['err_eml']) ? $this->settings['err_eml'] : esc_html__('Please enter a valid email', 'addons-for-elementor-builder');
@@ -467,9 +471,12 @@ class LoginRegisterHandler extends Handler
                         case 'confirmemail':
                             if (!empty($_POST['afeb-register-confirmemail']))
                             {
-                                if (!empty($_POST['afeb-register-email']))
+                                $confirm_email = sanitize_email(wp_unslash($_POST['afeb-register-confirmemail']));
+                                $primary_email = !empty($_POST['afeb-register-email']) ? sanitize_email(wp_unslash($_POST['afeb-register-email'])) : '';
+
+                                if (!empty($primary_email))
                                 {
-                                    if ($_POST['afeb-register-email'] != $_POST['afeb-register-confirmemail'])
+                                    if ($primary_email !== $confirm_email)
                                     {
                                         $this->err_msg = !empty($this->settings['err_eml_cfrm_did_mtch']) ? $this->settings['err_eml_cfrm_did_mtch'] : esc_html__('The confirmed email did not match', 'addons-for-elementor-builder');
                                         $loop_break = true;
@@ -496,7 +503,7 @@ class LoginRegisterHandler extends Handler
                                 if (!empty($register_repeater_item['reg_itm_max_lnt']))
                                     $register_info['password']['maxlength'] = intval($register_repeater_item['reg_itm_max_lnt']);
 
-                                $register_info['password']['value'] = sanitize_text_field($_POST['afeb-register-password']);
+                                $register_info['password']['value'] = sanitize_text_field(wp_unslash($_POST['afeb-register-password']));
                                 if ($register_info['password']['minlength'] !== null && mb_strlen($register_info['password']['value']) < $register_info['password']['minlength'])
                                 {
                                     /* translators: %s is replaced with "The minimum length of the password" */
@@ -527,9 +534,12 @@ class LoginRegisterHandler extends Handler
                         case 'confirmpassword':
                             if (!empty($_POST['afeb-register-confirmpassword']))
                             {
-                                if (!empty($_POST['afeb-register-password']))
+                                $confirm_password = sanitize_text_field(wp_unslash($_POST['afeb-register-confirmpassword']));
+                                $primary_password = !empty($_POST['afeb-register-password']) ? sanitize_text_field(wp_unslash($_POST['afeb-register-password'])) : '';
+
+                                if (!empty($primary_password))
                                 {
-                                    if ($_POST['afeb-register-password'] != $_POST['afeb-register-confirmpassword'])
+                                    if ($primary_password !== $confirm_password)
                                     {
                                         $this->err_msg = !empty($this->settings['err_conf_pass']) ? $this->settings['err_conf_pass'] : esc_html__('The confirmed password did not match', 'addons-for-elementor-builder');
                                         $loop_break = true;
@@ -550,7 +560,7 @@ class LoginRegisterHandler extends Handler
                         case 'firstname':
                         case 'lastname':
                         case 'website':
-                            if (!empty($_POST["afeb-register-{$fields}"]))
+                            if (!empty($_POST["afeb-register-$fields"]))
                             {
                                 if (!empty($register_repeater_item['reg_itm_min_lnt']))
                                     $register_info["$fields"]['minlength'] = intval($register_repeater_item['reg_itm_min_lnt']);
@@ -558,7 +568,8 @@ class LoginRegisterHandler extends Handler
                                 if (!empty($register_repeater_item['reg_itm_max_lnt']))
                                     $register_info["$fields"]['maxlength'] = intval($register_repeater_item['reg_itm_max_lnt']);
 
-                                $register_info["$fields"]['value'] = $fields == 'website' ? sanitize_url($_POST["afeb-register-$fields"]) : sanitize_text_field($_POST["afeb-register-$fields"]);
+                                $raw_value = wp_unslash($_POST["afeb-register-$fields"]);
+                                $register_info["$fields"]['value'] = $fields == 'website' ? sanitize_url($raw_value) : sanitize_text_field($raw_value);
                                 if ($register_info["$fields"]['minlength'] !== null && mb_strlen($register_info["$fields"]['value']) < $register_info["$fields"]['minlength'])
                                 {
                                     /* translators: %1$s is replaced with "Field Name" And %2$s replaced with "The minimum length of the additional fields" */
@@ -581,13 +592,15 @@ class LoginRegisterHandler extends Handler
                             break;
                     }
 
-                    $protocol = is_ssl() ? "https://" : "http://";
-                    $url = $protocol . $_SERVER['HTTP_HOST'] . $_SERVER['REQUEST_URI'];
+                    $protocol = is_ssl() ? 'https://' : 'http://';
+                    $host = isset($_SERVER['HTTP_HOST']) ? sanitize_text_field(wp_unslash($_SERVER['HTTP_HOST'])) : '';
+                    $request_uri = isset($_SERVER['REQUEST_URI']) ? sanitize_text_field(wp_unslash($_SERVER['REQUEST_URI'])) : '';
+                    $url = sanitize_url($protocol . $host . $request_uri);
 
-                    if (!empty($this->err_msg))
+                    if (!empty($this->err_msg) && !empty($url))
                     {
                         setcookie('afeb_register_error_' . $this->widget_id, esc_html($this->err_msg), time() + 2);
-                        wp_safe_redirect(esc_url_raw($url));
+                        wp_safe_redirect($url);
                         exit();
                     }
                 }
@@ -610,11 +623,11 @@ class LoginRegisterHandler extends Handler
 
             do_action('afeb/login_register/after_insert_user', $user_id, $user_data);
 
-            if (is_wp_error($user_id))
+            if (is_wp_error($user_id) && !empty($url))
             {
                 $this->err_msg = !empty($this->settings['err_unkn']) ? $this->settings['err_unkn'] : esc_html__('Sorry, something went wrong!, User could not be registered', 'addons-for-elementor-builder');
                 setcookie('afeb_register_error_' . $this->widget_id, esc_html($this->err_msg), time() + 2);
-                wp_safe_redirect(esc_url_raw($url));
+                wp_safe_redirect($url);
                 exit();
             }
             else
@@ -719,8 +732,8 @@ class LoginRegisterHandler extends Handler
                     wp_new_user_notification($user_id, null, $notify);
 
                 $after_register_actions = !empty($this->settings['aftr_reg_act_lbc']) ? $this->settings['aftr_reg_act_lbc'] : '';
-                $redirect_custom_url = !empty($this->settings['rdrct_aftr_reg_cstm_url']) ? $this->settings['rdrct_aftr_reg_cstm_url']['url'] : '';
-                if ($after_register_actions == 'auto_login' && !is_user_logged_in())
+                $redirect_custom_url = !empty($this->settings['rdrct_aftr_reg_cstm_url']) ? sanitize_url($this->settings['rdrct_aftr_reg_cstm_url']['url']) : '';
+                if ($after_register_actions == 'auto_login' && !is_user_logged_in() && !empty($url))
                 {
                     wp_signon([
                         'user_login' => $user_data['user_login'],
@@ -728,13 +741,13 @@ class LoginRegisterHandler extends Handler
                         'remember' => true,
                     ]);
 
-                    wp_safe_redirect(esc_url_raw($url));
+                    wp_safe_redirect($url);
                     exit();
                 }
 
                 if ($after_register_actions == 'redirect' && !empty($redirect_custom_url))
                 {
-                    wp_safe_redirect(esc_url_raw($redirect_custom_url));
+                    wp_safe_redirect($redirect_custom_url);
                     exit();
                 }
 
@@ -744,9 +757,11 @@ class LoginRegisterHandler extends Handler
                 setcookie('afeb_register_success_' . $this->widget_id, esc_html($this->sucs_msg), time() + 2);
             }
         }
-        if (isset($_SERVER['HTTP_REFERER']))
+        $referer = $this->get_referer_url();
+
+        if (!empty($referer))
         {
-            wp_safe_redirect(esc_url_raw($_SERVER['HTTP_REFERER']));
+            wp_safe_redirect($referer);
             exit();
         }
     }
@@ -761,7 +776,7 @@ class LoginRegisterHandler extends Handler
         $this->check_common_errors('lostpassword');
 
         do_action('afeb/login_register/before_lostpassword_email');
-        $username_email = !empty($_POST['afeb-lostpassword-username-email']) ? sanitize_text_field($_POST['afeb-lostpassword-username-email']) : '';
+        $username_email = !empty($_POST['afeb-lostpassword-username-email']) ? sanitize_text_field(wp_unslash($_POST['afeb-lostpassword-username-email'])) : '';
 
         if (is_email($username_email))
         {
@@ -785,8 +800,9 @@ class LoginRegisterHandler extends Handler
             if (isset($this->settings['lp_eml_cnt_typ']))
                 $this->lp_email_options['headers'] = 'Content-Type: text/' . wp_kses_post($this->settings['lp_eml_cnt_typ']) . '; charset=UTF-8' . "\r\n";
 
-            if (isset($_SERVER['HTTP_REFERER']))
-                $this->lp_email_options['http_referer'] = esc_url_raw(strtok($_SERVER['HTTP_REFERER'], '?'));
+            $referer = $this->get_referer_url();
+            if (!empty($referer))
+                $this->lp_email_options['http_referer'] = strtok($referer, '?');
 
             $this->lp_email_options['page_id'] = $this->page_id;
             $this->lp_email_options['widget_id'] = $this->widget_id;
@@ -806,21 +822,23 @@ class LoginRegisterHandler extends Handler
             setcookie('afeb_lostpassword_success_' . $this->widget_id, esc_html($this->sucs_msg), time() + 2);
 
             $redirect_act = !empty($this->settings['rdrct_aftr_lp_act_lbc']) ? $this->settings['rdrct_aftr_lp_act_lbc'] : '';
-            $redirect_custom_url = !empty($this->settings['rdrct_aftr_lp_cstm_url']) ? $this->settings['rdrct_aftr_lp_cstm_url']['url'] : '';
-            $redirect_to_prev_page_url = !empty($_POST['afeb-redirect-to-prev-page']) ? sanitize_text_field($_POST['afeb-redirect-to-prev-page']) : '';
+            $redirect_custom_url = !empty($this->settings['rdrct_aftr_lp_cstm_url']) ? sanitize_url($this->settings['rdrct_aftr_lp_cstm_url']['url']) : '';
+            $redirect_to_prev_page_url = !empty($_POST['afeb-redirect-to-prev-page']) ? sanitize_url(wp_unslash($_POST['afeb-redirect-to-prev-page'])) : '';
             $redirect_url = '';
 
             if ($redirect_act == 'custom_url') $redirect_url = $redirect_custom_url;
             if ($redirect_act == 'previous_page') $redirect_url = $redirect_to_prev_page_url;
             if (!empty($redirect_url))
             {
-                wp_redirect(esc_url_raw($redirect_url));
+                wp_safe_redirect($redirect_url);
                 exit();
             }
         }
-        if (isset($_SERVER['HTTP_REFERER']))
+        $referer = $this->get_referer_url();
+
+        if (!empty($referer))
         {
-            wp_safe_redirect(esc_url_raw($_SERVER['HTTP_REFERER']));
+            wp_safe_redirect($referer);
             exit();
         }
     }
@@ -835,8 +853,8 @@ class LoginRegisterHandler extends Handler
         $this->check_common_errors('resetpassword');
 
         do_action('afeb/login_register/before_resetpassword');
-        $new_password = sanitize_text_field($_POST['afeb-resetpassword-new-password']);
-        $confirm_new_password = !empty($_POST['afeb-resetpassword-confirm-new-password']) ? sanitize_text_field($_POST['afeb-resetpassword-confirm-new-password']) : '';
+        $new_password = sanitize_text_field(wp_unslash($_POST['afeb-resetpassword-new-password']));
+        $confirm_new_password = !empty($_POST['afeb-resetpassword-confirm-new-password']) ? sanitize_text_field(wp_unslash($_POST['afeb-resetpassword-confirm-new-password'])) : '';
         $limit_fields_length = false;
 
         if (!empty($this->settings['crp_np_itm_'])) $limit_fields_length = intval($this->settings['crp_np_itm_lnt']);
@@ -853,8 +871,8 @@ class LoginRegisterHandler extends Handler
         }
         else
         {
-            $key = sanitize_text_field($_POST['afeb-key']);
-            $user_login = sanitize_text_field($_POST['afeb-login']);
+            $key = sanitize_text_field(wp_unslash($_POST['afeb-key']));
+            $user_login = sanitize_text_field(wp_unslash($_POST['afeb-login']));
 
             $user = check_password_reset_key($key, $user_login);
             if (is_wp_error($user))
@@ -883,7 +901,7 @@ class LoginRegisterHandler extends Handler
                     $this->sucs_msg = !empty($this->settings['sucs_msg_crp']) ? $this->settings['sucs_msg_crp'] : esc_html__('Password changed successfully, Now you can login to the site', 'addons-for-elementor-builder');
                     setcookie('afeb_resetpassword_success_' . $this->widget_id, esc_html($this->sucs_msg), time() + 2);
                 }
-                catch (\Exception $e)
+                catch (Exception $e)
                 {
                     unset($e);
                     $this->err_msg = !empty($this->settings['err_unkn']) ? $this->settings['err_unkn'] : esc_html__('Sorry, something went wrong!', 'addons-for-elementor-builder');
@@ -891,9 +909,11 @@ class LoginRegisterHandler extends Handler
                 }
             }
         }
-        if (isset($_SERVER['HTTP_REFERER']))
+        $referer = $this->get_referer_url();
+
+        if (!empty($referer))
         {
-            wp_safe_redirect(esc_url_raw($_SERVER['HTTP_REFERER']));
+            wp_safe_redirect($referer);
             exit();
         }
     }
@@ -993,14 +1013,23 @@ class LoginRegisterHandler extends Handler
      */
     public function redirect_to_reset_password_page()
     {
-        if (empty($_GET['afeb-rp'])) return;
+        $settings = get_option('afeb-settings', []);
 
-        $this->page_id = isset($_GET['page_id']) ? intval($_GET['page_id']) : 0;
-        $page_url = get_permalink($this->page_id);
-        $key = $user_login = 'null';
+        // get custom lost password page from settings
+        $lost_pass_page = !empty($settings['widgets']['login_register']['default_lostpass_page'])
+            ? intval($settings['widgets']['login_register']['default_lostpass_page'])
+            : 0;
 
-        if (isset($_GET['key'])) $key = sanitize_text_field($_GET['key']);
-        if (isset($_GET['login'])) $user_login = sanitize_text_field($_GET['login']);
+        $key = isset($_GET['key']) ? sanitize_text_field(wp_unslash($_GET['key'])) : '';
+        $user_login = isset($_GET['login']) ? sanitize_text_field(wp_unslash($_GET['login'])) : '';
+
+        // If no custom page is set and no explicit redirect flag is present, bail out
+        if (empty($_GET['afeb-rp']) && ($lost_pass_page <= 0 || empty($key) || empty($user_login))) return;
+
+        $this->page_id = isset($_GET['page_id']) ? absint(wp_unslash($_GET['page_id'])) : 0;
+        $page_url = ($lost_pass_page > 0)
+            ? get_permalink($lost_pass_page)
+            : get_permalink($this->page_id);
 
         wp_redirect(add_query_arg(
             [
@@ -1032,7 +1061,7 @@ class LoginRegisterHandler extends Handler
             $login = add_query_arg('afeb-login', 'yes', $login);
             $login_url = !empty($redirect) ?
                 add_query_arg('redirect_to', $redirect, $login) : $login;
-        };
+        }
 
         return $login_url;
     }
@@ -1113,24 +1142,24 @@ class LoginRegisterHandler extends Handler
         {
             if ($register !== false)
             {
-                $register = add_query_arg('afeb-register', 'yes', $register);
-                wp_redirect(esc_url_raw($register));
+                $register = sanitize_url(add_query_arg('afeb-register', 'yes', $register));
+                if (!empty($register)) wp_safe_redirect($register);
             }
         }
         else if ($action == 'lostpassword')
         {
             if ($lost_pass !== false)
             {
-                $lost_pass = add_query_arg('afeb-lostpassword', 'yes', $lost_pass);
-                wp_redirect(esc_url_raw($lost_pass));
-            };
+                $lost_pass = sanitize_url(add_query_arg('afeb-lostpassword', 'yes', $lost_pass));
+                if (!empty($lost_pass)) wp_safe_redirect($lost_pass);
+            }
         }
         else
         {
             if ($login !== false)
             {
-                $login = add_query_arg('afeb-login', 'yes', $login);
-                wp_redirect(esc_url_raw($login));
+                $login = sanitize_url(add_query_arg('afeb-login', 'yes', $login));
+                if (!empty($login)) wp_safe_redirect($login);
             }
         }
     }
@@ -1156,7 +1185,8 @@ class LoginRegisterHandler extends Handler
     public function replace_placeholders($options = [], $message = '')
     {
         $reset_link_text = !empty($options['reset_link_text']) ? $options['reset_link_text'] : esc_html__('Click here to reset your password', 'addons-for-elementor-builder');
-        $password_reset_link = !empty($options['password_reset_link']) ? '<a href="' . esc_url_raw($options['password_reset_link']) . '">' . esc_html($reset_link_text) . '</a>' : '';
+        $password_reset_url = !empty($options['password_reset_link']) ? sanitize_url($options['password_reset_link']) : '';
+        $password_reset_link = !empty($password_reset_url) ? '<a href="' . esc_url($password_reset_url) . '">' . esc_html($reset_link_text) . '</a>' : '';
         $username = !empty($options['username']) ? $options['username'] : '';
         $email = !empty($options['email']) ? $options['email'] : '';
         $password = !empty($options['password']) ? $options['password'] : '';
@@ -1184,10 +1214,24 @@ class LoginRegisterHandler extends Handler
             $firstname,
             $lastname,
             $website,
-            esc_url_raw($this->wp_login_url()),
+            esc_url($this->wp_login_url()),
             get_option('blogname'),
         ];
 
         return preg_replace($placeholders, $replacement, $message);
+    }
+
+    private function get_referer_url(): string
+    {
+        $referer = wp_get_raw_referer();
+
+        if (empty($referer) && isset($_SERVER['HTTP_REFERER']))
+        {
+            $referer = wp_unslash($_SERVER['HTTP_REFERER']);
+        }
+
+        $referer = !empty($referer) ? sanitize_url($referer) : '';
+
+        return $referer ?: '';
     }
 }

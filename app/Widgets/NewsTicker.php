@@ -5,7 +5,6 @@ namespace AFEB\Widgets;
 use AFEB\Assets;
 use AFEB\Controls\CHelper;
 use AFEB\Helper;
-use AFEB\Strs;
 use Elementor\Widget_Base;
 use WP_Query;
 
@@ -406,7 +405,7 @@ class NewsTicker extends Widget_Base
         $is_content = $this->get_all_items($query->posts, $settings);
 
         if ($is_content === false) {
-            $msg = Strs::msgs('no_itm');
+            $msg = esc_html__('Unfortunately, there is no item to display', 'addons-for-elementor-builder');
             echo wp_kses(Helper::front_notice($msg, 'error'), Helper::allowed_tags(['div']));
             return;
         }

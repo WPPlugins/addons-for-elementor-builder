@@ -2,13 +2,16 @@
 
 namespace AFEB;
 
-if (!defined('ABSPATH')) {
+use Elementor\Plugin;
+
+if (!defined('ABSPATH'))
+{
     exit;
 }
 
 /**
  * "Vertex Addons for Elementor" Assets Class
- * 
+ *
  * @class Assets
  * @version 1.0.0
  */
@@ -16,7 +19,7 @@ class Assets extends Base
 {
     /**
      * Initialize "Vertex Addons for Elementor" Assets
-     * 
+     *
      * @since 1.0.0
      */
     public function init()
@@ -26,32 +29,110 @@ class Assets extends Base
 
     /**
      * Assets Class Actions
-     * 
+     *
      * @since 1.0.0
      */
     public function actions()
     {
-        if (is_admin()) {
-            add_action('admin_enqueue_scripts', function () {
+        if (class_exists('WooCommerce'))
+        {
+            add_action('wp_enqueue_scripts', function ()
+            {
+                wp_enqueue_script('wc-add-to-cart');
+
+                $this->woo_product_image_style();
+                $this->woo_product_image_script();
+                $this->product_image();
+                $this->add_to_cart();
+                $this->woo_product_tags_style();
+            });
+        }
+
+        if (is_admin())
+        {
+            add_action('admin_enqueue_scripts', function ()
+            {
                 $this->common_style();
                 $this->backend_style();
                 $this->elementor_element_manager_styles();
                 $this->backend_script();
             });
-        } else {
-            add_action('wp_enqueue_scripts', function () {
+        }
+        else
+        {
+            add_action('wp_enqueue_scripts', function ()
+            {
                 $this->common_style();
                 $this->fontawesome_style();
             });
         }
 
+        add_action('wp_enqueue_scripts', [$this, 'woo_add_to_cart_script']);
         add_action('elementor/editor/after_enqueue_styles', [$this, 'elementor_editor_styles']);
         add_action('elementor/editor/after_enqueue_scripts', [$this, 'editor_script']);
     }
 
     /**
+     * Script enqueue for iProduct image widget
+     *
+     * @since 1.0.0
+     */
+    public function product_image()
+    {
+        // CSS
+        wp_enqueue_style(
+            'afeb-woo-product-image',
+            $this->assets_url('css/widgets/afeb-woo-product-image.css'),
+            [],
+            AFEB_VERSION,
+            time()
+        );
+
+        // Swiper (rollback to afterInit-supporting version)
+        wp_enqueue_style(
+            'afeb-swiper',
+            'https://unpkg.com/swiper@7.4.1/swiper-bundle.min.css',
+            [],
+            '7.4.1'
+        );
+
+        wp_enqueue_script(
+            'afeb-swiper',
+            'https://unpkg.com/swiper@7.4.1/swiper-bundle.min.js',
+            [],
+            '7.4.1',
+            false
+        );
+
+        // Lightbox
+        wp_enqueue_style(
+            'afeb-lightbox',
+            'https://cdnjs.cloudflare.com/ajax/libs/glightbox/3.2.0/css/glightbox.min.css',
+            [],
+            '3.2.0'
+        );
+
+        wp_enqueue_script(
+            'afeb-lightbox',
+            'https://cdnjs.cloudflare.com/ajax/libs/glightbox/3.2.0/js/glightbox.min.js',
+            [],
+            '3.2.0',
+            true
+        );
+
+        // Widget JS
+        wp_enqueue_script(
+            'afeb-woo-product-images',
+            $this->assets_url('js/afeb-woo-product-images.js'),
+            ['jquery', 'afeb-swiper', 'afeb-lightbox'],
+            AFEB_VERSION,
+            true
+        );
+    }
+
+    /**
      * Styles of Backend
-     * 
+     *
      * @since 1.0.0
      */
     public function backend_style()
@@ -62,21 +143,100 @@ class Assets extends Base
     }
 
     /**
+     * Style for Woo Product Image widget
+     */
+    public function woo_product_image_style()
+    {
+        $handle = 'afeb-woo-product-image';
+        wp_register_style(
+            $handle,
+            $this->assets_url('css/widgets/afeb-woo-product-image.css'),
+            [],
+            AFEB_VERSION
+        );
+    }
+
+    /**
+     * Script for Woo Product Image widget
+     */
+    public function woo_product_image_script()
+    {
+        $handle = 'afeb-woo-product-images';
+        wp_register_script(
+            $handle,
+            $this->assets_url('js/afeb-woo-product-images.js'),
+            ['jquery'],
+            AFEB_VERSION,
+            true
+        );
+    }
+
+    public function woo_product_tags_style()
+    {
+        $handle = 'afeb-woo-product-tags-style';
+        wp_register_style(
+            $handle,
+            $this->assets_url('css/widgets/woo-product-tags.css'), [],
+            AFEB_VERSION
+        );
+        wp_enqueue_style($handle);
+    }
+
+    /**
      * Scripts of Backend
-     * 
+     *
      * @since 1.0.0
      */
     public function backend_script()
     {
         $handle = 'afeb-backend-script';
-        wp_register_script($handle, $this->assets_url('js/backend.min.js'), ['jquery'], AFEB_VERSION, [], true);
+        wp_register_script($handle, $this->assets_url('js/backend.min.js'), ['jquery'], AFEB_VERSION, true);
         $this->localize_script($handle);
         wp_enqueue_script($handle);
     }
 
     /**
+     *  enqueue assets for add to cart
+     *
+     * @since 1.0.0
+     *
+     */
+
+    public function add_to_cart()
+    {
+        wp_enqueue_script(
+            'afeb-woo-atc-redirect',
+            $this->assets_url('js/afeb-woo-atc-redirect.js'),
+            ['jquery', 'wc-add-to-cart'],
+            AFEB_VERSION,
+            true
+        );
+        // Localize redirect URLs from WooCommerce
+        wp_localize_script('afeb-woo-atc-redirect', 'afeb_atc_params', [
+            'cart_url' => function_exists('wc_get_cart_url') ? wc_get_cart_url() : '',
+            'checkout_url' => function_exists('wc_get_checkout_url') ? wc_get_checkout_url() : '',
+        ]);
+
+        add_action('elementor/frontend/after_register_styles', function ()
+        {
+            wp_register_style(
+                'afeb-woo-add-to-cart',
+                $this->assets_url(
+                    'css/widgets/afeb-woo-add-to-cart.css'),
+                [],
+                AFEB_VERSION
+            );
+        });
+
+        add_action('wp_enqueue_scripts', function ()
+        {
+            wp_enqueue_style('afeb-woo-add-to-cart');
+        }, 99);
+    }
+
+    /**
      * Style of WordPress Color Picker Module
-     * 
+     *
      * @since 1.3.0
      */
     public function wp_color_picker_style()
@@ -86,7 +246,7 @@ class Assets extends Base
 
     /**
      * Script of WordPress Color Picker Module
-     * 
+     *
      * @since 1.3.0
      */
     public function wp_color_picker_script()
@@ -96,7 +256,7 @@ class Assets extends Base
 
     /**
      * Style of CommentsForm widget
-     * 
+     *
      * @since 1.3.0
      */
     public function comments_form_style()
@@ -108,7 +268,7 @@ class Assets extends Base
 
     /**
      * Common style for Frontend and Backend
-     * 
+     *
      * @since 1.0.0
      */
     public function common_style()
@@ -120,7 +280,7 @@ class Assets extends Base
 
     /**
      * Style of CreativeButton widget
-     * 
+     *
      * @since 1.5.0
      */
     public function creative_button_style()
@@ -132,7 +292,7 @@ class Assets extends Base
 
     /**
      * Normalize style for Backend
-     * 
+     *
      * @since 1.0.0
      */
     public function normalize_style()
@@ -144,7 +304,7 @@ class Assets extends Base
 
     /**
      * Style of FlipBox widget
-     * 
+     *
      * @since 1.5.0
      */
     public function flip_box_style()
@@ -156,7 +316,7 @@ class Assets extends Base
 
     /**
      * Style of Fontawesome package
-     * 
+     *
      * @since 1.0.0
      */
     public function fontawesome_style()
@@ -168,7 +328,7 @@ class Assets extends Base
 
     /**
      * Style of Form Builder widget
-     * 
+     *
      * @since 1.4.0
      */
     public function form_builder_style()
@@ -178,17 +338,17 @@ class Assets extends Base
 
     /**
      * Script of Form Builder widget
-     * 
+     *
      * @since 1.4.0
      */
     public function form_builder_script()
     {
-        wp_register_script('afeb-form-builder-script', $this->assets_url('js/form-builder.min.js'), ['jquery'], AFEB_VERSION, [], true);
+        wp_register_script('afeb-form-builder-script', $this->assets_url('js/form-builder.min.js'), ['jquery'], AFEB_VERSION, true);
     }
 
     /**
      * Elementor editor style
-     * 
+     *
      * @since 1.0.0
      */
     public function elementor_editor_styles()
@@ -202,7 +362,7 @@ class Assets extends Base
 
     /**
      * Elementor widget manager page style
-     * 
+     *
      * @since 1.0.0
      */
     public function elementor_element_manager_styles()
@@ -216,7 +376,7 @@ class Assets extends Base
 
     /**
      * Component script for Backend
-     * 
+     *
      * @since 1.0.0
      */
     public function component_script()
@@ -226,13 +386,13 @@ class Assets extends Base
             'jquery',
             'jquery-ui-accordion',
             'jquery-ui-dialog',
-        ], AFEB_VERSION, [], true);
+        ], AFEB_VERSION, true);
         wp_enqueue_script($handle);
     }
 
     /**
      * Style of Accordion widget
-     * 
+     *
      * @since 1.0.0
      */
     public function accordion_style()
@@ -244,19 +404,19 @@ class Assets extends Base
 
     /**
      * Script of Accordion widget
-     * 
+     *
      * @since 1.0.0
      */
     public function accordion_script()
     {
         $handle = 'afeb-accordion-script';
-        wp_register_script($handle, $this->assets_url('js/accordion.min.js'), ['jquery'], AFEB_VERSION, [], true);
+        wp_register_script($handle, $this->assets_url('js/accordion.min.js'), ['jquery'], AFEB_VERSION, true);
         wp_enqueue_script($handle);
     }
 
     /**
      * Style of Alert Box widget
-     * 
+     *
      * @since 1.0.0
      */
     public function alert_box_style()
@@ -268,19 +428,19 @@ class Assets extends Base
 
     /**
      * Script of Ripple Effects package
-     * 
+     *
      * @since 1.5.0
      */
     public function ripple_effects_pkg_script()
     {
         $handle = 'afeb-ripple-effects-pkg-script';
-        wp_register_script($handle, $this->assets_url('packages/ripple/ripple.min.js'), ['jquery'], AFEB_VERSION, [], true);
+        wp_register_script($handle, $this->assets_url('packages/ripple/ripple.min.js'), ['jquery'], AFEB_VERSION, true);
         wp_enqueue_script($handle);
     }
 
     /**
      * Style of Ripple Effects extension
-     * 
+     *
      * @since 1.5.0
      */
     public function ripple_effects_style()
@@ -292,19 +452,19 @@ class Assets extends Base
 
     /**
      * Script of Ripple Effects extension
-     * 
+     *
      * @since 1.5.0
      */
     public function ripple_effects_script()
     {
         $handle = 'afeb-ripple-effects-script';
-        wp_register_script($handle, $this->assets_url('js/ripple-effects.min.js'), ['jquery'], AFEB_VERSION, [], true);
+        wp_register_script($handle, $this->assets_url('js/ripple-effects.min.js'), ['jquery'], AFEB_VERSION, true);
         wp_enqueue_script($handle);
     }
 
     /**
      * RTL Style of Alert Box widget
-     * 
+     *
      * @since 1.0.0
      */
     public function rtl_alert_box_style()
@@ -316,7 +476,7 @@ class Assets extends Base
 
     /**
      * Script of Alert Box widget
-     * 
+     *
      * @since 1.0.0
      */
     public function alert_box_script()
@@ -328,7 +488,7 @@ class Assets extends Base
 
     /**
      * Style of Author Box widget
-     * 
+     *
      * @since 1.0.0
      */
     public function author_box_style()
@@ -340,7 +500,7 @@ class Assets extends Base
 
     /**
      * Style of Breadcrumb widget
-     * 
+     *
      * @since 1.0.0
      */
     public function breadcrumb_style()
@@ -352,7 +512,7 @@ class Assets extends Base
 
     /**
      * JS file for custom CSS JS
-     * 
+     *
      * @since 1.5.0
      */
     public function custom_css_js()
@@ -364,7 +524,7 @@ class Assets extends Base
 
     /**
      * Style sheet for custom header CSS
-     * 
+     *
      * @since 1.0.4
      */
     public function custom_header_style()
@@ -376,7 +536,7 @@ class Assets extends Base
 
     /**
      * JS file for custom header JS
-     * 
+     *
      * @since 1.0.4
      */
     public function custom_header_script()
@@ -388,7 +548,7 @@ class Assets extends Base
 
     /**
      * Style sheet for custom footer CSS
-     * 
+     *
      * @since 1.0.4
      */
     public function custom_footer_style()
@@ -400,7 +560,7 @@ class Assets extends Base
 
     /**
      * JS file for custom footer JS
-     * 
+     *
      * @since 1.0.4
      */
     public function custom_footer_script()
@@ -412,7 +572,7 @@ class Assets extends Base
 
     /**
      * Style of Countdown widget
-     * 
+     *
      * @since 1.0.0
      */
     public function countdown_style()
@@ -424,19 +584,19 @@ class Assets extends Base
 
     /**
      * Script of Countdown widget
-     * 
+     *
      * @since 1.0.0
      */
     public function countdown_script()
     {
         $handle = 'afeb-countdown-script';
-        wp_register_script($handle, $this->assets_url('js/countdown.min.js'), ['jquery'], AFEB_VERSION, [], true);
+        wp_register_script($handle, $this->assets_url('js/countdown.min.js'), ['jquery'], AFEB_VERSION);
         wp_enqueue_script($handle);
     }
 
     /**
      * Style of DataTable package
-     * 
+     *
      * @since 1.2.0
      */
     public function data_table_pkg_style()
@@ -448,7 +608,7 @@ class Assets extends Base
 
     /**
      * Script of DataTable package
-     * 
+     *
      * @since 1.2.0
      */
     public function data_table_pkg_script()
@@ -460,7 +620,7 @@ class Assets extends Base
 
     /**
      * Script of DataTable CSV package
-     * 
+     *
      * @since 1.2.0
      */
     public function data_table_csv_pkg_script()
@@ -472,7 +632,7 @@ class Assets extends Base
 
     /**
      * Style of DataTable Buttons package
-     * 
+     *
      * @since 1.2.0
      */
     public function data_table_btns_pkg_style()
@@ -484,7 +644,7 @@ class Assets extends Base
 
     /**
      * Script of DataTable Buttons package
-     * 
+     *
      * @since 1.2.0
      */
     public function data_table_btns_pkg_script()
@@ -496,7 +656,7 @@ class Assets extends Base
 
     /**
      * Style of DataTable widget
-     * 
+     *
      * @since 1.2.0
      */
     public function data_table_style()
@@ -508,7 +668,7 @@ class Assets extends Base
 
     /**
      * Script of DataTable widget
-     * 
+     *
      * @since 1.2.0
      */
     public function data_table_script()
@@ -520,7 +680,7 @@ class Assets extends Base
 
     /**
      * Dynamic Hook scripts
-     * 
+     *
      * @since 1.0.0
      */
     public function dynamic_hook_script()
@@ -532,7 +692,7 @@ class Assets extends Base
 
     /**
      * Dynamic Select scripts
-     * 
+     *
      * @since 1.0.7
      */
     public function dynamic_select_script()
@@ -544,7 +704,7 @@ class Assets extends Base
 
     /**
      * Editor scripts
-     * 
+     *
      * @since 1.0.0
      */
     public function editor_script()
@@ -557,7 +717,7 @@ class Assets extends Base
 
     /**
      * Style of Fancy Text widget
-     * 
+     *
      * @since 1.0.0
      */
     public function fancy_text_style()
@@ -569,7 +729,7 @@ class Assets extends Base
 
     /**
      * Script of Fancy Text widget
-     * 
+     *
      * @since 1.0.0
      */
     public function fancy_text_script()
@@ -581,7 +741,7 @@ class Assets extends Base
 
     /**
      * Style of Map widget
-     * 
+     *
      * @since 1.2.0
      */
     public function map_style()
@@ -593,7 +753,7 @@ class Assets extends Base
 
     /**
      * Script of Map widget
-     * 
+     *
      * @since 1.2.0
      */
     public function map_script()
@@ -605,22 +765,22 @@ class Assets extends Base
 
     /**
      * Script of GMaps package
-     * 
-     * @since 1.2.0
-     * 
+     *
      * @param string $key
+     * @since 1.2.0
+     *
      */
     public function gmaps_pkg(string $key = '')
     {
         $handle = 'afeb-gmap-pkg-script';
-        wp_register_script($handle . '-api', "https://maps.googleapis.com/maps/api/js?key={$key}", ['jquery'], AFEB_VERSION, [], true);
-        wp_register_script($handle, $this->assets_url('packages/gmaps/gmaps.min.js'), ['jquery', $handle . '-api'], AFEB_VERSION, [], true);
+        wp_register_script($handle . '-api', "https://maps.googleapis.com/maps/api/js?key={$key}", ['jquery'], AFEB_VERSION);
+        wp_register_script($handle, $this->assets_url('packages/gmaps/gmaps.min.js'), ['jquery', $handle . '-api'], AFEB_VERSION);
         wp_enqueue_script($handle);
     }
 
     /**
      * Script of OSMaps package
-     * 
+     *
      * @since 1.2.0
      */
     public function osmaps_pkg()
@@ -631,13 +791,13 @@ class Assets extends Base
         wp_enqueue_style($css);
 
         $js = $handle . 'script';
-        wp_register_script($js, $this->assets_url('packages/leaflet/leaflet.min.js'), ['jquery'], AFEB_VERSION, [], true);
+        wp_register_script($js, $this->assets_url('packages/leaflet/leaflet.min.js'), ['jquery'], AFEB_VERSION);
         wp_enqueue_script($js);
     }
 
     /**
      * Script of mixitup package
-     * 
+     *
      * @since 1.5.0
      */
     public function mixitup_pkg_script()
@@ -647,7 +807,7 @@ class Assets extends Base
 
     /**
      * Style of Going Up extension
-     * 
+     *
      * @since 1.0.0
      */
     public function going_up_style()
@@ -659,7 +819,7 @@ class Assets extends Base
 
     /**
      * Script of Going Up extension
-     * 
+     *
      * @since 1.0.0
      */
     public function going_up_script()
@@ -672,7 +832,7 @@ class Assets extends Base
 
     /**
      * Style of Hotspot widget
-     * 
+     *
      * @since 1.0.0
      */
     public function hotspot_style()
@@ -684,7 +844,7 @@ class Assets extends Base
 
     /**
      * Style of Font Icon Picker Package
-     * 
+     *
      * @since 1.3.0
      */
     public function icon_picker_style()
@@ -696,7 +856,7 @@ class Assets extends Base
 
     /**
      * Script of Font Icon Picker Package
-     * 
+     *
      * @since 1.3.0
      */
     public function icon_picker_script()
@@ -708,7 +868,7 @@ class Assets extends Base
 
     /**
      * Style of Info Box widget
-     * 
+     *
      * @since 1.0.0
      */
     public function info_box_style()
@@ -720,7 +880,7 @@ class Assets extends Base
 
     /**
      * Style of Info Box widget
-     * 
+     *
      * @since 1.2.0
      */
     public function jq_dialog_style()
@@ -732,12 +892,12 @@ class Assets extends Base
 
     /**
      * Localizes a registered script with data for a JavaScript variable
-     * 
-     * @since 1.0.4
-     * 
+     *
      * @param string $handle
      * @param string $key
      * @param int $index
+     * @since 1.0.4
+     *
      */
     public function localize_script($handle = '', $key = 'AFEB', $index = 0)
     {
@@ -746,8 +906,8 @@ class Assets extends Base
         $options = [
             [
                 'ajax_url' => admin_url('admin-ajax.php'),
-                'nonce' => wp_create_nonce('afeb_ajax_nonce')
-            ]
+                'nonce' => wp_create_nonce('afeb_ajax_nonce'),
+            ],
         ];
 
         wp_localize_script($handle, $key, $options[$index]);
@@ -755,7 +915,7 @@ class Assets extends Base
 
     /**
      * Style of Dynamic Grid Carousel widget
-     * 
+     *
      * @since 1.3.0
      */
     public function dynamic_grid_carousel_style()
@@ -765,7 +925,7 @@ class Assets extends Base
 
     /**
      * Script of Dynamic Grid Carousel widget
-     * 
+     *
      * @since 1.3.0
      */
     public function dynamic_grid_carousel_script()
@@ -775,7 +935,7 @@ class Assets extends Base
 
     /**
      * Style of Loop Item document
-     * 
+     *
      * @since 1.3.0
      */
     public function dynamic_loop_item_style()
@@ -787,7 +947,7 @@ class Assets extends Base
 
     /**
      * Style of LRForm widget
-     * 
+     *
      * @since 1.0.3
      */
     public function lrform_style()
@@ -799,7 +959,7 @@ class Assets extends Base
 
     /**
      * Script of LRForm widget
-     * 
+     *
      * @since 1.0.0
      */
     public function lrform_script()
@@ -811,7 +971,7 @@ class Assets extends Base
 
     /**
      * Style of AdvancedMenus widget
-     * 
+     *
      * @since 1.3.0
      */
     public function advanced_menus_style()
@@ -822,7 +982,7 @@ class Assets extends Base
 
     /**
      * Script of AdvancedMenus widget
-     * 
+     *
      * @since 1.3.0
      */
     public function advanced_menus_script()
@@ -833,7 +993,7 @@ class Assets extends Base
 
     /**
      * Script of Lotties package
-     * 
+     *
      * @since 1.2.0
      */
     public function lotties_pkg()
@@ -849,7 +1009,7 @@ class Assets extends Base
 
     /**
      * Style of Newsticker widget
-     * 
+     *
      * @since 1.0.0
      */
     public function newsticker_style()
@@ -861,7 +1021,7 @@ class Assets extends Base
 
     /**
      * Script of Newsticker widget
-     * 
+     *
      * @since 1.0.0
      */
     public function newsticker_script()
@@ -873,7 +1033,7 @@ class Assets extends Base
 
     /**
      * Style of NoticeBox widget
-     * 
+     *
      * @since 1.0.0
      */
     public function notice_box_style()
@@ -885,7 +1045,7 @@ class Assets extends Base
 
     /**
      * Style of Offcanvas widget
-     * 
+     *
      * @since 1.2.0
      */
     public function offcanvas_style()
@@ -897,7 +1057,7 @@ class Assets extends Base
 
     /**
      * Script of Offcanvas widget
-     * 
+     *
      * @since 1.2.0
      */
     public function offcanvas_script()
@@ -909,7 +1069,7 @@ class Assets extends Base
 
     /**
      * Style of Preloader extension
-     * 
+     *
      * @since 1.5.0
      */
     public function preloader_style()
@@ -921,7 +1081,7 @@ class Assets extends Base
 
     /**
      * Script of Preloader extension
-     * 
+     *
      * @since 1.5.0
      */
     public function preloader_script()
@@ -933,7 +1093,7 @@ class Assets extends Base
 
     /**
      * Style of Popup document
-     * 
+     *
      * @since 1.2.0
      */
     public function popup_style()
@@ -945,7 +1105,7 @@ class Assets extends Base
 
     /**
      * Script of Popup document
-     * 
+     *
      * @since 1.2.0
      */
     public function popup_script()
@@ -957,7 +1117,7 @@ class Assets extends Base
 
     /**
      * Style of PostNavigation widget
-     * 
+     *
      * @since 1.5.0
      */
     public function post_navigation_style()
@@ -969,7 +1129,7 @@ class Assets extends Base
 
     /**
      * Style of PriceBox widget
-     * 
+     *
      * @since 1.0.0
      */
     public function price_box_style()
@@ -981,7 +1141,7 @@ class Assets extends Base
 
     /**
      * Style of Pro Version control
-     * 
+     *
      * @since 1.0.4
      */
     public function pro_version_style()
@@ -993,7 +1153,7 @@ class Assets extends Base
 
     /**
      * Style of Search Input widget
-     * 
+     *
      * @since 1.0.0
      */
     public function search_form_style()
@@ -1003,7 +1163,7 @@ class Assets extends Base
 
     /**
      * Script of Search Input widget
-     * 
+     *
      * @since 1.5.0
      */
     public function search_form_script()
@@ -1015,7 +1175,7 @@ class Assets extends Base
 
     /**
      * Script of Smart Menus package
-     * 
+     *
      * @since 1.3.0
      */
     public function smart_menus_pkg_script()
@@ -1026,7 +1186,7 @@ class Assets extends Base
 
     /**
      * Style of Sound Player widget
-     * 
+     *
      * @since 1.0.0
      */
     public function sound_player_style()
@@ -1038,7 +1198,7 @@ class Assets extends Base
 
     /**
      * Script of Sound Player widget
-     * 
+     *
      * @since 1.0.0
      */
     public function sound_player_script()
@@ -1050,7 +1210,7 @@ class Assets extends Base
 
     /**
      * Script of Sticky package
-     * 
+     *
      * @since 1.4.0
      */
     public function sticky_pkg_script()
@@ -1062,7 +1222,7 @@ class Assets extends Base
 
     /**
      * Script of Sticky extension
-     * 
+     *
      * @since 1.4.0
      */
     public function sticky_script()
@@ -1074,7 +1234,7 @@ class Assets extends Base
 
     /**
      * Script of Howler package
-     * 
+     *
      * @since 1.0.0
      */
     public function howler_script()
@@ -1086,7 +1246,7 @@ class Assets extends Base
 
     /**
      * Style of Dynamic Loop Item document (Editor)
-     * 
+     *
      * @since 1.3.0
      */
     public function editor_dynamic_loop_item_style()
@@ -1098,7 +1258,7 @@ class Assets extends Base
 
     /**
      * Style of Popup document (Editor)
-     * 
+     *
      * @since 1.2.0
      */
     public function editor_popup_style()
@@ -1110,7 +1270,7 @@ class Assets extends Base
 
     /**
      * Style of Template Builder document (Editor)
-     * 
+     *
      * @since 1.5.0
      */
     public function editor_template_builder_style()
@@ -1122,7 +1282,7 @@ class Assets extends Base
 
     /**
      * Script of Slick package
-     * 
+     *
      * @since 1.3.0
      */
     public function slick_pkg()
@@ -1143,7 +1303,7 @@ class Assets extends Base
 
     /**
      * Style of Slides widget
-     * 
+     *
      * @since 1.5.0
      */
     public function slides_style()
@@ -1153,7 +1313,7 @@ class Assets extends Base
 
     /**
      * Script of Slides widget
-     * 
+     *
      * @since 1.5.0
      */
     public function slides_script()
@@ -1163,7 +1323,7 @@ class Assets extends Base
 
     /**
      * Style of Tabs widget
-     * 
+     *
      * @since 1.1.1
      */
     public function tabs_style()
@@ -1175,7 +1335,7 @@ class Assets extends Base
 
     /**
      * Script of Tabs widget
-     * 
+     *
      * @since 1.1.1
      */
     public function tabs_script()
@@ -1187,7 +1347,7 @@ class Assets extends Base
 
     /**
      * Style of TeamMemberCarousel widget
-     * 
+     *
      * @since 1.5.0
      */
     public function team_member_carousel_style()
@@ -1197,7 +1357,7 @@ class Assets extends Base
 
     /**
      * Script of TeamMemberCarousel widget
-     * 
+     *
      * @since 1.5.0
      */
     public function team_member_carousel_script()
@@ -1207,7 +1367,7 @@ class Assets extends Base
 
     /**
      * Script of Templates Kit Improt
-     * 
+     *
      * @since 1.0.0
      */
     public function templates_kit_script()
@@ -1220,7 +1380,7 @@ class Assets extends Base
 
     /**
      * Style of Testimonial Carousel widget
-     * 
+     *
      * @since 1.0.0
      */
     public function testimonial_carousel_style()
@@ -1232,7 +1392,7 @@ class Assets extends Base
 
     /**
      * Script of Testimonial Carousel widget
-     * 
+     *
      * @since 1.0.0
      */
     public function testimonial_carousel_script()
@@ -1243,8 +1403,38 @@ class Assets extends Base
     }
 
     /**
+     * Style of Woo Checkout widget
+     *
+     * @since 1.0.0
+     */
+    public function woo_checkout()
+    {
+        wp_register_style(
+            'afeb-woo-checkout-style',
+            $this->assets_url('css/widgets/woo-checkout.min.css'),
+            [],
+            AFEB_VERSION
+        );
+
+        wp_register_style(
+            'afeb-woo-checkout-layout',
+            $this->assets_url('css/widgets/woo-checkout-layout.css'),
+            [],
+            '1.0.1'
+        );
+
+        if (
+            (function_exists('is_checkout') && is_checkout()) ||
+            (class_exists(Plugin::class) && Plugin::$instance->editor->is_edit_mode())
+        ) {
+            wp_enqueue_style('afeb-woo-checkout-style');
+            wp_enqueue_style('afeb-woo-checkout-layout');
+        }
+    }
+
+    /**
      * Style of Timeline widget
-     * 
+     *
      * @since 1.0.0
      */
     public function timeline_style()
@@ -1255,8 +1445,38 @@ class Assets extends Base
     }
 
     /**
+     * Style of Woo My Account widget
+     *
+     * @since 1.3.0
+     */
+    public function woo_my_account()
+    {
+        $handle = 'afeb-woo-my-account-style';
+        wp_register_style($handle, $this->assets_url('css/widgets/woo-my-account.min.css'), [], AFEB_VERSION);
+        wp_enqueue_style($handle);
+    }
+
+    /**
+     * Script of Woo My Account widget
+     *
+     * @since 1.3.0
+     */
+    public function woo_my_account_script()
+    {
+        $handle = 'afeb-woo-my-account-script';
+        wp_register_script(
+            $handle,
+            $this->assets_url('js/woo-my-account-tabs.js'),
+            ['jquery'],
+            AFEB_VERSION,
+            ['in_footer' => true]
+        );
+        wp_enqueue_script($handle);
+    }
+
+    /**
      * Style of Wrapper Link extension
-     * 
+     *
      * @since 1.0.3
      */
     public function wrapper_link_style()
@@ -1268,7 +1488,7 @@ class Assets extends Base
 
     /**
      * Script of Wrapper Link extension
-     * 
+     *
      * @since 1.0.3
      */
     public function wrapper_link_script()
@@ -1276,5 +1496,26 @@ class Assets extends Base
         $handle = 'afeb-wrapper-link-script';
         wp_register_script($handle, $this->assets_url('js/wrapper-link.min.js'), ['jquery'], AFEB_VERSION, [], true);
         wp_enqueue_script($handle);
+    }
+
+    public function woo_add_to_cart_script()
+    {
+        if (class_exists('WooCommerce'))
+        {
+            wp_enqueue_script('wc-add-to-cart');
+        }
+
+        wp_enqueue_script(
+            'afeb-woo-atc-redirect',
+            $this->assets_url('js/afeb-woo-atc-redirect.js'),
+            ['jquery', 'wc-add-to-cart'],
+            AFEB_VERSION,
+            true
+        );
+
+        wp_localize_script('afeb-woo-atc-redirect', 'afeb_atc_params', [
+            'cart_url' => function_exists('wc_get_cart_url') ? wc_get_cart_url() : '',
+            'checkout_url' => function_exists('wc_get_checkout_url') ? wc_get_checkout_url() : '',
+        ]);
     }
 }

@@ -47,12 +47,12 @@ class Ajax extends Base
 
         add_action('wp_ajax_afeb_create_template', [$this, 'create_template']);
         add_action('wp_ajax_afeb_create_popup', [$this, 'create_popup']);
-        add_action('wp_ajax_afeb_update_template_type', [$this, 'update_template_type']);
         add_action('wp_ajax_afeb_activate_required_plugins', [$this, 'activate_required_plugins']);
         add_action('wp_ajax_afeb_import_templates_kit', [$this, 'import_templates_kit']);
         add_action('wp_ajax_afeb_import_settings', [$this, 'import_settings']);
         add_action('wp_ajax_afeb_search_form_live_results', [$this, 'search_form_live_results']);
         add_action('wp_ajax_nopriv_afeb_search_form_live_results', [$this, 'search_form_live_results']);
+        add_action('wp_ajax_afeb_update_submission', [$this, 'afeb_update_submission_handler']);
     }
 
     /**
@@ -143,8 +143,17 @@ class Ajax extends Base
             if (count($page_settings))
                 update_post_meta($id, '_elementor_page_settings', $page_settings);
 
+            $redirect = get_edit_post_link($id, 'raw');
+
+            if (did_action('elementor/loaded') && class_exists(Plugin::class)) {
+                $document = Plugin::instance()->documents->get($id);
+                if ($document) {
+                    $redirect = $document->get_edit_url();
+                }
+            }
+
             wp_send_json_success([
-                'redirect' => Plugin::instance()->documents->get($id)->get_edit_url(),
+                'redirect' => $redirect,
                 'message' => esc_html__('The new template has been created', 'addons-for-elementor-builder')
             ]);
         }
@@ -181,8 +190,17 @@ class Ajax extends Base
 
             update_post_meta($id, '_elementor_template_type', Popup::POPUP_POST_TYPE);
 
+            $redirect = get_edit_post_link($id, 'raw');
+
+            if (did_action('elementor/loaded') && class_exists(Plugin::class)) {
+                $document = Plugin::instance()->documents->get($id);
+                if ($document) {
+                    $redirect = $document->get_edit_url();
+                }
+            }
+
             wp_send_json_success([
-                'redirect' => Plugin::$instance->documents->get($id)->get_edit_url(),
+                'redirect' => $redirect,
                 'message' => esc_html__('The new popup has been created', 'addons-for-elementor-builder')
             ]);
         }
@@ -264,6 +282,11 @@ class Ajax extends Base
         check_ajax_referer('afeb_ajax_nonce', 'nonce');
 
         $time_limit = ini_get('max_execution_time');
+
+        if (!did_action('elementor/loaded') || !class_exists(Plugin::class)) {
+            wp_send_json_error(['message' => esc_html__('Elementor must be active to import settings.', 'addons-for-elementor-builder')]);
+        }
+
         set_time_limit(0);
 
         $kit_id = isset($_POST['afeb_templates_kit']) ? sanitize_file_name(wp_unslash($_POST['afeb_templates_kit'])) : '';
@@ -470,14 +493,14 @@ class Ajax extends Base
     {
         check_ajax_referer('afeb_ajax_nonce', 'nonce');
 
-        $template_id = !empty($_POST['data']['template_id']) ? intval($_POST['data']['template_id']) : -1;
+        $template_id = !empty($_POST['data']['template_id']) ? intval(wp_unslash($_POST['data']['template_id'])) : -1;
 
         if ($template_id !== -1) {
-            $post_type = !empty($_POST['data']['post_type']) ? sanitize_text_field($_POST['data']['post_type']) : '';
-            $number_of_items = !empty($_POST['data']['number_of_items']) ? intval($_POST['data']['number_of_items']) : 5;
-            $orderby = !empty($_POST['data']['orderby']) ? sanitize_text_field($_POST['data']['orderby']) : '';
-            $order = !empty($_POST['data']['order']) ? sanitize_text_field($_POST['data']['order']) : '';
-            $s = !empty($_POST['data']['s']) ? sanitize_text_field($_POST['data']['s']) : '';
+            $post_type = !empty($_POST['data']['post_type']) ? sanitize_text_field(wp_unslash($_POST['data']['post_type'])) : '';
+            $number_of_items = !empty($_POST['data']['number_of_items']) ? intval(wp_unslash($_POST['data']['number_of_items'])) : 5;
+            $orderby = !empty($_POST['data']['orderby']) ? sanitize_text_field(wp_unslash($_POST['data']['orderby'])) : '';
+            $order = !empty($_POST['data']['order']) ? sanitize_text_field(wp_unslash($_POST['data']['order'])) : '';
+            $s = !empty($_POST['data']['s']) ? sanitize_text_field(wp_unslash($_POST['data']['s'])) : '';
 
             $settings = [
                 'template_id' => $template_id,
@@ -502,4 +525,191 @@ class Ajax extends Base
         echo -1;
         exit;
     }
+
+    public function afeb_update_submission_handler() {
+
+        if ( ! current_user_can( 'edit_posts' ) ) {
+            wp_send_json_error( __( 'Permission denied.', 'addons-for-elementor-builder' ) );
+        }
+
+        $submission_id = intval( $_POST['post_id'] ?? 0 );
+        if ( ! $submission_id ) {
+            wp_send_json_error( __( 'Invalid submission ID.', 'addons-for-elementor-builder' ) );
+        }
+
+        // Get original form reference
+        $page_id = intval( get_post_meta( $submission_id, 'afeb_page_id', true ) );
+        $form_id = sanitize_text_field( get_post_meta( $submission_id, 'afeb_form_id', true ) );
+
+        if ( ! $page_id || ! $form_id ) {
+            wp_send_json_error( __( 'Parent form reference not found.', 'addons-for-elementor-builder' ) );
+        }
+
+        $current_meta = get_post_meta( $submission_id, 'afeb_form_fields', true );
+        $current_meta = is_array( $current_meta ) ? $current_meta : [];
+
+        // Load Elementor widget settings
+        $settings         = \AFEB\Widgets::get_widget_preview_settings( $page_id, $form_id );
+        $original_fields  = $settings['form_fields'] ?? [];
+
+        // Posted values from admin editor
+        $submitted_fields  = isset( $_POST['form_fields'] ) && is_array( $_POST['form_fields'] ) ? $_POST['form_fields'] : [];
+
+        if ( empty( $submitted_fields ) ) {
+            $fallback_fields = isset( $_POST['afeb-form-fields'] ) && is_array( $_POST['afeb-form-fields'] ) ? wp_unslash( $_POST['afeb-form-fields'] ) : [];
+
+            if ( ! empty( $fallback_fields ) && ! empty( $current_meta ) ) {
+                foreach ( $current_meta as $index => $meta_field ) {
+                    $raw_value = null;
+
+                    if ( array_key_exists( $index, $fallback_fields ) ) {
+                        $raw_value = $fallback_fields[ $index ];
+                    } elseif ( isset( $meta_field['_id'] ) && array_key_exists( $meta_field['_id'], $fallback_fields ) ) {
+                        $raw_value = $fallback_fields[ $meta_field['_id'] ];
+                    }
+
+                    if ( null === $raw_value ) {
+                        continue;
+                    }
+
+                    if ( 'checkbox' === ( $meta_field['type'] ?? '' ) ) {
+                        $raw_value = is_array( $raw_value )
+                            ? array_values( array_filter( array_map( 'wp_unslash', $raw_value ), 'strlen' ) )
+                            : (array) wp_unslash( $raw_value );
+                    } elseif ( 'upload' === ( $meta_field['type'] ?? '' ) ) {
+                        $raw_value = array_values( array_filter( (array) $raw_value ) );
+                    }
+
+                    $submitted_fields[] = array_merge( $meta_field, [ 'value' => $raw_value ] );
+                }
+            }
+        }
+
+        if ( ! isset( $_FILES['form_files'] ) && isset( $_FILES['afeb-form-fields'] ) && ! empty( $current_meta ) ) {
+            $files = $_FILES['afeb-form-fields'];
+            $_FILES['form_files'] = [
+                'name'     => [],
+                'type'     => [],
+                'tmp_name' => [],
+                'error'    => [],
+                'size'     => [],
+            ];
+
+            foreach ( $current_meta as $index => $meta_field ) {
+                $fid = $meta_field['_id'] ?? $index;
+
+                foreach ( [ 'name', 'type', 'tmp_name', 'error', 'size' ] as $prop ) {
+                    if ( isset( $files[ $prop ][ $index ] ) ) {
+                        $_FILES['form_files'][ $prop ][ $fid ] = $files[ $prop ][ $index ];
+                    }
+                }
+            }
+        }
+        $new_fields_meta   = [];
+        $field_errors      = [];
+
+        if ( ! empty( $submitted_fields ) && ! empty( $current_meta ) ) {
+            $current_meta_by_id = [];
+            foreach ( $current_meta as $meta_field ) {
+                if ( empty( $meta_field['_id'] ) ) {
+                    continue;
+                }
+                $current_meta_by_id[ $meta_field['_id'] ] = $meta_field;
+            }
+
+            foreach ( $submitted_fields as $idx => $field ) {
+                $fid = $field['_id'] ?? '';
+
+                if ( $fid && isset( $current_meta_by_id[ $fid ] ) ) {
+                    $submitted_fields[ $idx ] = array_merge( $current_meta_by_id[ $fid ], $field );
+                } elseif ( isset( $current_meta[ $idx ] ) && is_array( $current_meta[ $idx ] ) ) {
+                    $submitted_fields[ $idx ] = array_merge( $current_meta[ $idx ], $field );
+                }
+            }
+        }
+
+        foreach ( $submitted_fields as $field ) {
+            $fid   = $field['_id'] ?? '';
+            $type  = $field['type'] ?? 'text';
+            $value = $field['value'] ?? [];
+
+            // Match saved Elementor definition
+            $original = null;
+            foreach ( $original_fields as $of ) {
+                if ( ! empty( $of['field_id'] ) && $of['field_id'] === $fid ) {
+                    $original = $of;
+                    break;
+                }
+            }
+
+            if ( $type === 'upload' && $original ) {
+                // Extract validation rules
+                $allowed_exts  = ! empty( $original['allowed_file_types'] )
+                    ? array_map( 'strtolower', array_map( 'trim', explode( ',', $original['allowed_file_types'] ) ) )
+                    : [];
+                $allowed_mimes = wp_get_mime_types();
+                if ( ! empty( $allowed_exts ) ) {
+                    $allowed_mimes = array_intersect_key( $allowed_mimes, array_flip( $allowed_exts ) );
+                }
+                $max_size    = ! empty( $original['max_file_size'] ) ? intval( $original['max_file_size'] ) * 1024 : 0; // KB → bytes
+                $is_required = ! empty( $original['required'] );
+
+                // Normalize from $_FILES
+                $file_data = [];
+                if ( isset( $_FILES['form_files']['name'][ $fid ] ) ) {
+                    foreach ( (array) $_FILES['form_files']['name'][ $fid ] as $idx => $name ) {
+                        if ( ! $name ) {
+                            continue;
+                        }
+                        $file_data[] = [
+                            'name'     => $_FILES['form_files']['name'][ $fid ][ $idx ],
+                            'type'     => $_FILES['form_files']['type'][ $fid ][ $idx ],
+                            'tmp_name' => $_FILES['form_files']['tmp_name'][ $fid ][ $idx ],
+                            'error'    => $_FILES['form_files']['error'][ $fid ][ $idx ],
+                            'size'     => $_FILES['form_files']['size'][ $fid ][ $idx ],
+                        ];
+                    }
+                }
+
+                // Validate
+                $validation = \AFEB\Widgets\FormBuilder\Helper::validate_uploaded_files(
+                    ! empty( $file_data ) ? $file_data : (array) $value,
+                    [
+                        'mime_types' => $allowed_mimes,
+                        'exts'       => $allowed_exts,
+                        'max_size'   => $max_size,
+                    ],
+                    $is_required
+                );
+
+                if ( ! $validation['valid'] ) {
+                    $field_errors[ $fid ] = $validation['errors'];
+                }
+
+                $new_fields_meta[] = array_merge( $field, [ 'value' => $validation['files'] ?? [] ] );
+            }
+            else {
+                // Non-upload fields, keep sanitized value
+                if ( is_array( $value ) ) {
+                    $sanitized = map_deep( $value, 'sanitize_text_field' );
+                } else {
+                    $sanitized = sanitize_text_field( $value );
+                }
+                $new_fields_meta[] = array_merge( $field, [ 'value' => $sanitized ] );
+            }
+        }
+
+        if ( ! empty( $field_errors ) ) {
+            wp_send_json_error( [
+                'message' => __( 'Some fields have errors.', 'addons-for-elementor-builder' ),
+                'errors'  => $field_errors,
+            ] );
+        }
+
+        // Save updated meta
+        update_post_meta( $submission_id, 'afeb_form_fields', $new_fields_meta );
+
+        wp_send_json_success( __( 'Submission updated successfully.', 'addons-for-elementor-builder' ) );
+    }
+
 }

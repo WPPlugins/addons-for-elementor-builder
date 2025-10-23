@@ -64,6 +64,28 @@ class FormBuilder extends Widget_Base
         $this->controls = new CHelper($this);
         $this->assets->form_builder_style();
         $this->assets->form_builder_script();
+        // In your plugin's main file (e.g., addons-for-elementor-builder.php)
+        add_action('wp_enqueue_scripts', function() {
+            // Frontend form scripts
+            wp_enqueue_script(
+                    'afeb-form-frontend',
+                    $this->assets->assets_url('js/frontend-form.js'),
+                    ['jquery'],
+                    true
+            );
+
+            // Localize with required data
+            wp_localize_script('afeb-form-frontend', 'afeb_ajax', [
+                    'ajax_url'   => admin_url('admin-ajax.php'),
+                    'nonce'      => wp_create_nonce('afeb_form_nonce'),
+                    'max_upload' => wp_max_upload_size(),
+                    'text'       => [
+                            'file_too_large' => __('File exceeds maximum size', 'addons-for-elementor-builder'),
+                            'invalid_type'   => __('Invalid file type', 'addons-for-elementor-builder')
+                    ]
+            ]);
+        });
+
     }
 
     /**
@@ -400,7 +422,6 @@ class FormBuilder extends Widget_Base
                 'fields' => $repeater->get_controls(),
                 'default' => [
                     [
-                        'field_id' => 'name',
                         'field_type' => 'text',
                         'field_label' => esc_html__('Name', 'addons-for-elementor-builder'),
                         'placeholder' => esc_html__('Name', 'addons-for-elementor-builder'),
@@ -408,7 +429,6 @@ class FormBuilder extends Widget_Base
                         'dynamic' => ['active' => true,],
                     ],
                     [
-                        'field_id' => 'email',
                         'field_type' => 'email',
                         'required' => 'true',
                         'field_label' => esc_html__('Email', 'addons-for-elementor-builder'),
@@ -416,7 +436,6 @@ class FormBuilder extends Widget_Base
                         'width' => '100',
                     ],
                     [
-                        'field_id' => 'message',
                         'field_type' => 'textarea',
                         'field_label' => esc_html__('Message', 'addons-for-elementor-builder'),
                         'placeholder' => esc_html__('Message', 'addons-for-elementor-builder'),
@@ -854,6 +873,7 @@ class FormBuilder extends Widget_Base
                             'ai' => ['active' => false,],
                             'dynamic' => ['active' => false,],
                         ]);
+
                     },
                 ],
             ]);
@@ -875,6 +895,22 @@ class FormBuilder extends Widget_Base
                 'placeholder' => esc_html__('Eg. The operation was successful.', 'addons-for-elementor-builder'),
                 'ai' => ['active' => false,],
                 'dynamic' => ['active' => false,],
+            ]);
+            // 🆕 Add File Upload Error Messages
+            $default_type = esc_html__('File type is not supported.', 'addons-for-elementor-builder');
+            $this->controls->text_area('error_message_file_type', [
+                    'label' => esc_html__('File Type Not Supported', 'addons-for-elementor-builder'),
+                    'default' => $default_type,
+                    'placeholder' => esc_html__('Eg.', 'addons-for-elementor-builder') . $default_type,
+                    'rows' => 3,
+            ]);
+
+            $default_size = esc_html__('File size exceeds the allowed limit.', 'addons-for-elementor-builder');
+            $this->controls->text_area('error_message_file_size', [
+                    'label' => esc_html__('File Size Not Allowed', 'addons-for-elementor-builder'),
+                    'default' => $default_size,
+                    'placeholder' => esc_html__('Eg.', 'addons-for-elementor-builder') . $default_size,
+                    'rows' => 3,
             ]);
         });
 
@@ -1387,7 +1423,20 @@ class FormBuilder extends Widget_Base
                 'exclude' => ['box_shadow_position',],
                 'selector' => '{{WRAPPER}} .afeb-form-builder-success-box',
             ]);
+            $this->controls->hidden('field_order', [
+                    'default' => function() {
+                        $settings = $this->get_settings_for_display();
+                        return isset($settings['form_fields'])
+                                ? wp_json_encode(array_map(function($field) {
+                                    return $field['_id']; // Use _id as the unique identifier
+                                }, $settings['form_fields']))
+                                : '[]';
+                    },
+                    'render_type' => 'none'
+            ]);
         });
+        // In register_controls() method, add:
+
     }
 
     public function before_render()
@@ -1468,8 +1517,19 @@ class FormBuilder extends Widget_Base
         }
 
         $empty_fields = !empty($settings['error_message_empty_field']) ? $settings['error_message_empty_field'] : esc_html__('Please fill out this field', 'addons-for-elementor-builder');
-?>
+
+        ?>
         <form class="afeb-form" method="post" <?php echo $this->get_render_attribute_string('form'); ?> novalidate>
+            <input class="afeb-form-error-message" type="hidden" name="file_type_error_message"
+                   value="<?php echo esc_attr(!empty($settings['error_message_file_type'])
+                           ? $settings['error_message_file_type']
+                           : esc_html__('File type is not supported.', 'addons-for-elementor-builder')); ?>" />
+
+            <input class="afeb-form-error-message" type="hidden" name="file_size_error_message"
+                   value="<?php echo esc_attr(!empty($settings['error_message_file_size'])
+                           ? $settings['error_message_file_size']
+                           : esc_html__('File size exceeds the allowed limit.', 'addons-for-elementor-builder')); ?>" />
+
             <input type="hidden" name="page_id"
                 value="<?php
                         echo get_the_ID(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped 
@@ -1481,7 +1541,11 @@ class FormBuilder extends Widget_Base
             <?php } ?>
 
             <input class="afeb-form-error-message" type="hidden" name="empty_error_message" value="<?php echo esc_attr($empty_fields); ?>" />
-            <input type="hidden" name="referrer" value="<?php echo esc_url(home_url($_SERVER['REQUEST_URI'])); ?>" />
+            <?php
+            $current_request_uri = isset($_SERVER['REQUEST_URI']) ? sanitize_text_field(wp_unslash($_SERVER['REQUEST_URI'])) : '';
+            $current_referrer = !empty($current_request_uri) ? home_url($current_request_uri) : home_url();
+            ?>
+            <input type="hidden" name="referrer" value="<?php echo esc_url($current_referrer); ?>" />
             <input type="hidden" name="referer_title" value="<?php echo esc_attr($referer_title); ?>" />
             <?php wp_nonce_field('afeb_form_submit_action', 'afeb_form_submit_nonce'); ?>
             <input type="hidden" name="afeb_form_submit" value="" />

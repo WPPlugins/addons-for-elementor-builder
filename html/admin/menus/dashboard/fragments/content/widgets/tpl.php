@@ -6,7 +6,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-$widgets = new Widgets();
+$widgets_instance = new Widgets();
 ?>
 <!-- Start Search Elements Section -->
 <div class="afeb-space afeb-mr-20"></div>
@@ -38,12 +38,12 @@ $widgets = new Widgets();
     $widget_type = 'widget';
     $count = 0;
     $widgets = array_merge(
-        $widgets->widgets(),
+        $widgets_instance->widgets(),
         ['separate' => [
             'type' => 'template-builder',
             'title' => __('Template Builder Widgets', 'addons-for-elementor-builder')
         ]],
-        $widgets->template_builder_widgets()
+        $widgets_instance->template_builder_widgets()
     );
     $widgets_array = array_replace_recursive($widgets, get_option('afeb-widgets-status', []));
 
@@ -63,7 +63,11 @@ $widgets = new Widgets();
         <div class="afeb-element-search-section afeb-col-lg-4 <?php echo $count > 2 ? 'afeb-mr-top-20' : ''; ?>" data-widget-type="<?php echo esc_attr($widget_type); ?>">
             <div class="afeb-box-section afeb-element-section">
                 <div class="afeb-box-header">
-                    <img class="afeb-element-search-img" src="<?php echo esc_url($this->assets_url('img/widgets/' . strtolower(str_replace('_', '-', $widget_key)) . '.svg')); ?>" alt="<?php echo (isset($widget['title']) && trim($widget['title'])) ? esc_attr(trim($widget['title'])) : ''; ?>">
+                    <?php
+                    $image_filename = isset($widget['image']) ? ltrim($widget['image'], '/') : '';
+                    $image_url = $image_filename ? $this->assets_url('img/widgets/' . $image_filename) : '';
+                    ?>
+                    <img class="afeb-element-search-img" src="<?php echo esc_url($image_url); ?>" alt="<?php echo (isset($widget['title']) && trim($widget['title'])) ? esc_attr(trim($widget['title'])) : ''; ?>">
                     <h2 class="afeb-element-search-text">
                         <?php
                         $title = isset($widget['title']) && trim($widget['title']) ? trim($widget['title']) : '';

@@ -51,7 +51,7 @@ jQuery(function ($) {
 
                 if ($fieldGroup.length) {
                     $fieldGroup.find(':input[data-setting="field_id"]').val(fieldUid);
-                    $fieldGroup.find('.afeb-form-field-shortcode').val(`[id=["${fieldUid}"]`);
+                    $fieldGroup.find('.afeb-form-field-shortcode').val(`[id="${fieldUid}"]`);
                 }
             }
 

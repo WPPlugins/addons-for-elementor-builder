@@ -22,7 +22,7 @@ final class Vertex_Addons_For_Elementor
      *
      * @var string
      */
-    public $version = '1.5.3';
+    public $version = '1.6.0';
 
     /**
      * The single instance of the class
@@ -32,6 +32,13 @@ final class Vertex_Addons_For_Elementor
      * @var Vertex_Addons_For_Elementor
      */
     protected static $instance = null;
+
+    /**
+     * Whether Elementor dependent components are initialized.
+     *
+     * @var bool
+     */
+    private $elementor_initialized = false;
 
     /**
      * Main "Vertex Addons for Elementor" Instance
@@ -66,8 +73,13 @@ final class Vertex_Addons_For_Elementor
     {
         $this->constants();
         $this->autoload();
+
+        Hooks::instance();
+
         $this->actions();
-        $this->init();
+
+        if (did_action('elementor/loaded')) $this->init();
+        else add_action('elementor/loaded', [$this, 'init']);
     }
 
     /**
@@ -113,13 +125,17 @@ final class Vertex_Addons_For_Elementor
     }
 
     /**
-     * Initialize The Plugin
+     * Initialize Elementor dependent components once Elementor is ready.
      *
-     * @since 1.0.0
+     * @since 1.5.4
      */
-    private function init()
+    public function init()
     {
-        Hooks::instance();
+        if ($this->elementor_initialized || !did_action('elementor/loaded')) {
+            return;
+        }
+
+        $this->elementor_initialized = true;
 
         (new Ajax())->init();
         (new Assets())->init();

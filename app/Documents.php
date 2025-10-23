@@ -5,6 +5,7 @@ namespace AFEB;
 use AFEB\Controls\CHelper;
 use AFEB\PostTypes\Builder;
 use AFEB\PostTypes\Popup;
+use Elementor\Core\Documents_Manager;
 
 if (!defined('ABSPATH')) {
     exit;
@@ -54,25 +55,28 @@ class Documents extends Base
 
     /**
      * Register document type for the popup creator
-     * 
+     *
+     * @param Documents_Manager $documents_manager
      * @since 1.2.0
-     * 
-     * @param object $documents_manager
+     *
      */
-    public function register_document_type($documents_manager)
+    public function register_document_type(Documents_Manager $documents_manager)
     {
-        $documents_manager->register_document_type(Builder::BUILDER_POST_TYPE, new \AFEB\Documents\Builder());
-        $documents_manager->register_document_type(Popup::POPUP_POST_TYPE, new \AFEB\Documents\Popup());
+        new Documents\Builder();
+        new Documents\Popup();
+
+        $documents_manager->register_document_type(Builder::BUILDER_POST_TYPE, Documents\Builder::class);
+        $documents_manager->register_document_type(Popup::POPUP_POST_TYPE, Documents\Popup::class);
     }
 
     /**
      * Add feature request section in all documents
-     * 
+     *
+     * @param Documents\Popup $document
      * @since 1.2.0
-     * 
-     * @param object $document
+     *
      */
-    public function add_request_feature_section($document)
+    public function add_request_feature_section(Documents\Popup $document)
     {
         $this->CHelper->add_set_sctn($document, 'ranf', esc_html__('Request a New Feature', 'addons-for-elementor-builder'), function ($obj) {
             $this->Widgets->request_feature_section($this->CHelper, $obj);
@@ -84,9 +88,9 @@ class Documents extends Base
      * 
      * @since 1.2.0
      * 
-     * @param object $document
+     * @param Documents\Popup $document
      */
-    public function add_bug_report_section($document)
+    public function add_bug_report_section(Documents\Popup $document)
     {
         $this->CHelper->add_set_sctn($document, 'rab', esc_html__('Report a Bug', 'addons-for-elementor-builder'), function ($obj) {
             $this->Widgets->bug_report_section($this->CHelper, $obj);

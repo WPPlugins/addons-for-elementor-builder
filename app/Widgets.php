@@ -92,7 +92,6 @@ class Widgets extends Base
                 'icon' => 'fa fa-plug',
             ]
         );
-
         do_action('afeb/widgets/after_register_categories', $elements_manager);
     }
 
@@ -105,139 +104,196 @@ class Widgets extends Base
      */
     public function widgets()
     {
-        return [
+        $widgets = [
             'Accordion' => [
                 'title' => esc_html__('Accordion', 'addons-for-elementor-builder'),
-                'status' => 1
+                'status' => 1,
+                'image' => 'accordion.svg',
             ],
             'Advanced_Menus' => [
-                'title' => esc_html('Advanced Menus', 'addons-for-elementor-builder'),
+                'title' => esc_html__('Advanced Menus', 'addons-for-elementor-builder'),
                 'status' => 1,
-                'nsp' => 1
+                'nsp' => 1,
+                'image' => 'advanced-menus.svg',
             ],
             'Alert_Box' => [
                 'title' => esc_html__('Alert Box', 'addons-for-elementor-builder'),
-                'status' => 1
+                'status' => 1,
+                'image' => 'alert-box.svg',
             ],
             'Breadcrumb' => [
                 'title' => esc_html__('Breadcrumb', 'addons-for-elementor-builder'),
                 'status' => 1,
-                'nsp' => 1
+                'nsp' => 1,
+                'image' => 'breadcrumb.svg',
             ],
             'Countdown' => [
                 'title' => esc_html__('CountDown', 'addons-for-elementor-builder'),
-                'status' => 1
+                'status' => 1,
+                'image' => 'countdown.svg',
             ],
             'Creative_Button' => [
                 'title' => esc_html__('Creative Button', 'addons-for-elementor-builder'),
-                'status' => 1
+                'status' => 1,
+                'image' => 'creative-button.svg',
             ],
             'Data_Table' => [
                 'title' => esc_html__('Data Table', 'addons-for-elementor-builder'),
-                'status' => 1
+                'status' => 1,
+                'image' => 'data-table.svg',
             ],
             'Dynamic_Grid_Carousel' => [
                 'title' => esc_html__('Dynamic Grid/Carousel', 'addons-for-elementor-builder'),
                 'status' => 1,
-                'nsp' => 'Dynamic'
+                'nsp' => 'Dynamic',
+                'image' => 'dynamic-grid-carousel.svg',
             ],
             'Fancy_Text' => [
                 'title' => esc_html__('Fancy Text', 'addons-for-elementor-builder'),
-                'status' => 1
+                'status' => 1,
+                'image' => 'fancy-text.svg',
             ],
             'Flip_Box' => [
                 'title' => esc_html__('Flip Box', 'addons-for-elementor-builder'),
-                'status' => 1
+                'status' => 1,
+                'image' => 'flip-box.svg',
             ],
             'Form_Builder' => [
                 'title' => esc_html__('Form Builder', 'addons-for-elementor-builder'),
                 'status' => 1,
                 'nsp' => 1,
+                'image' => 'form-builder.svg',
             ],
             'Hotspot' => [
                 'title' => esc_html__('Hotspot', 'addons-for-elementor-builder'),
-                'status' => 1
+                'status' => 1,
+                'image' => 'hotspot.svg',
             ],
             'Information_Box' => [
                 'title' => esc_html__('Information Box', 'addons-for-elementor-builder'),
                 'status' => 1,
-                'nsp' => 1
+                'nsp' => 1,
+                'image' => 'information-box.svg',
             ],
             'Login_Register' => [
                 'title' => esc_html__('Login, Register', 'addons-for-elementor-builder'),
                 'status' => 1,
-                'nsp' => 1
+                'nsp' => 1,
+                'image' => 'login-register.svg',
             ],
             'Lottie' => [
                 'title' => esc_html__('Lottie', 'addons-for-elementor-builder'),
-                'status' => 1
+                'status' => 1,
+                'image' => 'lottie.svg',
             ],
             'Map' => [
                 'title' => esc_html__('Map', 'addons-for-elementor-builder'),
-                'status' => 1
+                'status' => 1,
+                'image' => 'map.svg',
             ],
             'News_Ticker' => [
                 'title' => esc_html__('News Ticker', 'addons-for-elementor-builder'),
-                'status' => 1
+                'status' => 1,
+                'image' => 'news-ticker.svg',
             ],
             'Notice_Box' => [
                 'title' => esc_html__('Notice Box', 'addons-for-elementor-builder'),
                 'status' => 1,
-                'nsp' => 1
+                'nsp' => 1,
+                'image' => 'notice-box.svg',
             ],
             'Off_canvas' => [
                 'title' => esc_html__('Off canvas', 'addons-for-elementor-builder'),
-                'status' => 1
+                'status' => 1,
+                'image' => 'off-canvas.svg',
             ],
             'Price_Box' => [
                 'title' => esc_html__('Price Box', 'addons-for-elementor-builder'),
                 'status' => 1,
-                'nsp' => 1
+                'nsp' => 1,
+                'image' => 'price-box.svg',
             ],
             'Sound_Player' => [
                 'title' => esc_html__('Sound Player', 'addons-for-elementor-builder'),
-                'status' => 1
+                'status' => 1,
+                'image' => 'sound-player.svg',
             ],
             'Search_Form' => [
                 'title' => esc_html__('Search Form (AJAX)', 'addons-for-elementor-builder'),
                 'status' => 1,
-                'nsp' => 1
+                'nsp' => 1,
+                'image' => 'search-form.svg',
+            ],
+            'Woo_MyAccount' => [
+                'title' => esc_html__('Woo My Account', 'addons-for-elementor-builder'),
+                'status' => 1,
+                'class' => 'MyAccount',
+                'nsp' => 'Woo',
+                'image' => 'myacc.svg',
             ],
             'Site_Logo' => [
                 'title' => esc_html__('Site Logo', 'addons-for-elementor-builder'),
-                'status' => 1
+                'status' => 1,
+                'image' => 'site-logo.svg',
             ],
             'Slides' => [
                 'title' => esc_html__('Slides', 'addons-for-elementor-builder'),
-                'status' => 1
+                'status' => 1,
+                'image' => 'slides.svg',
             ],
             'Tabs' => [
                 'title' => esc_html__('Tabs', 'addons-for-elementor-builder'),
-                'status' => 1
+                'status' => 1,
+                'image' => 'tabs.svg',
             ],
             'TeamMember_Carousel' => [
                 'title' => esc_html__('Team Member Carousel', 'addons-for-elementor-builder'),
-                'status' => 1
+                'status' => 1,
+                'image' => 'teammember-carousel.svg',
             ],
             'Template' => [
                 'title' => esc_html__('Template', 'addons-for-elementor-builder'),
-                'status' => 1
+                'status' => 1,
+                'image' => 'template.svg',
             ],
             'Testimonial_Carousel' => [
                 'title' => esc_html__('Testimonial Carousel', 'addons-for-elementor-builder'),
                 'status' => 1,
-                'nsp' => 1
+                'nsp' => 1,
+                'image' => 'testimonial-carousel.svg',
             ],
             'Timeline' => [
                 'title' => esc_html__('Timeline', 'addons-for-elementor-builder'),
                 'status' => 1,
-                'nsp' => 1
-            ]
+                'nsp' => 1,
+                'image' => 'timeline.svg',
+            ],
+            'Woo_Checkout' => [
+                'title' => esc_html__('Woo Checkout', 'addons-for-elementor-builder'),
+                'status' => 1,
+                'class' => 'Checkout',
+                'nsp' => 'Woo',
+                'image' => 'checkout.svg',
+            ],
+            'ProductCategory' => [
+                'title' => esc_html__('Woo Product Category', 'addons-for-elementor-builder'),
+                'status' => class_exists('WooCommerce') ? 1 : 0,
+                'nsp' => 'Woo',
+                'image' => 'products-category.svg',
+            ],
+            'ProductTags' => [
+                'title' => esc_html__('Woo Product Tags', 'addons-for-elementor-builder'),
+                'status' => 1,
+                'categories' => 'single, woocommerce-elements-single',
+                'nsp' => 'Woo',
+                'image' => 'product-tags.svg',
+            ],
         ];
+        return $widgets;
     }
 
     /**
-     * Register all themplate builder widgets
+     * Register all template builder widgets
      *
      * @since 1.3.0
      *
@@ -245,90 +301,133 @@ class Widgets extends Base
      */
     public function template_builder_widgets()
     {
-        return [
+        $widgets = [
             'Archive_Title' => [
                 'title' => esc_html__('Archive Title', 'addons-for-elementor-builder'),
                 'status' => 1,
                 'categories' => 'archive, dynamic-loop-item',
+                'image' => 'archive-title.svg',
             ],
             'Author_Box' => [
                 'title' => esc_html__('Author Box', 'addons-for-elementor-builder'),
                 'status' => 1,
                 'categories' => 'archive, dynamic-loop-item, single',
+                'image' => 'author-box.svg',
             ],
             'Comments_Form' => [
                 'title' => esc_html__('Comments Form', 'addons-for-elementor-builder'),
                 'status' => 1,
                 'categories' => 'single',
+                'image' => 'comments-form.svg',
             ],
             'Dynamic_Archive_Posts' => [
                 'title' => esc_html__('Dynamic Archive Posts', 'addons-for-elementor-builder'),
                 'status' => 1,
                 'categories' => 'archive',
+                'image' => 'dynamic-archive-posts.svg',
             ],
             'Page_Title' => [
                 'title' => esc_html__('Page Title', 'addons-for-elementor-builder'),
                 'status' => 1,
                 'categories' => 'header_footer',
+                'image' => 'page-title.svg',
             ],
             'Post_Excerpt' => [
                 'title' => esc_html__('Post Excerpt', 'addons-for-elementor-builder'),
                 'status' => 1,
                 'categories' => 'dynamic-loop-item, single',
+                'image' => 'post-excerpt.svg',
             ],
             'Post_Comments' => [
                 'title' => esc_html__('Post Comments', 'addons-for-elementor-builder'),
                 'status' => 1,
                 'categories' => 'dynamic-loop-item, single',
+                'image' => 'post-comments.svg',
             ],
             'Post_Content' => [
                 'title' => esc_html__('Post Content', 'addons-for-elementor-builder'),
                 'status' => 1,
                 'categories' => 'dynamic-loop-item, single',
+                'image' => 'post-content.svg',
             ],
             'Post_Date' => [
                 'title' => esc_html__('Post Date', 'addons-for-elementor-builder'),
                 'status' => 1,
                 'categories' => 'dynamic-loop-item, single',
+                'image' => 'post-date.svg',
             ],
             'Post_Featured_Image' => [
                 'title' => esc_html__('Featured Image', 'addons-for-elementor-builder'),
                 'status' => 1,
                 'categories' => 'dynamic-loop-item, single',
+                'image' => 'post-featured-image.svg',
             ],
             'Post_Navigation' => [
                 'title' => esc_html__('Post Navigation', 'addons-for-elementor-builder'),
                 'status' => 1,
                 'categories' => 'single',
+                'image' => 'post-navigation.svg',
             ],
             'Post_Terms' => [
                 'title' => esc_html__('Post Terms', 'addons-for-elementor-builder'),
                 'status' => 1,
                 'categories' => 'dynamic-loop-item, single',
+                'image' => 'post-terms.svg',
             ],
             'Post_Title' => [
                 'title' => esc_html__('Post Title', 'addons-for-elementor-builder'),
                 'status' => 1,
                 'categories' => 'dynamic-loop-item, single',
+                'image' => 'post-title.svg',
             ],
             'Post_Time' => [
                 'title' => esc_html__('Post Time', 'addons-for-elementor-builder'),
                 'status' => 1,
                 'categories' => 'dynamic-loop-item, single',
+                'image' => 'post-time.svg',
             ],
             'Site_Title' => [
                 'title' => esc_html__('Site Title', 'addons-for-elementor-builder'),
                 'status' => 1,
                 'categories' => 'header_footer',
+                'image' => 'site-title.svg',
             ],
+            'ProductImage' => [
+                'title' => esc_html__('Product Image', 'addons-for-elementor-builder'),
+                'status' => 1,
+                'categories' => 'single, woocommerce-elements-single',
+                'nsp' => 'Woo',
+                'image' => 'product-img.svg',
+            ],
+            'Add_To_Cart' => [
+                'title' => esc_html__('Woo Add To Cart', 'addons-for-elementor-builder'),
+                'status' => 1,
+                'nsp' => 'Woo',
+                'image' => 'add-to-cart.svg',
+            ],
+            'ProductExcerpt' => [
+                'title' => esc_html__('Product Excerpt', 'addons-for-elementor-builder'),
+                'status' => 1,
+                'categories' => 'single, woocommerce-elements-single',
+                'nsp' => 'Woo',
+                'image' => 'product-excerpt.svg',
+            ],
+            'ProductContent' => [
+                'title' => esc_html__('Product Content', 'addons-for-elementor-builder'),
+                'status' => 1,
+                'categories' => 'single, woocommerce-elements-single',
+                'nsp' => 'Woo',
+                'image' => 'product-content.svg',
+            ]
         ];
+        return $widgets;
     }
 
     /**
      * Get template builder widgets
      *
      * @since 1.3.0
-     * 
+     *
      * @param string $category
      *
      * @return array
@@ -358,75 +457,75 @@ class Widgets extends Base
         $output = [
             'interactive' => [
                 [
-                    Strs::key_words(4),
-                    Strs::key_words(11),
-                    Strs::key_words(4),
-                    Strs::key_words(12),
-                    Strs::key_words(4),
-                    Strs::key_words(13),
-                    Strs::key_words(19),
-                    Strs::key_words(14),
-                    Strs::key_words(17)
+                    'embed',
+                    'login,register',
+                    'embed',
+                    'map',
+                    'embed',
+                    'newsticker',
+                    'timeline',
+                    'order',
+                    'readingprogressbar'
                 ],
                 [
-                    Strs::key_words(4),
-                    Strs::key_words(3),
-                    Strs::key_words(8),
-                    Strs::key_words(19),
-                    Strs::key_words(14),
-                    Strs::key_words(17)
+                    'embed',
+                    'divider',
+                    'informationbox',
+                    'timeline',
+                    'order',
+                    'readingprogressbar'
                 ],
                 [
                     [
-                        Strs::key_words(0),
-                        Strs::key_words(5),
-                        Strs::key_words(19),
-                        Strs::key_words(4),
-                        Strs::key_words(17)
+                        'addons',
+                        'form',
+                        'timeline',
+                        'embed',
+                        'readingprogressbar'
                     ],
                     [
-                        Strs::key_words(4),
-                        Strs::key_words(13),
-                        Strs::key_words(16),
-                        Strs::key_words(20),
-                        Strs::key_words(4),
-                        Strs::key_words(20),
-                        Strs::key_words(4)
+                        'embed',
+                        'newsticker',
+                        'query',
+                        'upper',
+                        'embed',
+                        'upper',
+                        'embed'
                     ],
                     [
-                        Strs::key_words(18),
-                        Strs::key_words(2),
-                        Strs::key_words(17),
-                        Strs::key_words(8),
-                        Strs::key_words(15),
-                        Strs::key_words(19),
-                        Strs::key_words(18)
+                        'search',
+                        'control',
+                        'readingprogressbar',
+                        'informationbox',
+                        'pricebox',
+                        'timeline',
+                        'search'
                     ]
                 ]
             ],
             'advanced' => [
                 [
-                    Strs::key_words(3),
-                    Strs::key_words(24),
-                    Strs::key_words(13),
-                    Strs::key_words(0),
-                    Strs::key_words(12),
-                    Strs::key_words(8),
-                    Strs::key_words(2)
+                    'divider',
+                    'youtubefeed',
+                    'newsticker',
+                    'addons',
+                    'map',
+                    'informationbox',
+                    'control'
                 ],
                 [
-                    Strs::key_words(7),
-                    Strs::key_words(14),
-                    Strs::key_words(14),
-                    Strs::key_words(10)
+                    'hotspot',
+                    'order',
+                    'order',
+                    'kits'
                 ],
                 [
-                    Strs::key_words(18),
-                    Strs::key_words(2),
-                    Strs::key_words(17),
-                    Strs::key_words(8),
-                    Strs::key_words(15),
-                    Strs::key_words(19)
+                    'search',
+                    'control',
+                    'readingprogressbar',
+                    'informationbox',
+                    'pricebox',
+                    'timeline'
                 ]
             ]
         ];
@@ -476,14 +575,18 @@ class Widgets extends Base
         foreach ($widgets as $widget_key => $widget) {
             if (isset($widget['status']) && $widget['status'] == 1) {
 
+                $widget_class = $widget['class'] ?? $widget_key;
+
                 if (isset($widget['nsp']) && trim($widget['nsp'])) {
                     if ($widget['nsp'] == 1) {
-                        $widget_key = str_replace('_', '', $widget_key) . '\\' . $widget_key;
+                        $widget_key = str_replace('_', '', $widget_class) . '\\' . $widget_class;
                     } else {
-                        $widget_key = trim($widget['nsp']) . '\\' . $widget_key;
+                        $widget_key = trim($widget['nsp']) . '\\' . $widget_class;
                     }
                 } elseif (trim($name_space)) {
-                    $widget_key = $name_space . '\\' . $widget_key;
+                    $widget_key = $name_space . '\\' . $widget_class;
+                } else {
+                    $widget_key = $widget_class;
                 }
 
                 $pro_init = '\AFEB\PRO\Widgets\\' . str_replace('_', '', $widget_key);
@@ -510,12 +613,22 @@ class Widgets extends Base
      */
     public function register_widgets_action($widgets_manager)
     {
+        // Prevent fatal if WooCommerce is missing
+        if (class_exists('WooCommerce'))
+        {
+            $widgets_manager->register(new \AFEB\Widgets\Woo\ProductImage());
+            $widgets_manager->register(new \AFEB\Widgets\Woo\ProductExcerpt());
+            $widgets_manager->register(new \AFEB\Widgets\Woo\ProductContent());
+            $widgets_manager->register(new \AFEB\Widgets\Woo\AddToCart());
+        }
+
         $all_widgets = array_merge($this->widgets(), $this->trdpt_widgets());
         $options = array_merge(get_option('afeb-widgets-status', []), get_option('afeb-3rdpt-widgets-status', []));
         $widgets = array_replace_recursive($all_widgets, $options);
 
         $this->register_widgets($widgets, $widgets_manager);
 
+        add_action('elementor/widgets/register', [$this, 'register_widgets_action']);
         do_action('afeb/widgets/after_register_widgets', $widgets_manager);
     }
 
@@ -548,7 +661,7 @@ class Widgets extends Base
 
     /**
      * Content of feature request section
-     * 
+     *
      * @since 1.2.0
      *
      * @param object $helper
@@ -558,10 +671,10 @@ class Widgets extends Base
     {
         $helper->raw_html($widget, 'feature_request', sprintf(
             '<div class="afeb-feature-request-box">' .
-                '<img src="%s" alt="%s">' .
-                '<span>%s</span>' .
-                '<a class="afeb-link" href="%s" target="_blank">%s <i class="fa fa-cubes"></i><a>' .
-                '<div>',
+            '<img src="%s" alt="%s">' .
+            '<span>%s</span>' .
+            '<a class="afeb-link" href="%s" target="_blank">%s <i class="fa fa-cubes"></i><a>' .
+            '<div>',
             esc_url($helper->assets_url('img/dashboard-support-feedback-bg.svg')),
             esc_html__('Request a feature', 'addons-for-elementor-builder'),
             esc_html__('Missing an option, need a new widget, or have a feature idea? Feel free to share it with us.', 'addons-for-elementor-builder'),
@@ -586,7 +699,7 @@ class Widgets extends Base
 
     /**
      * Content of bug report section
-     * 
+     *
      * @since 1.2.0
      *
      * @param object $helper
@@ -596,10 +709,10 @@ class Widgets extends Base
     {
         $helper->raw_html($widget, 'bug_report', sprintf(
             '<div class="afeb-bug-report-box">' .
-                '<img src="%s" alt="%s">' .
-                '<span>%s</span>' .
-                '<a class="afeb-link" href="%s" target="_blank">%s <i class="fa fa-bug"></i><a>' .
-                '<div>',
+            '<img src="%s" alt="%s">' .
+            '<span>%s</span>' .
+            '<a class="afeb-link" href="%s" target="_blank">%s <i class="fa fa-bug"></i><a>' .
+            '<div>',
             esc_url($helper->assets_url('img/dashboard-support-feedback-bg.svg')),
             esc_html__('Report a Bug', 'addons-for-elementor-builder'),
             esc_html__('Is there an issue? Please report it to us so we can fix it in the next version of the plugin.', 'addons-for-elementor-builder'),
@@ -748,6 +861,10 @@ class Widgets extends Base
      */
     public static function get_widget_settings($page_id, $widget_id)
     {
+        if (!did_action('elementor/loaded') || !class_exists(Plugin::class)) {
+            return [];
+        }
+
         $document = Plugin::instance()->documents->get($page_id);
         $settings = [];
         if ($document) {
@@ -777,3 +894,8 @@ class Widgets extends Base
         return is_array($settings) ? $settings : [];
     }
 }
+
+
+
+
+

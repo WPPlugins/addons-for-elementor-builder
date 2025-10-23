@@ -102,7 +102,7 @@ class Helper extends Base
         $return = '';
 
         // Elementor Not Installed
-        if (!class_exists(Plugin::class)) return $return;
+        if (!class_exists(Plugin::class) || !did_action('elementor/loaded')) return $return;
 
         $kit = Plugin::instance()->kits_manager->get_active_kit();
         $active_kit_id = $kit->get_id();
@@ -632,31 +632,155 @@ class Helper extends Base
      */
     public static function get_posts_by_type($type, $args = []): array
     {
+        // ✅ Direct numeric ID lookup first
+        if (isset($args['s']) && is_numeric($args['s'])) {
+            $post_id = absint($args['s']);
+            $post = get_post($post_id);
+
+            if ($post && $post->post_type === $type && $post->post_status === 'publish') {
+                return [
+                    $post->ID => $post->post_title ?: sprintf(
+                        __('(no title) – ID: %d', 'addons-for-elementor-builder'),
+                        $post->ID
+                    ),
+                ];
+            }
+        }
+
+        // If nothing passed, bail
+        if (empty($type) || !post_type_exists($type)) {
+            return [];
+        }
+
+        // 🔍 Normal behavior
         $defaults = [
-            'post_type' => $type,
-            'posts_per_page' => -1,
+            'post_type'           => $type,
+            'posts_per_page'      => -1,
             'ignore_sticky_posts' => true,
-            'suppress_filters' => false,
-            'post_status' => ['publish']
+            'suppress_filters'    => false,
+            'post_status'         => ['publish'],
+        ];
+
+        // Allow drafts/private in Elementor editor
+        if (
+            (defined('ELEMENTOR_VERSION') && \Elementor\Plugin::$instance->editor->is_edit_mode())
+            || isset($_GET['elementor-preview'])
+        ) {
+            $defaults['post_status'] = ['publish', 'draft', 'private'];
+        }
+
+        $parsed_args = wp_parse_args($args, $defaults);
+        $posts       = get_posts($parsed_args);
+
+        // Default item logic
+        if (!empty($parsed_args['def_item'])) {
+            if ($parsed_args['def_item'] === 'non') {
+                // Add a 'None' entry without dropping actual posts
+                $posts_output[0] = esc_html__('None', 'addons-for-elementor-builder');
+            } else {
+                $posts_output = self::new_array_items([], $parsed_args['def_item']);
+            }
+        }
+
+        foreach ($posts as $post) {
+            $posts_output[$post->ID] = html_entity_decode(get_the_title($post->ID));
+        }
+
+        return $posts_output;
+    }
+
+    public static function get_terms($taxonomy = 'product_cat', $args = []) {
+        $defaults = [
+                'taxonomy'   => $taxonomy,
+                'hide_empty' => false,
+                'orderby'    => 'name',
+                'order'      => 'ASC'
+        ];
+        $terms = get_terms(wp_parse_args($args, $defaults));
+
+        $options = [];
+        if (!is_wp_error($terms)) {
+            foreach ($terms as $term) {
+                $options[$term->term_id] = $term->name;
+            }
+        }
+        return $options;
+    }
+
+    /**
+     * Safe term fetcher for Elementor controls
+     *
+     * Always returns an array, handles missing taxonomies,
+     * WordPress errors, and optionally adds a default item.
+     *
+     * @since 1.0.0
+     *
+     * @param string $taxonomy The taxonomy slug (e.g., 'product_cat')
+     * @param array  $args     Query arguments for get_terms()
+     *
+     * @return array [ term_id => term_name ]
+     */
+    public static function get_terms_safe(string $taxonomy, array $args = []): array
+    {
+        // Bail if taxonomy is not ready
+        if (empty($taxonomy) || !taxonomy_exists($taxonomy)) {
+            return [];
+        }
+
+        $defaults = [
+                'taxonomy'   => $taxonomy,
+                'hide_empty' => false,
+                'orderby'    => 'name',
+                'order'      => 'ASC',
         ];
 
         $parsed_args = wp_parse_args($args, $defaults);
-        $posts = get_posts($parsed_args);
-        $posts_output = (!empty($posts) &&
-            !empty($parsed_args['def_item'])) ?
-            self::new_array_items([], $parsed_args['def_item']) : [];
 
-        foreach ($posts as $post)
-            $posts_output[$post->ID] = $post->post_title;
+        $terms = get_terms($parsed_args);
 
-        return $posts_output;
+        if (is_wp_error($terms) || empty($terms)) {
+            return [];
+        }
+
+        $output = !empty($parsed_args['def_item'])
+                ? self::new_array_items([], $parsed_args['def_item'])
+                : [];
+
+        foreach ($terms as $term) {
+            $output[$term->term_id] = $term->name;
+        }
+
+        return $output;
+    }
+
+
+    /**
+     * Get a single post by numeric ID if type matches
+     *
+     * @since 1.2.0
+     *
+     * @param int    $id
+     * @param string $type
+     * @return array
+     */
+    public static function get_post_by_id_if_type(int $id, string $type): array
+    {
+        $post = get_post($id);
+
+        if ($post && $post->post_type === $type && $post->post_status === 'publish') {
+            return [
+                    $post->ID => $post->post_title ?: sprintf(__('(no title) – ID: %d', 'addons-for-elementor-builder'), $post->ID),
+            ];
+        }
+
+        return [];
     }
 
     /**
      * Retrieves the terms by Tax
      * 
      * @since 1.2.0
-     * 
+     *
      * @param string $tax
      * @param array $args
      * 
@@ -664,6 +788,7 @@ class Helper extends Base
      */
     public static function get_terms_by_tax($tax, $args = []): array
     {
+
         $defaults = [
             'taxonomy' => $tax,
             'hide_empty' => false
@@ -848,6 +973,12 @@ class Helper extends Base
 
         return $items;
     }
+    public function get_product($product_id) {
+        if (function_exists('wc_get_product')) {
+            return wc_get_product($product_id);
+        }
+        return null;
+    }
 
     public function get_alignment_options(): array
     {
@@ -859,4 +990,5 @@ class Helper extends Base
 
         return is_rtl() ? array_reverse($options) : $options;
     }
+
 }

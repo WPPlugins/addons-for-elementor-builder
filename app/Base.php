@@ -153,7 +153,14 @@ class Base
         if (!is_array($feed)) {
             $feed = [];
             $dom_doc_object = new DOMDocument();
-            $dom_doc_object->load($url);
+            $previous = libxml_use_internal_errors(true);
+            $loaded = $dom_doc_object->load($url);
+            libxml_clear_errors();
+            libxml_use_internal_errors($previous);
+
+            if (!$loaded) {
+                return $feed;
+            }
 
             foreach ($dom_doc_object->getElementsByTagName('item') as $node) {
                 $item = [
