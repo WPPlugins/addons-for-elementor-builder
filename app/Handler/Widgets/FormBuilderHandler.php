@@ -367,9 +367,9 @@ class FormBuilderHandler extends Handler
             'post_status' => 'publish',
             'post_title'  => $form_title ?: "Vertex Submission",
             'post_type'   => Submissions::SUBMISSIONS_POST_TYPE,
-        ]);
+        ], true);
 
-        if (!$id) return false;
+        if (is_wp_error($id) || !$id) return false;
 
         if (trim($form_title)) update_post_meta($id, 'afeb_form_name', $form_title);
 

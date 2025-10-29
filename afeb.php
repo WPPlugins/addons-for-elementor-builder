@@ -22,7 +22,7 @@ final class Vertex_Addons_For_Elementor
      *
      * @var string
      */
-    public $version = '1.6.0';
+    public $version = '1.6.1';
 
     /**
      * The single instance of the class

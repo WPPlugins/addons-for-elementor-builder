@@ -170,7 +170,7 @@ wp_nonce_field( 'afeb_submissions_cpt', '_afeb_submissions_nonce' );
             // Append AJAX action manually
             formData.append('action', 'afeb_update_submission');
             formData.append('post_id', '<?php echo esc_js($post_id); ?>');
-            formData.append('nonce', '<?php echo wp_create_nonce( 'afeb_admin_submission' ); ?>');
+            formData.append('nonce', '<?php echo esc_js( wp_create_nonce( 'afeb_admin_submission' ) ); ?>');
 
             // Append our fields manually from DOM
             $('#afeb-submission-edit').find('input[name],textarea[name],select[name]').each(function(){

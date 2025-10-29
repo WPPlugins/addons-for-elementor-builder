@@ -224,13 +224,6 @@ class Widgets extends Base
                 'nsp' => 1,
                 'image' => 'search-form.svg',
             ],
-            'Woo_MyAccount' => [
-                'title' => esc_html__('Woo My Account', 'addons-for-elementor-builder'),
-                'status' => 1,
-                'class' => 'MyAccount',
-                'nsp' => 'Woo',
-                'image' => 'myacc.svg',
-            ],
             'Site_Logo' => [
                 'title' => esc_html__('Site Logo', 'addons-for-elementor-builder'),
                 'status' => 1,
@@ -267,26 +260,6 @@ class Widgets extends Base
                 'status' => 1,
                 'nsp' => 1,
                 'image' => 'timeline.svg',
-            ],
-            'Woo_Checkout' => [
-                'title' => esc_html__('Woo Checkout', 'addons-for-elementor-builder'),
-                'status' => 1,
-                'class' => 'Checkout',
-                'nsp' => 'Woo',
-                'image' => 'checkout.svg',
-            ],
-            'ProductCategory' => [
-                'title' => esc_html__('Woo Product Category', 'addons-for-elementor-builder'),
-                'status' => class_exists('WooCommerce') ? 1 : 0,
-                'nsp' => 'Woo',
-                'image' => 'products-category.svg',
-            ],
-            'ProductTags' => [
-                'title' => esc_html__('Woo Product Tags', 'addons-for-elementor-builder'),
-                'status' => 1,
-                'categories' => 'single, woocommerce-elements-single',
-                'nsp' => 'Woo',
-                'image' => 'product-tags.svg',
             ],
         ];
         return $widgets;
@@ -392,33 +365,6 @@ class Widgets extends Base
                 'categories' => 'header_footer',
                 'image' => 'site-title.svg',
             ],
-            'ProductImage' => [
-                'title' => esc_html__('Product Image', 'addons-for-elementor-builder'),
-                'status' => 1,
-                'categories' => 'single, woocommerce-elements-single',
-                'nsp' => 'Woo',
-                'image' => 'product-img.svg',
-            ],
-            'Add_To_Cart' => [
-                'title' => esc_html__('Woo Add To Cart', 'addons-for-elementor-builder'),
-                'status' => 1,
-                'nsp' => 'Woo',
-                'image' => 'add-to-cart.svg',
-            ],
-            'ProductExcerpt' => [
-                'title' => esc_html__('Product Excerpt', 'addons-for-elementor-builder'),
-                'status' => 1,
-                'categories' => 'single, woocommerce-elements-single',
-                'nsp' => 'Woo',
-                'image' => 'product-excerpt.svg',
-            ],
-            'ProductContent' => [
-                'title' => esc_html__('Product Content', 'addons-for-elementor-builder'),
-                'status' => 1,
-                'categories' => 'single, woocommerce-elements-single',
-                'nsp' => 'Woo',
-                'image' => 'product-content.svg',
-            ]
         ];
         return $widgets;
     }
@@ -439,6 +385,12 @@ class Widgets extends Base
 
         foreach ($template_builder_widgets as $widget_key => $widget)
             $widgets[$widget_key] = $widget;
+
+        foreach ($this->trdpt_widgets() as $widget_key => $widget) {
+            if (!empty($widget['template_builder'])) {
+                $widgets[$widget_key] = $widget;
+            }
+        }
 
         return $widgets;
     }
@@ -542,7 +494,69 @@ class Widgets extends Base
      */
     public function trdpt_widgets()
     {
-        $output = [];
+        $woo_status = class_exists('WooCommerce') ? 1 : 0;
+
+        $output = [
+            'Woo_MyAccount' => [
+                'title' => esc_html__('Woo My Account', 'addons-for-elementor-builder'),
+                'status' => $woo_status,
+                'class' => 'MyAccount',
+                'nsp' => 'Woo',
+                'image' => 'myacc.svg',
+            ],
+            'Woo_Checkout' => [
+                'title' => esc_html__('Woo Checkout', 'addons-for-elementor-builder'),
+                'status' => $woo_status,
+                'class' => 'Checkout',
+                'nsp' => 'Woo',
+                'image' => 'checkout.svg',
+            ],
+            'ProductCategory' => [
+                'title' => esc_html__('Woo Product Category', 'addons-for-elementor-builder'),
+                'status' => $woo_status,
+                'nsp' => 'Woo',
+                'image' => 'products-category.svg',
+            ],
+            'ProductTags' => [
+                'title' => esc_html__('Woo Product Tags', 'addons-for-elementor-builder'),
+                'status' => $woo_status,
+                'categories' => 'single, woocommerce-elements-single',
+                'nsp' => 'Woo',
+                'image' => 'product-tags.svg',
+            ],
+            'ProductImage' => [
+                'title' => esc_html__('Product Image', 'addons-for-elementor-builder'),
+                'status' => $woo_status,
+                'categories' => 'single, woocommerce-elements-single',
+                'nsp' => 'Woo',
+                'image' => 'product-img.svg',
+                'template_builder' => true,
+            ],
+            'Add_To_Cart' => [
+                'title' => esc_html__('Woo Add To Cart', 'addons-for-elementor-builder'),
+                'status' => $woo_status,
+                'nsp' => 'Woo',
+                'image' => 'add-to-cart.svg',
+                'template_builder' => true,
+            ],
+            'ProductExcerpt' => [
+                'title' => esc_html__('Product Excerpt', 'addons-for-elementor-builder'),
+                'status' => $woo_status,
+                'categories' => 'single, woocommerce-elements-single',
+                'nsp' => 'Woo',
+                'image' => 'product-excerpt.svg',
+                'template_builder' => true,
+            ],
+            'ProductContent' => [
+                'title' => esc_html__('Product Content', 'addons-for-elementor-builder'),
+                'status' => $woo_status,
+                'categories' => 'single, woocommerce-elements-single',
+                'nsp' => 'Woo',
+                'image' => 'product-content.svg',
+                'template_builder' => true,
+            ],
+        ];
+
         return apply_filters('afeb/widgets/trdpt_widgets', $output);
     }
 
@@ -558,6 +572,23 @@ class Widgets extends Base
     public function trdpt_plugins($widgets_key = '')
     {
         $output = ['pname' => '', 'ppath' => ''];
+
+        $woocommerce_widgets = [
+            'Woo_MyAccount',
+            'Woo_Checkout',
+            'ProductCategory',
+            'ProductTags',
+            'ProductImage',
+            'Add_To_Cart',
+            'ProductExcerpt',
+            'ProductContent',
+        ];
+
+        if (strpos($widgets_key, 'Woo') !== false || in_array($widgets_key, $woocommerce_widgets, true)) {
+            $output['pname'] = 'woocommerce';
+            $output['ppath'] = $output['pname'] . '/woocommerce.php';
+        }
+
         return apply_filters('afeb/widgets/trdpt_plugins', $output, $widgets_key);
     }
 
@@ -573,6 +604,10 @@ class Widgets extends Base
     public function register_widgets($widgets = [], $widgets_manager = null, $name_space = '')
     {
         foreach ($widgets as $widget_key => $widget) {
+            if (!empty($widget['template_builder']) && $name_space !== 'TemplateBuilder') {
+                continue;
+            }
+
             if (isset($widget['status']) && $widget['status'] == 1) {
 
                 $widget_class = $widget['class'] ?? $widget_key;

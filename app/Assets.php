@@ -88,43 +88,21 @@ class Assets extends Base
             time()
         );
 
-        // Swiper (rollback to afterInit-supporting version)
-        wp_enqueue_style(
-            'afeb-swiper',
-            'https://unpkg.com/swiper@7.4.1/swiper-bundle.min.css',
-            [],
-            '7.4.1'
-        );
-
-        wp_enqueue_script(
-            'afeb-swiper',
-            'https://unpkg.com/swiper@7.4.1/swiper-bundle.min.js',
-            [],
-            '7.4.1',
-            false
-        );
+        // Swiper
+        $this->register_swiper_assets();
+        wp_enqueue_style('swiper');
+        wp_enqueue_script('swiper');
 
         // Lightbox
-        wp_enqueue_style(
-            'afeb-lightbox',
-            'https://cdnjs.cloudflare.com/ajax/libs/glightbox/3.2.0/css/glightbox.min.css',
-            [],
-            '3.2.0'
-        );
-
-        wp_enqueue_script(
-            'afeb-lightbox',
-            'https://cdnjs.cloudflare.com/ajax/libs/glightbox/3.2.0/js/glightbox.min.js',
-            [],
-            '3.2.0',
-            true
-        );
+        $this->register_glightbox_assets();
+        wp_enqueue_style('glightbox');
+        wp_enqueue_script('glightbox');
 
         // Widget JS
         wp_enqueue_script(
             'afeb-woo-product-images',
             $this->assets_url('js/afeb-woo-product-images.js'),
-            ['jquery', 'afeb-swiper', 'afeb-lightbox'],
+            ['jquery', 'swiper', 'glightbox'],
             AFEB_VERSION,
             true
         );
@@ -162,10 +140,12 @@ class Assets extends Base
     public function woo_product_image_script()
     {
         $handle = 'afeb-woo-product-images';
+        $this->register_swiper_assets();
+        $this->register_glightbox_assets();
         wp_register_script(
             $handle,
             $this->assets_url('js/afeb-woo-product-images.js'),
-            ['jquery'],
+            ['jquery', 'swiper', 'glightbox'],
             AFEB_VERSION,
             true
         );
@@ -1496,6 +1476,54 @@ class Assets extends Base
         $handle = 'afeb-wrapper-link-script';
         wp_register_script($handle, $this->assets_url('js/wrapper-link.min.js'), ['jquery'], AFEB_VERSION, [], true);
         wp_enqueue_script($handle);
+    }
+
+    private function register_swiper_assets()
+    {
+        if (!wp_style_is('swiper', 'registered'))
+        {
+            wp_register_style(
+                'swiper',
+                $this->assets_url('packages/swiper/swiper-bundle.min.css'),
+                [],
+                '9.3.2'
+            );
+        }
+
+        if (!wp_script_is('swiper', 'registered'))
+        {
+            wp_register_script(
+                'swiper',
+                $this->assets_url('packages/swiper/swiper-bundle.min.js'),
+                [],
+                '9.3.2',
+                true
+            );
+        }
+    }
+
+    private function register_glightbox_assets()
+    {
+        if (!wp_style_is('glightbox', 'registered'))
+        {
+            wp_register_style(
+                'glightbox',
+                $this->assets_url('packages/glightbox/glightbox.min.css'),
+                [],
+                '3.2.0'
+            );
+        }
+
+        if (!wp_script_is('glightbox', 'registered'))
+        {
+            wp_register_script(
+                'glightbox',
+                $this->assets_url('packages/glightbox/glightbox.min.js'),
+                [],
+                '3.2.0',
+                true
+            );
+        }
     }
 
     public function woo_add_to_cart_script()

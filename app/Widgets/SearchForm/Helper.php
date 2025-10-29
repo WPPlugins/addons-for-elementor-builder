@@ -134,10 +134,14 @@ class Helper
             return;
         }
 
-        $css = '';
-        $css = sprintf('<style id="%s">%s</style>', 'afeb-dynamic-loop-' . $template_id, $css);
+        $style_id = 'afeb-dynamic-loop-' . sanitize_key($template_id);
+        $sanitized_css = wp_strip_all_tags($post_css);
 
-        echo $css; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+        printf(
+            '<style id="%s">%s</style>',
+            esc_attr($style_id),
+            $sanitized_css
+        );
 
         Plugin::instance()->documents->restore_document();
     }

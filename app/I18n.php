@@ -41,10 +41,5 @@ class I18n extends Base
         {
             load_textdomain('addons-for-elementor-builder', $language_file_path);
         }
-        else
-        {
-            // Otherwise use plugin directory /path/to/plugin/i18n/languages/addons-for-elementor-builder-en_US.mo
-            load_plugin_textdomain('addons-for-elementor-builder', false, dirname(AFEB_BASENAME) . '/i18n/languages/');
-        }
     }
 }

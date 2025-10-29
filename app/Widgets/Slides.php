@@ -854,53 +854,10 @@ class Slides extends Widget_Base
             return;
         }
 
-        $title_tag = Utils::validate_html_tag($settings['slides_title_tag']);
-        $description_tag = Utils::validate_html_tag($settings['slides_description_tag']);
+        $title_tag = tag_escape(Utils::validate_html_tag($settings['slides_title_tag']));
+        $description_tag = tag_escape(Utils::validate_html_tag($settings['slides_description_tag']));
 
-        $this->add_render_attribute('button', 'class', ['elementor-button', 'afeb-slides-item-button']);
-
-        $slides = [];
         $slide_count = 0;
-
-        foreach ($settings['slides_content_repeater'] as $slide) {
-            $slide_html = '';
-            $btn_attributes = '';
-            $slide_attributes = '';
-            $slide_element = 'div';
-            $btn_element = 'a';
-
-            if (!empty($slide['link']['url'])) {
-                $this->add_link_attributes('slide_link' . $slide_count, $slide['link']);
-
-                if ($slide['link_click'] === 'button') {
-                    $btn_attributes = $this->get_render_attribute_string('slide_link' . $slide_count);
-                } else {
-                    $slide_element = 'a';
-                    $slide_attributes = $this->get_render_attribute_string('slide_link' . $slide_count);
-                }
-            }
-
-            $slide_html .= '<' . $slide_element . ' class="afeb-slides-item-inner" ' . $slide_attributes . '>';
-            $slide_html .= '<div class="afeb-slides-contents">';
-
-            if ($slide['heading']) {
-                $slide_html .= '<' . $title_tag . ' class="afeb-slides-item-heading">' . $slide['heading'] . '</' . $title_tag . '>';
-            }
-
-            if ($slide['description']) {
-                $slide_html .= '<' . $description_tag . ' class="afeb-slides-item-description">' . $slide['description'] . '</' . $description_tag . '>';
-            }
-
-            if ($slide['button_text']) {
-                $slide_html .= '<' . $btn_element . ' ' . $btn_attributes . ' ' . $this->get_render_attribute_string('button') . '>' . $slide['button_text'] . '</' . $btn_element . '>';
-            }
-
-            $slide_html .= '</div></' . $slide_element . '>';
-            $slide_html = '<div class="afeb-slides-item-bg" role="img"></div>' . $slide_html;
-            $slides[] = '<div class="elementor-repeater-item-' . esc_attr($slide['_id']) . ' afeb-slides-item" role="group" aria-roledescription="slide">' . $slide_html . '</div>';
-
-            $slide_count++;
-        }
 
         $slick = [
             'adaptiveHeight' => false,
@@ -927,10 +884,62 @@ class Slides extends Widget_Base
 
 ?>
         <div <?php $this->print_render_attribute_string('slides'); ?>>
-            <?php
-            // PHPCS - Slides for each is safe.
-            echo implode('', $slides); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+            <?php foreach ($settings['slides_content_repeater'] as $slide):
+                $slide_element = 'div';
+                $slide_wrapper_key = 'slide-wrapper-' . $slide_count;
+                $button_key = 'slide-button-' . $slide_count;
+                $slide_item_key = 'slide-item-' . $slide_count;
+
+                $this->add_render_attribute($slide_wrapper_key, 'class', 'afeb-slides-item-inner');
+                $this->add_render_attribute($button_key, 'class', ['elementor-button', 'afeb-slides-item-button']);
+
+                if (!empty($slide['link']['url'])) {
+                    if ($slide['link_click'] === 'button') {
+                        $this->add_link_attributes($button_key, $slide['link']);
+                    } else {
+                        $slide_element = 'a';
+                        $this->add_link_attributes($slide_wrapper_key, $slide['link']);
+                    }
+                }
+
+                $this->add_render_attribute($slide_item_key, 'class', [
+                    'elementor-repeater-item-' . sanitize_html_class($slide['_id']),
+                    'afeb-slides-item'
+                ]);
+                $this->add_render_attribute($slide_item_key, 'role', 'group');
+                $this->add_render_attribute($slide_item_key, 'aria-roledescription', 'slide');
+
+                $slide_tag = tag_escape($slide_element);
+                $button_element = (!empty($slide['link']['url']) && $slide['link_click'] === 'button') ? 'a' : 'span';
+                $button_tag = tag_escape($button_element);
             ?>
+                <div <?php $this->print_render_attribute_string($slide_item_key); ?>>
+                    <div class="afeb-slides-item-bg" role="img"></div>
+                    <<?php echo $slide_tag; ?> <?php $this->print_render_attribute_string($slide_wrapper_key); ?>>
+                        <div class="afeb-slides-contents">
+                            <?php if (!empty($slide['heading'])): ?>
+                                <<?php echo $title_tag; ?> class="afeb-slides-item-heading">
+                                    <?php echo wp_kses_post($slide['heading']); ?>
+                                </<?php echo $title_tag; ?>>
+                            <?php endif; ?>
+
+                            <?php if (!empty($slide['description'])): ?>
+                                <<?php echo $description_tag; ?> class="afeb-slides-item-description">
+                                    <?php echo wp_kses_post($slide['description']); ?>
+                                </<?php echo $description_tag; ?>>
+                            <?php endif; ?>
+
+                            <?php if (!empty($slide['button_text'])): ?>
+                                <<?php echo $button_tag; ?> <?php $this->print_render_attribute_string($button_key); ?>>
+                                    <?php echo esc_html($slide['button_text']); ?>
+                                </<?php echo $button_tag; ?>>
+                            <?php endif; ?>
+                        </div>
+                    </<?php echo $slide_tag; ?>>
+                </div>
+            <?php
+                $slide_count++;
+            endforeach; ?>
         </div>
 <?php
     }

@@ -1567,8 +1567,14 @@ class FormBuilder extends Widget_Base
                     ob_start();
                     Icons_Manager::render_icon($value['step_icon'], ['aria-hidden' => 'true']);
                     $step_icon[] = ob_get_clean();
-                    $step_label[] = '<span class="afeb-step-main-label">' . $value['field_label'] . '</span>';
-                    $step_sub_label[] = '<span class="afeb-step-sub-label">' . $value['field_sub_label'] . '</span>';
+                    $step_label[] = sprintf(
+                        '<span class="afeb-step-main-label">%s</span>',
+                        esc_html($value['field_label'])
+                    );
+                    $step_sub_label[] = sprintf(
+                        '<span class="afeb-step-sub-label">%s</span>',
+                        esc_html($value['field_sub_label'])
+                    );
                 }
             }
 
@@ -1601,7 +1607,7 @@ class FormBuilder extends Widget_Base
                     else if ($settings['step_type'] == 'icon_text')
                         $step_html = '<span class="afeb-step"><span class="afeb-step-content">' . $step_icon[$i] . '</span><span class="afeb-step-label">' . $step_label[$i] . $step_sub_label[$i] . '</span></span>';
 
-                    echo $step_html;
+                    echo wp_kses_post($step_html);
 
                     if ($settings['show_separator'] == 'yes') {
                         echo '<span class="afeb-step-sep"></span>';
@@ -1612,7 +1618,7 @@ class FormBuilder extends Widget_Base
             }
             echo '</div>';
             ?>
-            <div <?php echo $this->get_render_attribute_string('wrapper'); ?>>
+            <div <?php $this->print_render_attribute_string('wrapper'); ?>>
                 <?php
                 $step_count = 0;
                 $field_count = 0;
@@ -1765,10 +1771,15 @@ class FormBuilder extends Widget_Base
             if (($this->is_editor == 'yes' && !empty($settings['success_message_box_preview'])))
                 $_COOKIE['afeb_form_submit_success_' . $this->get_id()] = !empty($settings['success_message']) ?
                     $settings['success_message'] : OldCHelper::$LIM;
-            if (!empty($_COOKIE['afeb_form_submit_success_' . $this->get_id()])): ?>
+            $form_submit_success_cookie_key = 'afeb_form_submit_success_' . $this->get_id();
+            $form_submit_success_message = '';
+            if (!empty($_COOKIE[$form_submit_success_cookie_key])) {
+                $form_submit_success_message = sanitize_text_field(wp_unslash($_COOKIE[$form_submit_success_cookie_key]));
+            }
+            if (!empty($form_submit_success_message)): ?>
                 <div class="afeb-field-group afeb-form-builder-message-group">
                     <div class="afeb-form-builder-success-box">
-                        <?php echo esc_html($_COOKIE['afeb_form_submit_success_' . $this->get_id()]); ?>
+                        <?php echo esc_html($form_submit_success_message); ?>
                     </div>
                 </div>
             <?php endif; ?>
@@ -1776,11 +1787,16 @@ class FormBuilder extends Widget_Base
             if (($this->is_editor == 'yes' && !empty($settings['error_message_box_preview'])))
                 $_COOKIE['afeb_form_submit_error_' . $this->get_id()] = !empty($settings['error_message']) ?
                     $settings['error_message'] : OldCHelper::$LIM;
-            if (!empty($_COOKIE['afeb_form_submit_error_' . $this->get_id()])) :
+            $form_submit_error_cookie_key = 'afeb_form_submit_error_' . $this->get_id();
+            $form_submit_error_message = '';
+            if (!empty($_COOKIE[$form_submit_error_cookie_key])) {
+                $form_submit_error_message = sanitize_text_field(wp_unslash($_COOKIE[$form_submit_error_cookie_key]));
+            }
+            if (!empty($form_submit_error_message)) :
             ?>
                 <div class="afeb-field-group afeb-form-builder-message-group">
                     <div class="afeb-form-builder-error-box">
-                        <?php echo esc_html($_COOKIE['afeb_form_submit_error_' . $this->get_id()]); ?>
+                        <?php echo esc_html($form_submit_error_message); ?>
                     </div>
                 </div>
             <?php endif; ?>

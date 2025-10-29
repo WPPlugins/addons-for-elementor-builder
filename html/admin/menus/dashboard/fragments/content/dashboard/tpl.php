@@ -55,6 +55,13 @@ $system = new System();
 
                 <div class="afeb-changelog-list-box">
                     <div class="afeb-changelog-date">
+                        <?php esc_html_e('October 28, 2025', 'addons-for-elementor-builder'); ?>
+                        <span class="afeb-changelog-version"><?php esc_html_e('Version 1.6.1', 'addons-for-elementor-builder'); ?></span>
+                    </div>
+                    <ul class="afeb-changelog-list">
+                        <li><?php esc_html_e('Fixed : Enhanced the security and fixed some minor issues.', 'addons-for-elementor-builder'); ?></li>
+                    </ul>
+                    <div class="afeb-changelog-date">
                         <?php esc_html_e('October 22, 2025', 'addons-for-elementor-builder'); ?>
                         <span class="afeb-changelog-version"><?php esc_html_e('Version 1.6.0', 'addons-for-elementor-builder'); ?></span>
                     </div>
@@ -105,7 +112,7 @@ $system = new System();
                         <li><?php esc_html_e('Added : Live search and Ajax functionality in the Search Widget', 'addons-for-elementor-builder'); ?></li>
                         <li><?php esc_html_e('Added : Layout animation feature in the Dynamic Grid/Carousel Widget', 'addons-for-elementor-builder'); ?></li>
                         <li><?php esc_html_e('Added : Irregular grid feature for the 2-column layout in the Dynamic Grid/Carousel Widget', 'addons-for-elementor-builder'); ?></li>
-                        <li><?php esc_html_e('Added : \'Stay in Column\' feature in the Sticky Extension', 'addons-for-elementor-builder'); ?></li>
+                        <li><?php esc_html_e("Added : 'Stay in Column' feature in the Sticky Extension", 'addons-for-elementor-builder'); ?></li>
                         <li><?php esc_html_e('Added : Feature to display pages related to each demo in the Templates Kit section', 'addons-for-elementor-builder'); ?></li>
                     </ul>
                 </div>
@@ -505,7 +512,7 @@ $system = new System();
                     <?php esc_html_e("We are really thankful to you that you have chosen our plugin. If our plugin brings a smile in your face while working, please share your happiness by giving us a 5 starts rating in WordPress Org. It will make us happy and won't take more than 2 minutes.", 'addons-for-elementor-builder'); ?>
                 </p>
                 <div class="afeb-space afeb-mr-20"></div>
-                <a class="afeb-box-btn afeb-primary-btn" href="https://wordpress.org/support/plugin/addons-for-elementor-builder/reviews/?filter=5" target="_blank">
+                <a class="afeb-box-btn afeb-primary-btn" href="https://wordpress.org/support/plugin/addons-for-elementor-builder/reviews/" target="_blank">
                     <?php esc_html_e("Rate On WordPress", 'addons-for-elementor-builder'); ?>
                 </a>
             </div>

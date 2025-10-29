@@ -1148,8 +1148,6 @@ class CommentsForm extends Widget_Base
                 'comments_form' => ['class' => "afeb-comments-form",]
             ]
         );
-
-        $this->get_render_attribute_string('comments_form');
     }
 
     /**
@@ -1168,7 +1166,11 @@ class CommentsForm extends Widget_Base
             wp_set_current_user(0);
         }
 
-        echo "<div {$this->render_attrs($settings)}>";
+        $this->render_attrs($settings);
+
+        ?>
+        <div <?php $this->print_render_attribute_string('comments_form'); ?>>
+        <?php
 
         $count = get_comments_number(get_the_ID());
 

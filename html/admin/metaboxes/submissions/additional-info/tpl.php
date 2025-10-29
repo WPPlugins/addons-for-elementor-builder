@@ -13,7 +13,7 @@
                     $page_id = get_post_meta($id, 'afeb_page_id', true);
                     ?>:
                     <a href="<?php echo get_the_permalink($page_id) ?>" title="<?php echo get_the_title($page_id); ?>">
-                        <b><?php echo get_the_title($page_id); ?></b>
+                        <b><?php echo esc_html(get_the_title($page_id)); ?></b>
                     </a>
                 </span>
             </div>

@@ -5,7 +5,7 @@ Tags: elementor, elementor page builder, elementor addons, elementor widget, ele
 Requires at least: 5.0
 Requires PHP: 7.2
 Tested up to: 6.8
-Stable tag: 1.6.0
+Stable tag: 1.6.1
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -119,6 +119,60 @@ If you run into any issues, please don't hesitate to reach out to our [support t
 
 Want to dive deeper into how each widget works? Check out [Vertex documentation](https://api.webilia.com/go/vertex-docs) to learn about every feature and customization option available in the Vertex Addons.
 
+== Development and Source ==
+
+The distributed plugin bundles several minified assets for performance. Human-readable sources are provided or linked below so the code can be audited, modified, or rebuilt as needed.
+
+=== Vertex-authored assets ===
+
+The following readable sources live in the repository next to their compiled counterparts:
+
+* `assets/js/global/dynamic-hook.js` → `assets/js/global/dynamic-hook.min.js`
+* `assets/packages/ripple/ripple.js` → `assets/packages/ripple/ripple.min.js`
+* `assets/packages/sticky/sticky.js` → `assets/packages/sticky/sticky.min.js`
+* `assets/packages/news-ticker-init/news-ticker-init.js` → `assets/packages/news-ticker-init/news-ticker-init.min.js`
+* `assets/css/common.css` → `assets/css/common.min.css`
+* `assets/css/widgets/woo-checkout.css` → `assets/css/widgets/woo-checkout.min.css`
+* `assets/css/widgets/woo-my-account.css` → `assets/css/widgets/woo-my-account.min.css`
+* `assets/css/widgets/rtl/woo-my-account.css` → `assets/css/widgets/rtl/woo-my-account.min.css`
+
+Pro add-on assets follow the same pattern:
+
+* `plugins/addons-for-elementor-builder-pro/assets/js/form-builder.js` → `plugins/addons-for-elementor-builder-pro/assets/js/form-builder.min.js`
+* `plugins/addons-for-elementor-builder-pro/assets/css/widgets/form-builder.css` → `plugins/addons-for-elementor-builder-pro/assets/css/widgets/form-builder.min.css`
+
+When you modify any of the above helpers, re-minify them with your preferred tooling before releasing a build. Each file can be minified individually with tools such as `uglify-js`, `terser`, or `cssnano`.
+
+=== Third-party libraries ===
+
+The plugin also ships minified builds of open-source libraries. Readable, beautified copies of the distributed bundles now live next to every `.min` file, so you can inspect or diff the exact payload we include. Refer to the upstream repositories for the canonical source code and build instructions:
+
+* DataTables core and extensions (`assets/packages/data-table/data-table*.{js,css}`) — <https://datatables.net/>
+* Font Awesome (`assets/packages/font-awesome/fontawesome.{css,min.css}`) — <https://fontawesome.com/>
+* Font Icon Picker (`assets/packages/font-iconpicker/fonticonpicker*.{js,css}`) — <https://github.com/itsjavi/fonticonpicker>
+* GLightbox (`assets/packages/glightbox/glightbox*.{js,css}`) — <https://github.com/mcstudios/glightbox>
+* GMaps.js (`assets/packages/gmaps/gmaps.{js,min.js}`) — <https://github.com/hpneo/gmaps>
+* Howler.js (`assets/packages/howler/howler.{js,min.js}`) — <https://github.com/goldfire/howler.js>
+* Leaflet (`assets/packages/leaflet/leaflet*.{js,css}`) — <https://leafletjs.com/>
+* LightGallery (Pro add-on: `plugins/addons-for-elementor-builder-pro/assets/packages/lightgallery/lightgallery-bundle.{css,min.css}`) — <https://www.lightgalleryjs.com/>
+* Lottie Web (`assets/packages/lottie/lottie.{js,min.js}`) — <https://github.com/airbnb/lottie-web>
+* MixItUp (`assets/packages/mixitup/mixitup.{js,min.js}`) — <https://www.kunkalabs.com/mixitup/>
+* Normalize.css (`assets/css/normalize.{css,min.css}`) — <https://github.com/necolas/normalize.css>
+* Slick Slider (`assets/packages/slick/slick*.{js,css}`) — <https://github.com/kenwheeler/slick>
+* SmartMenus (`assets/packages/smart-menus/smartmenus.{js,min.js}`) — <https://github.com/vadikom/smartmenus>
+* Swiper (`assets/packages/swiper/swiper-bundle*.{js,css}`) — <https://swiperjs.com/>
+* jQuery UI dialog styles (`assets/packages/jquery-ui/dialog.{css,min.css}`) — <https://jqueryui.com/dialog/>
+
+Each vendor project documents its own build pipeline; follow the linked instructions if you need to regenerate the distributed files from source.
+
+== External services ==
+
+= Google Maps Platform =
+Vertex Addons can load the Google Maps JavaScript and Static Maps APIs hosted at `maps.googleapis.com` when you enable map-related widgets. The visitor's browser calls Google's servers with the API key you configure, the map coordinates you supply, and standard browser metadata (such as IP address and user agent) so the map tiles and related functionality can be rendered. See the [Google Maps Platform Terms of Service](https://maps.google.com/help/terms_maps/) and the [Google Privacy Policy](https://policies.google.com/privacy) for details on how Google handles this data.
+
+= Vertex Addons CDN and API =
+When you browse or import Templates Kits, the plugin connects to Webilia-operated endpoints at `cdn.webilia.com` and `api.webilia.com` to fetch kit listings, previews, and assets. Those requests transmit the selected kit identifier together with the default WordPress request headers, which include your site's URL and WordPress version, so the templates can be downloaded and installed. Review the [Vertex Addons Terms & Conditions](https://vertexaddons.com/terms-and-conditions/) and [Vertex Addons Privacy Policy](https://vertexaddons.com/privacy-policy/) to understand how that data is processed.
+
 == Commercial ==
 This plugin is free but offers additional paid commercial upgrades and support. [Learn more](https://vertexaddons.com)
 
@@ -176,6 +230,18 @@ Yes, the free version can be used on unlimited websites. If you're using a premi
 6. Wrapper Link
 
 == Changelog ==
+
+= 1.6.1 =
+* Fixed : Enhanced the security and fixed some minor issues.
+
+= 1.6.0 =
+Added : Woo Checkout Widget
+Added : Woo Add To Cart Widget
+Added : Woo Product Category Widget
+Added : Woo Product Tags Widget
+Added : Product Image Widget
+Added : Product Content Widget
+Added : Product Excerpt Widget
 
 = 1.5.3 =
 * Fixed : Issues in the Custom Footer Scripts

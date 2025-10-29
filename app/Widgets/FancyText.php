@@ -221,10 +221,13 @@ class FancyText extends Widget_Base
         $classes[] = 'afeb-fancy-text';
         $classes[] = in_array($settings['ft_efct'], ['typing', 'rotate-2', 'rotate-3', 'scale']) ?
             'afeb-anim-text-letters' : '';
+
+        $classes = array_filter($classes);
+        $classes = array_map('sanitize_html_class', $classes);
         $this->add_render_attribute(
             [
                 'fancy_text' => [
-                    'class' => implode(' ', array_filter($classes, 'esc_attr')),
+                    'class' => implode(' ', $classes),
                     'data-settings' => [
                         wp_json_encode([
                             'dur' => isset($settings['ft_anim_dur']) ? floatval($settings['ft_anim_dur']) : 0.2,
@@ -235,7 +238,6 @@ class FancyText extends Widget_Base
             ]
         );
 
-        echo $this->get_render_attribute_string('fancy_text');
     }
 
     /**
@@ -254,8 +256,11 @@ class FancyText extends Widget_Base
         $html_tag = (!empty($settings['ft_html_tg']) &&
             in_array($settings['ft_html_tg'], $html_tags)) ?
             $settings['ft_html_tg'] : 'h3';
-        $type = !empty($settings['ft_efct']) ? $settings['ft_efct'] : 'typing'; ?>
-        <<?php echo $html_tag; ?> <?php $this->render_attrs($settings); ?>>
+        $type = !empty($settings['ft_efct']) ? $settings['ft_efct'] : 'typing';
+        $this->render_attrs($settings);
+        $escaped_html_tag = tag_escape($html_tag);
+        ?>
+        <<?php echo $escaped_html_tag; ?> <?php $this->print_render_attribute_string('fancy_text'); ?>>
 
             <?php if (!empty($settings['ft_prfx_txt'])): ?>
                 <span class="afeb-fancy-prefix-text">
@@ -286,6 +291,6 @@ class FancyText extends Widget_Base
                 </span>
             <?php endif; ?>
 
-        </<?php echo $html_tag; ?>>
+        </<?php echo $escaped_html_tag; ?>>
 <?php }
 }

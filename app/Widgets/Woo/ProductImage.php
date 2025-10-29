@@ -165,7 +165,7 @@ class ProductImage extends Widget_Base
             $selector = '{{WRAPPER}} .swiper-button-next, {{WRAPPER}} .swiper-button-prev';
 
             $helper->slider('arrow_padding', [
-                'label' => __('Padding'),
+                'label' => __('Padding', 'addons-for-elementor-builder'),
                 'selectors' => [$selector => 'padding: {{SIZE}}{{UNIT}};'],
             ]);
 

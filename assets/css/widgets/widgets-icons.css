@@ -162,6 +162,14 @@
     background-image: url(../../img/widgets/search-form.svg)
 }
 
+.afeb-iconsvg-myacc:before {
+    background-image: url(../../img/widgets/myacc.svg)
+}
+
+.afeb-iconsvg-add-to-cart:before {
+    background-image: url(../../img/widgets/add-to-cart.svg)
+}
+
 .afeb-iconsvg-site-logo::before {
     background-image: url(../../img/widgets/site-logo.svg)
 }

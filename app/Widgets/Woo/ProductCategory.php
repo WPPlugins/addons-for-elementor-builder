@@ -32,14 +32,14 @@ class ProductCategory extends Widget_Base {
         if (!wp_script_is('swiper', 'registered')) {
             wp_register_script(
                 'swiper',
-                'https://unpkg.com/swiper/swiper-bundle.min.js',
+                $this->helper->assets_url('packages/swiper/swiper-bundle.min.js'),
                 [],
                 '9.3.2',
                 true
             );
             wp_register_style(
                 'swiper',
-                'https://unpkg.com/swiper/swiper-bundle.min.css',
+                $this->helper->assets_url('packages/swiper/swiper-bundle.min.css'),
                 [],
                 '9.3.2'
             );
@@ -560,8 +560,10 @@ class ProductCategory extends Widget_Base {
             }
             echo '</h3>';
         }
-        if ($show_desc && term_description($term->term_id, 'product_cat')) {
-            echo '<div class="afebp-woo-cat-desc">' . wp_kses_post(term_description($term->term_id, 'product_cat')) . '</div>';
+        $term_description = term_description($term);
+
+        if ($show_desc && $term_description) {
+            echo '<div class="afebp-woo-cat-desc">' . wp_kses_post($term_description) . '</div>';
         }
         echo '</a>';
     }

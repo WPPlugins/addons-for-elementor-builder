@@ -32,6 +32,11 @@ class Base
     const AFEB_URL = 'https://vertexaddons.com';
 
     /**
+     * "Vertex Addons for Elementor" Contact URL
+     */
+    const AFEB_CONTACT_URL = 'https://vertexaddons.com/contact';
+
+    /**
      * "Vertex Addons for Elementor" Demo URL
      */
     const AFEB_DEMO_URL = 'https://demo.vertexaddons.com';

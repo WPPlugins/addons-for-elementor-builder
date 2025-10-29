@@ -59,7 +59,10 @@ class Builder extends Document
         }
 
         add_action('elementor/widgets/register', function ($widgets_manager) {
-            $options = get_option('afeb-widgets-status', []);
+            $options = array_merge(
+                (array) get_option('afeb-widgets-status', []),
+                (array) get_option('afeb-3rdpt-widgets-status', [])
+            );
             $widgets = $this->widgets->get_template_builder_widgets();
             $widgets = array_replace_recursive($widgets, $options);
 

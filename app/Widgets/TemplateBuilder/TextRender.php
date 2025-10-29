@@ -251,18 +251,22 @@ class RenderContent extends Widget_Base
 
         if (!empty($settings['text_render_url']['url'])) {
             $this->add_link_attributes('url', $settings['text_render_url']);
-            $text_render = sprintf('<a %1$s>%2$s</a>', $this->get_render_attribute_string('url'), $text_render);
+
+            ob_start();
+            ?>
+            <a <?php $this->print_render_attribute_string('url'); ?>>
+                <?php echo $text_render; // Already escaped above ?>
+            </a>
+            <?php
+            $text_render = trim(ob_get_clean());
         }
 
-        $text_render_html = sprintf(
-            '<%1$s %2$s>%3$s</%1$s>',
-            Utils::validate_html_tag($settings['text_render_html_tag']),
-            $this->get_render_attribute_string('text-render'),
-            $text_render
-        );
-
-        // PHPCS - the variable $text_render_html holds safe data
-        echo $text_render_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+        $text_render_tag = tag_escape(Utils::validate_html_tag($settings['text_render_html_tag']));
+        ?>
+        <<?php echo $text_render_tag; ?> <?php $this->print_render_attribute_string('text-render'); ?>>
+            <?php echo $text_render; // Escaped above ?>
+        </<?php echo $text_render_tag; ?>>
+        <?php
     }
 
     /**

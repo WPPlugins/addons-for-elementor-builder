@@ -1606,18 +1606,28 @@ class LoginRegister extends Widget_Base
             <?php
             if (($this->is_editor == 'yes' && !empty($settings['succ_msg_bx_prev'])))
                 $_COOKIE['afeb_login_success_' . $options['widget_id']] = CHelper::$LIM;
-            if (!empty($_COOKIE['afeb_login_success_' . $options['widget_id']])): ?>
+            $login_success_cookie_key = 'afeb_login_success_' . $options['widget_id'];
+            $login_success_message = '';
+            if (!empty($_COOKIE[$login_success_cookie_key])) {
+                $login_success_message = sanitize_text_field(wp_unslash($_COOKIE[$login_success_cookie_key]));
+            }
+            if (!empty($login_success_message)): ?>
                 <div class="afeb-lr-form-succ-box">
-                    <?php echo esc_html($_COOKIE['afeb_login_success_' . $options['widget_id']]); ?>
+                    <?php echo esc_html($login_success_message); ?>
                 </div>
             <?php endif; ?>
             <?php
             if (($this->is_editor == 'yes' && !empty($settings['err_msg_bx_prev'])))
                 $_COOKIE['afeb_login_error_' . $options['widget_id']] = CHelper::$LIM;
-            if (!empty($_COOKIE['afeb_login_error_' . $options['widget_id']])) :
+            $login_error_cookie_key = 'afeb_login_error_' . $options['widget_id'];
+            $login_error_message = '';
+            if (!empty($_COOKIE[$login_error_cookie_key])) {
+                $login_error_message = sanitize_text_field(wp_unslash($_COOKIE[$login_error_cookie_key]));
+            }
+            if (!empty($login_error_message)) :
             ?>
                 <div class="afeb-lr-form-err-box">
-                    <?php echo esc_html($_COOKIE['afeb_login_error_' . $options['widget_id']]); ?>
+                    <?php echo esc_html($login_error_message); ?>
                 </div>
             <?php endif; ?>
         </form>
@@ -1721,17 +1731,27 @@ class LoginRegister extends Widget_Base
             <?php
             if (($this->is_editor == 'yes' && !empty($settings['succ_msg_bx_prev'])))
                 $_COOKIE['afeb_register_success_' . $options['widget_id']] = CHelper::$LIM;
-            if (!empty($_COOKIE['afeb_register_success_' . $options['widget_id']])) : ?>
+            $register_success_cookie_key = 'afeb_register_success_' . $options['widget_id'];
+            $register_success_message = '';
+            if (!empty($_COOKIE[$register_success_cookie_key])) {
+                $register_success_message = sanitize_text_field(wp_unslash($_COOKIE[$register_success_cookie_key]));
+            }
+            if (!empty($register_success_message)) : ?>
                 <div class="afeb-lr-form-succ-box">
-                    <?php echo esc_html($_COOKIE['afeb_register_success_' . $options['widget_id']]); ?>
+                    <?php echo esc_html($register_success_message); ?>
                 </div>
             <?php endif; ?>
             <?php
             if (($this->is_editor == 'yes' && !empty($settings['err_msg_bx_prev'])))
                 $_COOKIE['afeb_register_error_' . $options['widget_id']] = CHelper::$LIM;
-            if (!empty($_COOKIE['afeb_register_error_' . $options['widget_id']])) : ?>
+            $register_error_cookie_key = 'afeb_register_error_' . $options['widget_id'];
+            $register_error_message = '';
+            if (!empty($_COOKIE[$register_error_cookie_key])) {
+                $register_error_message = sanitize_text_field(wp_unslash($_COOKIE[$register_error_cookie_key]));
+            }
+            if (!empty($register_error_message)) : ?>
                 <div class="afeb-lr-form-err-box">
-                    <?php echo esc_html($_COOKIE['afeb_register_error_' . $options['widget_id']]); ?>
+                    <?php echo esc_html($register_error_message); ?>
                 </div>
             <?php endif; ?>
         </form>
@@ -1785,17 +1805,27 @@ class LoginRegister extends Widget_Base
             <?php
             if (($this->is_editor == 'yes' && !empty($settings['succ_msg_bx_prev'])))
                 $_COOKIE['afeb_lostpassword_success_' . $options['widget_id']] = CHelper::$LIM;
-            if (!empty($_COOKIE['afeb_lostpassword_success_' . $options['widget_id']])) : ?>
+            $lostpassword_success_cookie_key = 'afeb_lostpassword_success_' . $options['widget_id'];
+            $lostpassword_success_message = '';
+            if (!empty($_COOKIE[$lostpassword_success_cookie_key])) {
+                $lostpassword_success_message = sanitize_text_field(wp_unslash($_COOKIE[$lostpassword_success_cookie_key]));
+            }
+            if (!empty($lostpassword_success_message)) : ?>
                 <div class="afeb-lr-form-succ-box">
-                    <?php echo esc_html($_COOKIE['afeb_lostpassword_success_' . $options['widget_id']]); ?>
+                    <?php echo esc_html($lostpassword_success_message); ?>
                 </div>
             <?php endif; ?>
             <?php
             if (($this->is_editor == 'yes' && !empty($settings['err_msg_bx_prev'])))
                 $_COOKIE['afeb_lostpassword_error_' . $options['widget_id']] = CHelper::$LIM;
-            if (!empty($_COOKIE['afeb_lostpassword_error_' . $options['widget_id']])) : ?>
+            $lostpassword_error_cookie_key = 'afeb_lostpassword_error_' . $options['widget_id'];
+            $lostpassword_error_message = '';
+            if (!empty($_COOKIE[$lostpassword_error_cookie_key])) {
+                $lostpassword_error_message = sanitize_text_field(wp_unslash($_COOKIE[$lostpassword_error_cookie_key]));
+            }
+            if (!empty($lostpassword_error_message)) : ?>
                 <div class="afeb-lr-form-err-box">
-                    <?php echo esc_html($_COOKIE['afeb_lostpassword_error_' . $options['widget_id']]); ?>
+                    <?php echo esc_html($lostpassword_error_message); ?>
                 </div>
             <?php endif; ?>
         </form>
@@ -1872,9 +1902,14 @@ class LoginRegister extends Widget_Base
             <?php
             if (($this->is_editor == 'yes' && !empty($settings['succ_msg_bx_prev'])))
                 $_COOKIE['afeb_resetpassword_success_' . $options['widget_id']] = CHelper::$LIM;
-            if (!empty($_COOKIE['afeb_resetpassword_success_' . $options['widget_id']])) : ?>
+            $resetpassword_success_cookie_key = 'afeb_resetpassword_success_' . $options['widget_id'];
+            $resetpassword_success_message = '';
+            if (!empty($_COOKIE[$resetpassword_success_cookie_key])) {
+                $resetpassword_success_message = sanitize_text_field(wp_unslash($_COOKIE[$resetpassword_success_cookie_key]));
+            }
+            if (!empty($resetpassword_success_message)) : ?>
                 <div class="afeb-lr-form-succ-box">
-                    <?php echo esc_html($_COOKIE['afeb_resetpassword_success_' . $options['widget_id']]); ?>
+                    <?php echo esc_html($resetpassword_success_message); ?>
                 </div>
             <?php else:
                 $_COOKIE['afeb_resetpassword_error_' . $options['widget_id']] = $options['err_msg'];
@@ -1882,9 +1917,14 @@ class LoginRegister extends Widget_Base
             <?php
             if (($this->is_editor == 'yes' && !empty($settings['err_msg_bx_prev'])))
                 $_COOKIE['afeb_resetpassword_error_' . $options['widget_id']] = CHelper::$LIM;
-            if (!empty($_COOKIE['afeb_resetpassword_error_' . $options['widget_id']])) : ?>
+            $resetpassword_error_cookie_key = 'afeb_resetpassword_error_' . $options['widget_id'];
+            $resetpassword_error_message = '';
+            if (!empty($_COOKIE[$resetpassword_error_cookie_key])) {
+                $resetpassword_error_message = sanitize_text_field(wp_unslash($_COOKIE[$resetpassword_error_cookie_key]));
+            }
+            if (!empty($resetpassword_error_message)) : ?>
                 <div class="afeb-lr-form-err-box">
-                    <?php echo esc_html($_COOKIE['afeb_resetpassword_error_' . $options['widget_id']]); ?>
+                    <?php echo esc_html($resetpassword_error_message); ?>
                 </div>
             <?php endif; ?>
         </form>

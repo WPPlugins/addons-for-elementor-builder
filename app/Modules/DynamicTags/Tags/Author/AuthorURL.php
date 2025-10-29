@@ -76,6 +76,6 @@ class AuthorURL extends Data_Tag
      */
     public function get_value(array $options = [])
     {
-        return get_author_posts_url(get_the_author_ID());
+        return get_author_posts_url(get_the_author_meta('ID'));
     }
 }

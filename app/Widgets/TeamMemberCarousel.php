@@ -1180,7 +1180,7 @@ class TeamMemberCarousel extends Widget_Base
                                     $this->add_render_attribute('button_attribute_' . $i, 'nofollow', '');
                                 }
                     ?>
-                                <a <?php echo $this->get_render_attribute_string('button_attribute_' . $i); ?>>
+                                <a <?php $this->print_render_attribute_string('button_attribute_' . $i); ?>>
                                     <?php echo esc_html($repeater_item['buttons_label_' . $i]); ?>
                                 </a>
                     <?php

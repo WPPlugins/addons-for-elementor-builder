@@ -4,14 +4,11 @@ namespace AFEB\Widgets\FormBuilder;
 
 use Elementor\Icons_Manager;
 use Elementor\Utils;
-
-if (!defined('ABSPATH')) {
-    exit;
-}
+use function wp_handle_upload;
 
 /**
  * "Vertex Addons for Elementor" FormBuilder Widget Helper Class
- * 
+ *
  * @class Helper
  * @version 1.4.0
  */
@@ -19,6 +16,8 @@ class Helper
 {
     public function form_fields_render_attributes($context, $i, $settings, $item)
     {
+        $field_identifier = $this->get_field_identifier($item);
+
         $context->add_render_attribute(
             [
                 'field-group' . $i => [
@@ -26,11 +25,11 @@ class Helper
                         'afeb-form-field-type-' . $item['field_type'],
                         'afeb-field-group',
                         'afeb-column',
-                        'afeb-field-group-' . esc_attr($item['field_id']),
+                        'afeb-field-group-' . esc_attr($field_identifier),
                     ],
                 ],
                 'input' . $i => [
-                    'type' => ('acceptance' === $item['field_type']) ? 'checkbox' : (($item['field_type'] === 'upload') ? 'file' :  $item['field_type']),
+                    'type' => ('acceptance' === $item['field_type']) ? 'checkbox' : (($item['field_type'] === 'upload') ? 'file' : $item['field_type']),
                     'name' => $this->get_attribute_name($item),
                     'id' => $this->get_attribute_id($item),
                     'class' => [
@@ -59,7 +58,8 @@ class Helper
         if (!$settings['show_labels'])
             $context->add_render_attribute('label' . $i, 'class', 'afeb-hidden-element');
 
-        if (!empty($item['required'])) {
+        if (!empty($item['required']))
+        {
             $class = 'afeb-form-field-required';
             if (!empty($settings['mark_required']))
                 $class .= ' afeb-mark-required';
@@ -69,12 +69,22 @@ class Helper
         }
     }
 
-    public function get_attribute_name($item)
+    public function get_attribute_name($item): string
     {
-        return "form_fields[{$item['field_id']}]";
+        $field_identifier = $this->get_field_identifier($item);
+        if ($field_identifier === '') return 'form_fields[]';
+
+        return "form_fields[$field_identifier]";
     }
 
-    public function get_attribute_id($item)
+    private function get_field_identifier($item)
+    {
+        if (!empty($item['field_id'])) return $item['field_id'];
+
+        return $item['_id'] ?? '';
+    }
+
+    public function get_attribute_id($item): string
     {
         $id_suffix = !empty($item['field_id']) ? $item['field_id'] : $item['_id'];
         return 'form-field-' . $id_suffix;
@@ -86,25 +96,27 @@ class Helper
         $context->add_render_attribute($element, 'aria-required', 'true');
     }
 
-    public function make_textarea_field($context, $item, $item_index)
+    public function make_textarea_field($context, $item, $item_index): string
     {
         $context->add_render_attribute('textarea' . $item_index, [
             'class' => [
                 'afeb-form-field-textual',
                 'afeb-form-field',
                 'elementor-field-textual',
-                esc_attr($item['css_classes'])
+                esc_attr($item['css_classes']),
             ],
             'name' => $this->get_attribute_name($item),
             'id' => $this->get_attribute_id($item),
             'rows' => $item['rows'],
         ]);
 
-        if ($context->get_settings_for_display()['show_placeholders'] == 'true' && !Utils::is_empty($item['placeholder'])) {
+        if ($context->get_settings_for_display()['show_placeholders'] == 'true' && !Utils::is_empty($item['placeholder']))
+        {
             $context->add_render_attribute('textarea' . $item_index, 'placeholder', $item['placeholder']);
         }
 
-        if ($item['required']) {
+        if ($item['required'])
+        {
             $this->add_required_attribute($context, 'textarea' . $item_index);
         }
 
@@ -116,11 +128,12 @@ class Helper
     public function make_select_field($context, $item)
     {
         ob_start();
-?>
+        ?>
         <div class="afeb-form-field afeb-select-wrap <?php echo esc_attr($item['css_classes']); ?>">
             <select
                 id="<?php echo $this->get_attribute_id($item); ?>"
                 class="afeb-form-field-textual elementor-field-textual"
+                title=""
                 name="<?php echo $this->get_attribute_name($item); ?>"
                 <?php echo $item['required'] ? 'required' : '' ?>>
 
@@ -128,34 +141,36 @@ class Helper
                 $options_temp = [];
                 $options = preg_split("/\\r\\n|\\r|\\n/", $item['field_options']);
 
-                foreach ($options as $key => $option) {
+                foreach ($options as $key => $option)
+                {
                     $option_value = esc_attr($option);
                     $option_label = esc_html($option);
 
-                    if (strpos($option, '|') !== false) {
-                        list($label, $value) = explode('|', $option);
+                    if (strpos($option, '|') !== false)
+                    {
+                        [$label, $value] = explode('|', $option);
                         $option_value = esc_attr($value);
                         $option_label = esc_html($label);
                     }
 
-                    if (isset($options_temp[$option_value]) || !trim($option_value)) {
+                    if (isset($options_temp[$option_value]) || !trim($option_value))
+                    {
                         continue;
                     }
-                ?>
+                    ?>
                     <option value="<?php echo esc_attr($option_value); ?>">
                         <?php
                         // PHPCS - $option_label is already escaped
                         echo $option_label; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped 
                         ?>
                     </option>
-                <?php
+                    <?php
                     $options_temp[$option_value] = $option_label;
                 } ?>
             </select>
         </div>
-    <?php
-        $select = ob_get_clean();
-        return $select;
+        <?php
+        return ob_get_clean();
     }
 
     public function make_radio_checkbox_field($context, $item, $type)
@@ -163,34 +178,40 @@ class Helper
         $options = array_values(
             array_filter(
                 preg_split("/\\r\\n|\\r|\\n/", $item['field_options']),
-                static function ($option) {
+                static function ($option)
+                {
                     return trim($option) !== '';
                 }
             )
         );
 
-        if (empty($options)) {
+        if (empty($options))
+        {
             return '';
         }
 
         $options_temp = [];
         ob_start();
-    ?>
-        <div class="afeb-field-sub-group <?php echo esc_attr($item['css_classes']) . ' ' . esc_attr($item['inline_list']); ?>">
+        ?>
+        <div
+            class="afeb-field-sub-group <?php echo esc_attr($item['css_classes']) . ' ' . esc_attr($item['inline_list']); ?>">
             <?php
             foreach ($options as $key => $option):
                 $option_label = $option;
                 $option_value = $option;
 
-                if (strpos($option, '|') !== false) {
-                    list($option_label, $option_value) = explode('|', $option);
+                if (strpos($option, '|') !== false)
+                {
+                    [$option_label, $option_value] = explode('|', $option);
                 }
 
-                if (isset($options_temp[$option_value]) || !trim($option_value)) {
+                if (isset($options_temp[$option_value]) || !trim($option_value))
+                {
                     continue;
                 }
-            ?>
-                <span class="afeb-form-field-option" data-key="form-field-<?php echo esc_attr($item['field_id']); ?>">
+                ?>
+                <span class="afeb-form-field-option"
+                      data-key="form-field-<?php echo esc_attr($this->get_field_identifier($item)); ?>">
                     <input
                         id="<?php echo esc_attr($this->get_attribute_id($item) . '-' . $key) ?>"
                         type="<?php echo esc_attr($type) ?>"
@@ -200,24 +221,24 @@ class Helper
                     <?php if ($type == 'checkbox'): ?>
                         <input
                             type="hidden"
-                            name="<?php echo esc_attr($this->get_attribute_name($item) . (($type == 'checkbox' && count($options) > 1) ? '[]' : '')); ?>">
+                            name="<?php echo esc_attr($this->get_attribute_name($item) . (count($options) > 1 ? '[]' : '')); ?>">
                     <?php endif; ?>
-                    <label for="<?php echo esc_attr($this->get_attribute_id($item) . '-' . $key) ?>"><?php echo esc_html($option_label); ?></label>
+                    <label
+                        for="<?php echo esc_attr($this->get_attribute_id($item) . '-' . $key) ?>"><?php echo esc_html($option_label); ?></label>
                 </span>
-            <?php
+                <?php
                 $options_temp[$option_value] = $option_label;
             endforeach;
             ?>
         </div>
-    <?php
-        $radio_checkbox = ob_get_clean();
-        return $radio_checkbox;
+        <?php
+        return ob_get_clean();
     }
 
     private function render_form_icon($context, $settings)
     {
-    ?>
-        <span <?php echo $context->get_render_attribute_string('icon-align'); ?>>
+        ?>
+        <span <?php $context->print_render_attribute_string('icon-align'); ?>>
             <?php Icons_Manager::render_icon($settings['selected_button_icon'], ['aria-hidden' => 'true']); ?>
             <?php if (empty($settings['button_text'])): ?>
                 <span class="afeb-hidden-element">
@@ -225,14 +246,14 @@ class Helper
                 </span>
             <?php endif; ?>
         </span>
-    <?php
+        <?php
     }
 
     public function render_submit_button($context, $settings)
     {
-    ?>
-        <button type="submit" <?php echo $context->get_render_attribute_string('button'); ?>>
-            <span <?php echo $context->get_render_attribute_string('content-wrapper'); ?>>
+        ?>
+        <button type="submit" <?php $context->print_render_attribute_string('button'); ?>>
+            <span <?php $context->print_render_attribute_string('content-wrapper'); ?>>
                 <?php if (
                     !empty($settings['selected_button_icon']) &&
                     $settings['button_icon_align'] === 'left'
@@ -240,7 +261,7 @@ class Helper
                     <?php $this->render_form_icon($context, $settings); ?>
                 <?php endif; ?>
                 <?php if (!empty($settings['button_text'])): ?>
-                    <span><?php echo $context->print_unescaped_setting('button_text'); ?></span>
+                    <span><?php echo wp_kses_post($settings['button_text']); ?></span>
                 <?php endif; ?>
                 <?php if (
                     !empty($settings['selected_button_icon']) &&
@@ -250,8 +271,9 @@ class Helper
                 <?php endif; ?>
             </span>
         </button>
-<?php
+        <?php
     }
+
     /**
      * Get all available field types for the form builder.
      *
@@ -260,23 +282,23 @@ class Helper
     public static function get_field_types(): array
     {
         return [
-                'text'         => esc_html__('Text', 'addons-for-elementor-builder'),
-                'textarea'     => esc_html__('Textarea', 'addons-for-elementor-builder'),
-                'email'        => esc_html__('Email', 'addons-for-elementor-builder'),
-                'url'          => esc_html__('URL', 'addons-for-elementor-builder'),
-                'number'       => esc_html__('Number', 'addons-for-elementor-builder'),
-                'tel'          => esc_html__('Tel', 'addons-for-elementor-builder'),
-                'radio'        => esc_html__('Radio', 'addons-for-elementor-builder'),
-                'select'       => esc_html__('Select', 'addons-for-elementor-builder'),
-                'checkbox'     => esc_html__('Checkbox', 'addons-for-elementor-builder'),
-                'date'         => esc_html__('Date', 'addons-for-elementor-builder'),
-                'time'         => esc_html__('Time', 'addons-for-elementor-builder'),
-                'upload'       => esc_html__('File Upload', 'addons-for-elementor-builder'),
-                'password'     => esc_html__('Password', 'addons-for-elementor-builder'),
-                'html'         => esc_html__('HTML', 'addons-for-elementor-builder'),
-                'recaptcha_v3' => esc_html__('reCAPTCHA V3', 'addons-for-elementor-builder'),
-                'hidden'       => esc_html__('Hidden', 'addons-for-elementor-builder'),
-                'step'         => esc_html__('Step', 'addons-for-elementor-builder'),
+            'text' => esc_html__('Text', 'addons-for-elementor-builder'),
+            'textarea' => esc_html__('Textarea', 'addons-for-elementor-builder'),
+            'email' => esc_html__('Email', 'addons-for-elementor-builder'),
+            'url' => esc_html__('URL', 'addons-for-elementor-builder'),
+            'number' => esc_html__('Number', 'addons-for-elementor-builder'),
+            'tel' => esc_html__('Tel', 'addons-for-elementor-builder'),
+            'radio' => esc_html__('Radio', 'addons-for-elementor-builder'),
+            'select' => esc_html__('Select', 'addons-for-elementor-builder'),
+            'checkbox' => esc_html__('Checkbox', 'addons-for-elementor-builder'),
+            'date' => esc_html__('Date', 'addons-for-elementor-builder'),
+            'time' => esc_html__('Time', 'addons-for-elementor-builder'),
+            'upload' => esc_html__('File Upload', 'addons-for-elementor-builder'),
+            'password' => esc_html__('Password', 'addons-for-elementor-builder'),
+            'html' => esc_html__('HTML', 'addons-for-elementor-builder'),
+            'recaptcha_v3' => esc_html__('reCAPTCHA V3', 'addons-for-elementor-builder'),
+            'hidden' => esc_html__('Hidden', 'addons-for-elementor-builder'),
+            'step' => esc_html__('Step', 'addons-for-elementor-builder'),
         ];
     }
 
@@ -288,15 +310,15 @@ class Helper
     public static function get_default_fields(): array
     {
         return [
-                [
-                        '_id'          => 'field_' . wp_generate_password(8, false, false),
-                        'type'         => 'text',
-                        'label'        => esc_html__('Untitled', 'addons-for-elementor-builder'),
-                        'placeholder'  => '',
-                        'required'     => false,
-                        'value'        => '',
-                        'column_width' => 100,
-                ],
+            [
+                '_id' => 'field_' . wp_generate_password(8, false),
+                'type' => 'text',
+                'label' => esc_html__('Untitled', 'addons-for-elementor-builder'),
+                'placeholder' => '',
+                'required' => false,
+                'value' => '',
+                'column_width' => 100,
+            ],
         ];
     }
 
@@ -308,49 +330,34 @@ class Helper
     public static function get_whitelisted_file_types(): array
     {
         $defaults = [
-                'extensions' => ['jpg', 'jpeg', 'png', 'gif', 'pdf', 'doc', 'docx', 'zip'],
-                'mime_types' => [
-                        'image/jpeg', 'image/png', 'image/gif',
-                        'application/pdf',
-                        'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-                        'application/zip'
-                ],
-                'max_size'   => 5 * 1024 * 1024, // 5MB
+            'extensions' => ['jpg', 'jpeg', 'png', 'gif', 'pdf', 'doc', 'docx', 'zip'],
+            'mime_types' => [
+                'image/jpeg', 'image/png', 'image/gif',
+                'application/pdf',
+                'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+                'application/zip',
+            ],
+            'max_size' => 5 * 1024 * 1024, // 5MB
         ];
 
         return apply_filters('afeb/form_builder/whitelisted_file_types', $defaults);
     }
 
-    /**
-     * Validate uploaded files array with enhanced security and error handling.
-     *
-     * @param array $files Array of files to validate (either $_FILES array or URLs)
-     * @param array $rules {
-     *     @type int    $max_size    Maximum file size in bytes
-     *     @type array  $exts        Allowed file extensions (e.g., ['jpg', 'png'])
-     *     @type array  $mime_types  Allowed mime types (wp_get_mime_types() format)
-     * }
-     * @param bool  $is_required Whether the field is required
-     * @return array {
-     *     @type bool   $valid   Whether all files are valid
-     *     @type array  $files   Array of validated file URLs
-     *     @type array  $errors  Array of error messages
-     * }
-     */
-    public static function validate_uploaded_files($files, $rules = [], $is_required = false)
+    public static function validate_uploaded_files($files, $rules = [], $is_required = false): array
     {
         $normalized_files = [];
         $errors = [];
 
         // Convert MB to bytes if needed (common case where max_size is in MB)
         $max_size = !empty($rules['max_size']) ?
-                (is_numeric($rules['max_size']) ? (int)$rules['max_size'] * 1024 * 1024 : wp_max_upload_size())
-                : wp_max_upload_size();
+            (is_numeric($rules['max_size']) ? (int) $rules['max_size'] * 1024 * 1024 : wp_max_upload_size())
+            : wp_max_upload_size();
 
-        $allowed_exts = !empty($rules['exts']) ? array_map('strtolower', (array)$rules['exts']) : [];
-        $allowed_mimes = !empty($rules['mime_types']) ? (array)$rules['mime_types'] : wp_get_mime_types();
+        $allowed_exts = !empty($rules['exts']) ? array_map('strtolower', (array) $rules['exts']) : [];
+        $allowed_mimes = !empty($rules['mime_types']) ? (array) $rules['mime_types'] : wp_get_mime_types();
 
-        if (!is_array($files)) {
+        if (!is_array($files))
+        {
             $files = $files ? [$files] : [];
         }
 
@@ -388,9 +395,9 @@ class Helper
                 if (!empty($allowed_exts) && !in_array(strtolower($filetype['ext']), $allowed_exts, true))
                 {
                     $errors[] = sprintf(
-                            __('"%s" is not an allowed file type. Allowed: %s', 'addons-for-elementor-builder'),
-                            esc_html($file['name']),
-                            esc_html(implode(', ', $allowed_exts))
+                        __('"%s" is not an allowed file type. Allowed: %s', 'addons-for-elementor-builder'),
+                        esc_html($file['name']),
+                        esc_html(implode(', ', $allowed_exts))
                     );
                     continue;
                 }
@@ -399,20 +406,20 @@ class Helper
                 if ($file['size'] > $max_size)
                 {
                     $errors[] = sprintf(
-                            __('"%s" exceeds maximum file size of %s.', 'addons-for-elementor-builder'),
-                            esc_html($file['name']),
-                            size_format($max_size)
+                        __('"%s" exceeds maximum file size of %s.', 'addons-for-elementor-builder'),
+                        esc_html($file['name']),
+                        size_format($max_size)
                     );
                     continue;
                 }
 
-                if ( ! function_exists( 'wp_handle_upload' ) ) require_once ABSPATH . 'wp-admin/includes/file.php';
+                if (!function_exists('wp_handle_upload')) require_once ABSPATH . 'wp-admin/includes/file.php';
 
                 // Handle the upload
-                $upload = \wp_handle_upload($file, [
-                        'test_form' => false,
-                        'test_type' => true,
-                        'mimes' => $allowed_mimes
+                $upload = wp_handle_upload($file, [
+                    'test_form' => false,
+                    'test_type' => true,
+                    'mimes' => $allowed_mimes,
                 ]);
 
                 if (isset($upload['error']))
@@ -424,7 +431,7 @@ class Helper
                 $normalized_files[] = esc_url_raw($upload['url']);
             }
             // Handle existing URLs (for multi-step forms)
-            elseif (is_string($file) && filter_var($file, FILTER_VALIDATE_URL)) $normalized_files[] = esc_url_raw($file);
+            else if (is_string($file) && filter_var($file, FILTER_VALIDATE_URL)) $normalized_files[] = esc_url_raw($file);
         }
 
         // Required field check
@@ -444,60 +451,18 @@ class Helper
     private static function get_upload_error_message($error_code, $filename): string
     {
         $messages = [
-                UPLOAD_ERR_INI_SIZE   => __('"%s" exceeds server upload limit.', 'addons-for-elementor-builder'),
-                UPLOAD_ERR_FORM_SIZE  => __('"%s" exceeds form upload limit.', 'addons-for-elementor-builder'),
-                UPLOAD_ERR_PARTIAL    => __('"%s" was only partially uploaded.', 'addons-for-elementor-builder'),
-                UPLOAD_ERR_NO_FILE    => __('No file was uploaded for "%s".', 'addons-for-elementor-builder'),
-                UPLOAD_ERR_NO_TMP_DIR => __('Missing temporary folder for "%s".', 'addons-for-elementor-builder'),
-                UPLOAD_ERR_CANT_WRITE => __('Failed to write "%s" to disk.', 'addons-for-elementor-builder'),
-                UPLOAD_ERR_EXTENSION  => __('Server extension stopped "%s" upload.', 'addons-for-elementor-builder'),
+            UPLOAD_ERR_INI_SIZE => __('"%s" exceeds server upload limit.', 'addons-for-elementor-builder'),
+            UPLOAD_ERR_FORM_SIZE => __('"%s" exceeds form upload limit.', 'addons-for-elementor-builder'),
+            UPLOAD_ERR_PARTIAL => __('"%s" was only partially uploaded.', 'addons-for-elementor-builder'),
+            UPLOAD_ERR_NO_FILE => __('No file was uploaded for "%s".', 'addons-for-elementor-builder'),
+            UPLOAD_ERR_NO_TMP_DIR => __('Missing temporary folder for "%s".', 'addons-for-elementor-builder'),
+            UPLOAD_ERR_CANT_WRITE => __('Failed to write "%s" to disk.', 'addons-for-elementor-builder'),
+            UPLOAD_ERR_EXTENSION => __('Server extension stopped "%s" upload.', 'addons-for-elementor-builder'),
         ];
 
         return sprintf(
-                $messages[$error_code] ?? __('Upload error for "%s".', 'addons-for-elementor-builder'),
-                esc_html($filename)
+            $messages[$error_code] ?? __('Upload error for "%s".', 'addons-for-elementor-builder'),
+            esc_html($filename)
         );
     }
-
-
-
-    /**
-     * Normalize submission fields into associative array keyed by _id.
-     *
-     * @param array $fields_meta
-     * @param array $posted_fields
-     * @return array
-     */
-    public static function normalize_submission_fields_by_id(array $fields_meta, array $posted_fields = []): array
-    {
-        $out = [];
-        $index_map = []; // Track original positions
-
-        // First pass: create index map
-        foreach ($fields_meta as $index => $field) {
-            $id = $field['_id'] ?? '';
-            if ($id) {
-                $index_map[$id] = $index;
-            }
-        }
-
-        // Second pass: build ordered output
-        foreach ($fields_meta as $field) {
-            $id = $field['_id'] ?? '';
-            if (!$id) continue;
-
-            $out[$id] = $field;
-            if (isset($posted_fields[$id])) {
-                $out[$id]['value'] = $posted_fields[$id];
-            }
-        }
-
-        // Third pass: sort by original positions
-        uasort($out, function($a, $b) use ($index_map) {
-            return $index_map[$a['_id']] <=> $index_map[$b['_id']];
-        });
-
-        return $out;
-    }
-
 }

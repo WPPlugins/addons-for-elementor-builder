@@ -29,7 +29,7 @@ class AddToCart extends Widget_Base
 
     public function get_icon(): string
     {
-        return 'afebp-iconsvg-add-to-cart';
+        return 'afeb-iconsvg-add-to-cart';
     }
 
     public function get_categories(): array
@@ -76,14 +76,14 @@ class AddToCart extends Widget_Base
                 'condition' => ['product_source' => 'specific'],
                 'query_slug' => 'product',
                 'render_type' => 'template',
-                'description' => esc_html__('Search for a product by name.'),
+                'description' => esc_html__('Search for a product by name.', 'addons-for-elementor-builder-pro'),
             ]);
 
             $helper->number('product_id', [
                 'label' => esc_html__('Or Enter Product ID', 'addons-for-elementor-builder-pro'),
                 'condition' => ['product_source' => 'specific'],
                 'render_type' => 'template',
-                'description' => esc_html__('Used if no product is selected above.'),
+                'description' => esc_html__('Used if no product is selected above.', 'addons-for-elementor-builder-pro'),
             ]);
 
             $helper->switcher('show_quantity', [
@@ -94,8 +94,8 @@ class AddToCart extends Widget_Base
             $helper->choose('input_position', [
                 'label' => esc_html__('Input Position', 'addons-for-elementor-builder-pro'),
                 'options' => [
-                    'horizontal' => ['title' => esc_html__('Horizontal'), 'icon' => 'eicon-h-align-left'],
-                    'vertical' => ['title' => esc_html__('Vertical'), 'icon' => 'eicon-v-align-top'],
+                    'horizontal' => ['title' => esc_html__('Horizontal', 'addons-for-elementor-builder-pro'), 'icon' => 'eicon-h-align-left'],
+                    'vertical' => ['title' => esc_html__('Vertical', 'addons-for-elementor-builder-pro'), 'icon' => 'eicon-v-align-top'],
                 ],
                 'default' => 'horizontal',
                 'selectors_dictionary' => [
@@ -122,7 +122,7 @@ class AddToCart extends Widget_Base
                 'options' => [
                     'stay' => esc_html__('Stay on Page (AJAX)', 'addons-for-elementor-builder-pro'),
                     'cart' => esc_html__('Go to Cart Page', 'addons-for-elementor-builder-pro'),
-                    'checkout' => esc_html__('Go to Checkout Page'),
+                    'checkout' => esc_html__('Go to Checkout Page', 'addons-for-elementor-builder-pro'),
                 ],
                 'render_type' => 'template',
                 'label_block' => true,
