@@ -5,7 +5,7 @@ Tags: elementor, elementor page builder, elementor addons, elementor widget, ele
 Requires at least: 5.0
 Requires PHP: 7.2
 Tested up to: 6.8
-Stable tag: 1.6.1
+Stable tag: 1.6.2
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -230,6 +230,9 @@ Yes, the free version can be used on unlimited websites. If you're using a premi
 6. Wrapper Link
 
 == Changelog ==
+
+= 1.6.2 =
+* Fixed : Redirection Issue.
 
 = 1.6.1 =
 * Fixed : Enhanced the security and fixed some minor issues.

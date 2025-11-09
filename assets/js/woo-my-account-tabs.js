@@ -139,8 +139,13 @@
     }
 
     function loadContent(url) {
-        var endpoint = getCurrentEndpoint(url);
         var $container = $('.afeb-my-account-tab');
+
+        if (!$container.length) {
+            return;
+        }
+
+        var endpoint = getCurrentEndpoint(url);
         var $content = $container.find('.woocommerce-MyAccount-content');
         $container.addClass('loading');
         $.ajax({
@@ -169,7 +174,9 @@
                 setActiveNav(endpoint);
             },
             error: function() {
-                window.location.href = url;
+                if ($container.length) {
+                    window.location.href = url;
+                }
             },
             complete: function() {
                 $container.removeClass('loading');
@@ -217,6 +224,12 @@
     }
 
     function initWidget() {
+        var $container = $('.afeb-my-account-tab');
+
+        if (!$container.length) {
+            return;
+        }
+
         var currentEndpoint = getCurrentEndpoint();
         if (!window.afebMyAccountInitialized) {
             window.afebMyAccountInitialized = true;
@@ -329,13 +342,18 @@
     }
 
     $(function() {
+        var hasWidget = $('.afeb-my-account-tab').length > 0;
+
         if (isEditor && typeof elementor !== 'undefined') {
             elementor.on('preview:loaded', function() {
                 setTimeout(initWidget, 500);
             });
-        } else {
+        } else if (hasWidget) {
             initWidget();
         }
-        handleElementorChanges();
+
+        if (hasWidget || (isEditor && typeof elementor !== 'undefined')) {
+            handleElementorChanges();
+        }
     });
 })(jQuery);
