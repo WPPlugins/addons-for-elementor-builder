@@ -3,9 +3,9 @@ Contributors: webilia
 Donate link: https://vertexaddons.com/
 Tags: elementor, elementor page builder, elementor addons, elementor widget, elementor extensions
 Requires at least: 5.0
-Requires PHP: 7.2
-Tested up to: 6.8
-Stable tag: 1.6.2
+Requires PHP: 7.4
+Tested up to: 6.9
+Stable tag: 1.6.3
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -119,52 +119,6 @@ If you run into any issues, please don't hesitate to reach out to our [support t
 
 Want to dive deeper into how each widget works? Check out [Vertex documentation](https://api.webilia.com/go/vertex-docs) to learn about every feature and customization option available in the Vertex Addons.
 
-== Development and Source ==
-
-The distributed plugin bundles several minified assets for performance. Human-readable sources are provided or linked below so the code can be audited, modified, or rebuilt as needed.
-
-=== Vertex-authored assets ===
-
-The following readable sources live in the repository next to their compiled counterparts:
-
-* `assets/js/global/dynamic-hook.js` → `assets/js/global/dynamic-hook.min.js`
-* `assets/packages/ripple/ripple.js` → `assets/packages/ripple/ripple.min.js`
-* `assets/packages/sticky/sticky.js` → `assets/packages/sticky/sticky.min.js`
-* `assets/packages/news-ticker-init/news-ticker-init.js` → `assets/packages/news-ticker-init/news-ticker-init.min.js`
-* `assets/css/common.css` → `assets/css/common.min.css`
-* `assets/css/widgets/woo-checkout.css` → `assets/css/widgets/woo-checkout.min.css`
-* `assets/css/widgets/woo-my-account.css` → `assets/css/widgets/woo-my-account.min.css`
-* `assets/css/widgets/rtl/woo-my-account.css` → `assets/css/widgets/rtl/woo-my-account.min.css`
-
-Pro add-on assets follow the same pattern:
-
-* `plugins/addons-for-elementor-builder-pro/assets/js/form-builder.js` → `plugins/addons-for-elementor-builder-pro/assets/js/form-builder.min.js`
-* `plugins/addons-for-elementor-builder-pro/assets/css/widgets/form-builder.css` → `plugins/addons-for-elementor-builder-pro/assets/css/widgets/form-builder.min.css`
-
-When you modify any of the above helpers, re-minify them with your preferred tooling before releasing a build. Each file can be minified individually with tools such as `uglify-js`, `terser`, or `cssnano`.
-
-=== Third-party libraries ===
-
-The plugin also ships minified builds of open-source libraries. Readable, beautified copies of the distributed bundles now live next to every `.min` file, so you can inspect or diff the exact payload we include. Refer to the upstream repositories for the canonical source code and build instructions:
-
-* DataTables core and extensions (`assets/packages/data-table/data-table*.{js,css}`) — <https://datatables.net/>
-* Font Awesome (`assets/packages/font-awesome/fontawesome.{css,min.css}`) — <https://fontawesome.com/>
-* Font Icon Picker (`assets/packages/font-iconpicker/fonticonpicker*.{js,css}`) — <https://github.com/itsjavi/fonticonpicker>
-* GLightbox (`assets/packages/glightbox/glightbox*.{js,css}`) — <https://github.com/mcstudios/glightbox>
-* GMaps.js (`assets/packages/gmaps/gmaps.{js,min.js}`) — <https://github.com/hpneo/gmaps>
-* Howler.js (`assets/packages/howler/howler.{js,min.js}`) — <https://github.com/goldfire/howler.js>
-* Leaflet (`assets/packages/leaflet/leaflet*.{js,css}`) — <https://leafletjs.com/>
-* LightGallery (Pro add-on: `plugins/addons-for-elementor-builder-pro/assets/packages/lightgallery/lightgallery-bundle.{css,min.css}`) — <https://www.lightgalleryjs.com/>
-* Lottie Web (`assets/packages/lottie/lottie.{js,min.js}`) — <https://github.com/airbnb/lottie-web>
-* MixItUp (`assets/packages/mixitup/mixitup.{js,min.js}`) — <https://www.kunkalabs.com/mixitup/>
-* Normalize.css (`assets/css/normalize.{css,min.css}`) — <https://github.com/necolas/normalize.css>
-* Slick Slider (`assets/packages/slick/slick*.{js,css}`) — <https://github.com/kenwheeler/slick>
-* SmartMenus (`assets/packages/smart-menus/smartmenus.{js,min.js}`) — <https://github.com/vadikom/smartmenus>
-* Swiper (`assets/packages/swiper/swiper-bundle*.{js,css}`) — <https://swiperjs.com/>
-* jQuery UI dialog styles (`assets/packages/jquery-ui/dialog.{css,min.css}`) — <https://jqueryui.com/dialog/>
-
-Each vendor project documents its own build pipeline; follow the linked instructions if you need to regenerate the distributed files from source.
-
 == External services ==
 
 = Google Maps Platform =
@@ -230,6 +184,9 @@ Yes, the free version can be used on unlimited websites. If you're using a premi
 6. Wrapper Link
 
 == Changelog ==
+
+= 1.6.3 =
+* Fixed : Authentication Error Display Issue.
 
 = 1.6.2 =
 * Fixed : Redirection Issue.

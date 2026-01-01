@@ -296,7 +296,11 @@ class LoginRegisterHandler extends Handler
             }
 
             $this->err_msg = apply_filters('afeb/login_register/login_validation_error_message', $this->err_msg, $user_data);
-            $this->err_msg = !empty($this->err_msg[0]) ? $this->err_msg[0] : $this->err_msg;
+
+            if (is_array($this->err_msg))
+            {
+                $this->err_msg = !empty($this->err_msg[0]) ? $this->err_msg[0] : '';
+            }
             setcookie('afeb_login_error_' . $this->widget_id, esc_html($this->err_msg), time() + 2);
         }
         else

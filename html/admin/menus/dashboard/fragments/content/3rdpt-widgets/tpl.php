@@ -9,7 +9,7 @@ if (!defined('ABSPATH')) {
 }
 
 $widgets = new Widgets();
-$pro_widgets = new ProWidgets();
+$pro_widgets = class_exists(ProWidgets::class) ? new ProWidgets() : null;
 ?>
 <!-- Start Search Elements Section -->
 <div class="afeb-space afeb-mr-20"></div>
@@ -42,7 +42,7 @@ $pro_widgets = new ProWidgets();
     $trdpt_widgets_array = array_replace_recursive($widgets->trdpt_widgets(), get_option('afeb-3rdpt-widgets-status', []));
 
     foreach ($trdpt_widgets_array as $widget_key => $widget) :
-        $trdpt_plugin = !isset($widget['pro']) ?
+        $trdpt_plugin = !isset($widget['pro']) || !$pro_widgets ?
             $widgets->trdpt_plugins($widget_key) :
             $pro_widgets->trdpt_plugins($widget_key);
         $status = true;
