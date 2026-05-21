@@ -224,10 +224,14 @@ class Ajax extends Base
     {
         check_ajax_referer('afeb_ajax_nonce', 'nonce');
 
-        $error = '';
-
         if (!current_user_can('install_plugins'))
-            $error = esc_html__('Sorry, you are not allowed to install plugins on this site.', 'addons-for-elementor-builder');
+        {
+            wp_send_json_error([
+                'message' => esc_html__('Sorry, you are not allowed to install plugins on this site.', 'addons-for-elementor-builder'),
+            ], 403);
+        }
+
+        $error = '';
 
         $plugins = isset($_POST['plugins']) ? map_deep($_POST['plugins'], 'sanitize_text_field') : [];
         $time_limit = ini_get('max_execution_time');
@@ -293,6 +297,13 @@ class Ajax extends Base
     public function import_settings()
     {
         check_ajax_referer('afeb_ajax_nonce', 'nonce');
+
+        if (!current_user_can('manage_options'))
+        {
+            wp_send_json_error([
+                'message' => esc_html__('Sorry, you are not allowed to import template kit settings on this site.', 'addons-for-elementor-builder'),
+            ], 403);
+        }
 
         $time_limit = ini_get('max_execution_time');
 
@@ -385,6 +396,13 @@ class Ajax extends Base
     public function import_templates_kit()
     {
         check_ajax_referer('afeb_ajax_nonce', 'nonce');
+
+        if (!current_user_can('manage_options'))
+        {
+            wp_send_json_error([
+                'message' => esc_html__('Sorry, you are not allowed to import template kits on this site.', 'addons-for-elementor-builder'),
+            ], 403);
+        }
 
         $args = [
             'post_type' => [

@@ -4,8 +4,8 @@ Donate link: https://vertexaddons.com/
 Tags: elementor, elementor page builder, elementor addons, elementor widget, elementor extensions
 Requires at least: 5.0
 Requires PHP: 7.4
-Tested up to: 6.9
-Stable tag: 1.6.4
+Tested up to: 7.0
+Stable tag: 1.7.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -184,6 +184,11 @@ Yes, the free version can be used on unlimited websites. If you're using a premi
 6. Wrapper Link
 
 == Changelog ==
+
+= 1.7.0 =
+* Improved : Made frontend dialogs more reliable.
+* Fixed : Better protected required plugin activation and Templates Kit imports.
+* Fixed : Improved support for custom scripts in the Custom CSS/JS Extension.
 
 = 1.6.4 =
 * Fixed : Inline script type handling in the Custom CSS/JS Extension.

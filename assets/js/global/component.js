@@ -33,10 +33,38 @@ jQuery(document).ready(function ($) {
         },
         dialog: function () {
             let dialog = $('.afeb-component-dialog');
+            let parseButtons = function (element) {
+                let buttons = $(element).data('buttons');
+
+                if (buttons && typeof buttons === 'object') {
+                    return buttons;
+                }
+
+                if (typeof buttons !== 'string') {
+                    buttons = $(element).attr('data-buttons');
+                }
+
+                if (typeof buttons !== 'string') {
+                    return null;
+                }
+
+                buttons = buttons.trim();
+
+                if (!buttons) {
+                    return null;
+                }
+
+                try {
+                    return JSON.parse(buttons);
+                } catch (error) {
+                    return null;
+                }
+            };
+
             dialog.each(function () {
                 $(this).dialog({
                     autoOpen: $(this).data('auto-open') || false,
-                    buttons: eval($(this).data('buttons')) || null,
+                    buttons: parseButtons(this) || null,
                     closeOnEscape: $(this).data('close-on-escape') || true,
                     closeText: $(this).data('close-text') || '',
                     draggable: $(this).data('draggable') || false,

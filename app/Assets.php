@@ -38,14 +38,14 @@ class Assets extends Base
         {
             add_action('wp_enqueue_scripts', function ()
             {
-                wp_enqueue_script('wc-add-to-cart');
+                $this->enqueue_wc_add_to_cart_script();
 
                 $this->woo_product_image_style();
                 $this->woo_product_image_script();
                 $this->product_image();
                 $this->add_to_cart();
                 $this->woo_product_tags_style();
-            });
+            }, 20);
         }
 
         if (is_admin())
@@ -67,7 +67,7 @@ class Assets extends Base
             });
         }
 
-        add_action('wp_enqueue_scripts', [$this, 'woo_add_to_cart_script']);
+        add_action('wp_enqueue_scripts', [$this, 'woo_add_to_cart_script'], 20);
         add_action('elementor/editor/after_enqueue_styles', [$this, 'elementor_editor_styles']);
         add_action('elementor/editor/after_enqueue_scripts', [$this, 'editor_script']);
     }
@@ -184,18 +184,7 @@ class Assets extends Base
 
     public function add_to_cart()
     {
-        wp_enqueue_script(
-            'afeb-woo-atc-redirect',
-            $this->assets_url('js/afeb-woo-atc-redirect.js'),
-            ['jquery', 'wc-add-to-cart'],
-            AFEB_VERSION,
-            true
-        );
-        // Localize redirect URLs from WooCommerce
-        wp_localize_script('afeb-woo-atc-redirect', 'afeb_atc_params', [
-            'cart_url' => function_exists('wc_get_cart_url') ? wc_get_cart_url() : '',
-            'checkout_url' => function_exists('wc_get_checkout_url') ? wc_get_checkout_url() : '',
-        ]);
+        $this->enqueue_add_to_cart_redirect_script();
 
         add_action('elementor/frontend/after_register_styles', function ()
         {
@@ -1528,18 +1517,34 @@ class Assets extends Base
 
     public function woo_add_to_cart_script()
     {
-        if (class_exists('WooCommerce'))
+        $this->enqueue_wc_add_to_cart_script();
+        $this->enqueue_add_to_cart_redirect_script();
+    }
+
+    private function enqueue_wc_add_to_cart_script()
+    {
+        if (wp_script_is('wc-add-to-cart', 'registered'))
         {
             wp_enqueue_script('wc-add-to-cart');
         }
+    }
+
+    private function enqueue_add_to_cart_redirect_script()
+    {
+        $is_enqueued = wp_script_is('afeb-woo-atc-redirect', 'enqueued');
 
         wp_enqueue_script(
             'afeb-woo-atc-redirect',
             $this->assets_url('js/afeb-woo-atc-redirect.js'),
-            ['jquery', 'wc-add-to-cart'],
+            ['jquery'],
             AFEB_VERSION,
             true
         );
+
+        if ($is_enqueued)
+        {
+            return;
+        }
 
         wp_localize_script('afeb-woo-atc-redirect', 'afeb_atc_params', [
             'cart_url' => function_exists('wc_get_cart_url') ? wc_get_cart_url() : '',
