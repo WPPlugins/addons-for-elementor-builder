@@ -88,6 +88,48 @@ class TemplatesKit extends Base
     }
 
     /**
+     * Get the configuration for a known template kit id.
+     *
+     * @since 1.4.0
+     *
+     * @param string $kit_id
+     *
+     * @return array|null
+     */
+    public static function get_kit(string $kit_id)
+    {
+        $kit_id = sanitize_key($kit_id);
+
+        if (!preg_match('/^(.*)-(v\d+)$/', $kit_id, $matches)) {
+            return null;
+        }
+
+        $slug = $matches[1];
+        $version = $matches[2];
+        $kits = self::kits();
+
+        if (!isset($kits[$slug][$version]) || !is_array($kits[$slug][$version])) {
+            return null;
+        }
+
+        return $kits[$slug][$version];
+    }
+
+    /**
+     * Determine whether a template kit id is declared locally.
+     *
+     * @since 1.4.0
+     *
+     * @param string $kit_id
+     *
+     * @return bool
+     */
+    public static function is_valid_kit(string $kit_id): bool
+    {
+        return is_array(self::get_kit($kit_id));
+    }
+
+    /**
      * Set Timeout for Image Request
      * 
      * @param int $timeout_value
@@ -141,6 +183,11 @@ class TemplatesKit extends Base
      */
     public function download_template($kit_id)
     {
+        $kit_id = sanitize_key($kit_id);
+        if (!self::is_valid_kit($kit_id)) {
+            wp_send_json_error(['message' => esc_html__('The selected template kit is not available.', 'addons-for-elementor-builder')], 400);
+        }
+
         $rand_number = substr(str_shuffle('0123456789abcdefghijklmnopqrstvwxyzABCDEFGHIJKLMNOPQRSTVWXYZ'), 0, 7);
         $remote_file_url = 'https://cdn.webilia.com/u/c/vertex/' . $kit_id . '/main.xml?=' . $rand_number;
 
@@ -187,7 +234,10 @@ class TemplatesKit extends Base
      */
     public function setup_templates($kit_id)
     {
-        $kit_id = isset($kit_id) ? sanitize_text_field(wp_unslash($kit_id)) : '';
+        $kit_id = isset($kit_id) ? sanitize_key(wp_unslash($kit_id)) : '';
+        if (!self::is_valid_kit($kit_id)) {
+            return;
+        }
 
         $home_page = get_page_by_path('home-' . $kit_id);
         $blog_page = get_page_by_path('blog-' . $kit_id);

@@ -818,7 +818,7 @@ class Assets extends Base
      */
     public function icon_picker_style()
     {
-        $handle = 'afeb-hotspot';
+        $handle = 'afeb-icon-picker-style';
         wp_register_style($handle, $this->assets_url('packages/font-iconpicker/fonticonpicker.min.css'), [], AFEB_VERSION);
         wp_enqueue_style($handle);
     }
@@ -831,7 +831,7 @@ class Assets extends Base
     public function icon_picker_script()
     {
         $handle = 'afeb-icon-picker-script';
-        wp_register_script($handle, $this->assets_url('packages/font-iconpicker/fonticonpicker.min.js'), ['jquery'], AFEB_VERSION, [], true);
+        wp_register_script($handle, $this->assets_url('packages/font-iconpicker/fonticonpicker.min.js'), ['jquery'], AFEB_VERSION, true);
         wp_enqueue_script($handle);
     }
 

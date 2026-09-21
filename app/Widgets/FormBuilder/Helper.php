@@ -354,7 +354,7 @@ class Helper
             : wp_max_upload_size();
 
         $allowed_exts = !empty($rules['exts']) ? array_map('strtolower', (array) $rules['exts']) : [];
-        $allowed_mimes = !empty($rules['mime_types']) ? (array) $rules['mime_types'] : wp_get_mime_types();
+        $allowed_mimes = !empty($rules['mime_types']) ? (array) $rules['mime_types'] : get_allowed_mime_types();
 
         if (!is_array($files))
         {

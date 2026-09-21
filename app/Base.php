@@ -120,8 +120,31 @@ class Base
     {
         $path = wp_normalize_path("{$slug}/{$name}");
 
-        if ($include_once) $get_part = include_once($path);
-        else $get_part = @include($path);
+        // Only include real template files from inside the current plugin directory.
+        if (preg_match('#^[a-z][a-z0-9+\\-.]*://#i', $path)) {
+            return false;
+        }
+
+        $base_path = realpath($this->get_path());
+        $template_path = realpath($path);
+
+        if (!$base_path || !$template_path || !is_file($template_path) || !is_readable($template_path)) {
+            return false;
+        }
+
+        $base_path = trailingslashit(wp_normalize_path($base_path));
+        $template_path = wp_normalize_path($template_path);
+
+        if (strpos($template_path, $base_path) !== 0) {
+            return false;
+        }
+
+        if (substr($template_path, -4) !== '.php') {
+            return false;
+        }
+
+        if ($include_once) return include_once $template_path;
+        return include $template_path;
     }
 
     /**

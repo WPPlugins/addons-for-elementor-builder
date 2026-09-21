@@ -197,6 +197,7 @@ class CustomCssjs
     {
         // Elementor Not Installed
         if (!class_exists(Plugin::class)) return;
+        if ($this->is_elementor_editor_or_preview()) return;
 
         $document = Plugin::instance()->documents->get(get_the_ID());
         if (!$document) return;
@@ -222,6 +223,7 @@ class CustomCssjs
     {
         // Elementor Not Installed
         if (!class_exists(Plugin::class)) return;
+        if ($this->is_elementor_editor_or_preview()) return;
 
         $document = Plugin::instance()->documents->get(get_the_ID());
         if (!$document) return;
@@ -234,5 +236,20 @@ class CustomCssjs
 
         $this->assets->custom_footer_script();
         wp_add_inline_script('afeb-custom-footer-script', $custom_js);
+    }
+
+    /**
+     * Skip custom JS injection when Elementor is in editor/preview mode.
+     *
+     * @return bool
+     */
+    private function is_elementor_editor_or_preview()
+    {
+        $plugin = Plugin::instance();
+
+        $is_edit_mode = isset($plugin->editor) && $plugin->editor->is_edit_mode();
+        $is_preview_mode = isset($plugin->preview) && $plugin->preview->is_preview_mode();
+
+        return $is_edit_mode || $is_preview_mode;
     }
 }

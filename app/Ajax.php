@@ -314,12 +314,18 @@ class Ajax extends Base
 
         set_time_limit(0);
 
-        $kit_id = isset($_POST['afeb_templates_kit']) ? sanitize_file_name(wp_unslash($_POST['afeb_templates_kit'])) : '';
+        $kit_id = isset($_POST['afeb_templates_kit']) ? sanitize_key(wp_unslash($_POST['afeb_templates_kit'])) : '';
+        if (!TemplatesKit::is_valid_kit($kit_id))
+        {
+            set_time_limit($time_limit);
+            wp_send_json_error(['message' => esc_html__('The selected template kit is not available.', 'addons-for-elementor-builder')], 400);
+        }
+
         $random_number = substr(str_shuffle('0123456789abcdefghijklmnopqrstvwxyzABCDEFGHIJKLMNOPQRSTVWXYZ'), 0, 7);
         $error = '';
         $site_settings_url = 'https://cdn.webilia.com/u/c/vertex/' . $kit_id . '/site-settings.json?' . $random_number;
 
-        $response = wp_remote_get($site_settings_url, ['timeout' => 20]);
+        $response = wp_safe_remote_get($site_settings_url, ['timeout' => 20]);
 
         if (is_wp_error($response))
         {
@@ -473,6 +479,13 @@ class Ajax extends Base
             {
                 $file_content = file_get_contents($file['tmp_name']);
                 $sanitized_content = (new Security())->sanitize_svg($file_content);
+
+                if ($sanitized_content === '')
+                {
+                    $file['error'] = esc_html__('The uploaded SVG contains invalid or unsafe XML.', 'addons-for-elementor-builder');
+                    return $file;
+                }
+
                 file_put_contents($file['tmp_name'], $sanitized_content);
             }
 
@@ -490,7 +503,12 @@ class Ajax extends Base
 
         if (class_exists('AFEB\Modules\WPImport\WPImport'))
         {
-            $kit_id = isset($_POST['afeb_templates_kit']) ? sanitize_file_name(wp_unslash($_POST['afeb_templates_kit'])) : '';
+            $kit_id = isset($_POST['afeb_templates_kit']) ? sanitize_key(wp_unslash($_POST['afeb_templates_kit'])) : '';
+            if (!TemplatesKit::is_valid_kit($kit_id))
+            {
+                set_time_limit($time_limit);
+                wp_send_json_error(['message' => esc_html__('The selected template kit is not available.', 'addons-for-elementor-builder')], 400);
+            }
 
             add_filter('intermediate_image_sizes_advanced', [new Helper, 'disable_extra_image_sizes'], 10, 3);
 
@@ -591,16 +609,17 @@ class Ajax extends Base
 
     public function afeb_update_submission_handler()
     {
+        check_ajax_referer('afeb_admin_submission', 'nonce');
 
-        if (!current_user_can('edit_posts'))
-        {
-            wp_send_json_error(__('Permission denied.', 'addons-for-elementor-builder'));
-        }
-
-        $submission_id = intval($_POST['post_id'] ?? 0);
+        $submission_id = isset($_POST['post_id']) ? absint(wp_unslash($_POST['post_id'])) : 0;
         if (!$submission_id)
         {
             wp_send_json_error(__('Invalid submission ID.', 'addons-for-elementor-builder'));
+        }
+
+        if (!current_user_can('edit_post', $submission_id))
+        {
+            wp_send_json_error(__('Permission denied.', 'addons-for-elementor-builder'));
         }
 
         // Get original form reference

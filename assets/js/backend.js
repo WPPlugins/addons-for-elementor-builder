@@ -1,4 +1,16 @@
 jQuery(document).ready(function ($) {
+    const initFontIconPicker = function (fields) {
+        if (typeof $.fn.fontIconPicker === 'function') {
+            fields.fontIconPicker({ emptyIconValue: '' });
+        }
+    };
+
+    const initColorPicker = function (fields) {
+        if (typeof $.fn.wpColorPicker === 'function') {
+            fields.wpColorPicker();
+        }
+    };
+
     $(document).off('keyup', '.afeb-elements-search-input')
         .on('keyup', '.afeb-elements-search-input', function () {
             let filter = $(this).val();
@@ -161,8 +173,8 @@ jQuery(document).ready(function ($) {
         });
 
     // ==== Edit Nav Menu ==== \\
-    $('.afeb-edit-advanced-menu-field-icon').fontIconPicker({ emptyIconValue: '' });
-    $('.afeb-colorpicker').wpColorPicker();
+    initFontIconPicker($('.afeb-edit-advanced-menu-field-icon'));
+    initColorPicker($('.afeb-colorpicker'));
     $(document).off('click', '.afeb-edit-advanced-menu-activation>label')
         .on('click', '.afeb-edit-advanced-menu-activation>label', function () {
             let mgm_fields = $(this).parent().parent().find('.afeb-edit-advanced-menu-fields');
@@ -180,8 +192,8 @@ jQuery(document).ready(function ($) {
                 mgm_fields.slideUp();
                 advanced_sub_menu_wrap.hide();
             } else {
-                mgm_fields.find('.afeb-edit-advanced-menu-field-icon').fontIconPicker({ emptyIconValue: '' });
-                mgm_fields.find('.afeb-colorpicker').wpColorPicker();
+                initFontIconPicker(mgm_fields.find('.afeb-edit-advanced-menu-field-icon'));
+                initColorPicker(mgm_fields.find('.afeb-colorpicker'));
                 checkbox.prop("checked", true);
                 $(this).parent().removeClass('afeb-edit-advanced-menu-deactive');
                 mgm_fields.slideDown();
@@ -208,7 +220,7 @@ jQuery(document).ready(function ($) {
                 $(this).parent().addClass('afeb-edit-advanced-sub-menu-deactive');
                 fields.slideUp();
             } else {
-                fields.find('.afeb-edit-advanced-menu-field-icon').fontIconPicker({ emptyIconValue: '' });
+                initFontIconPicker(fields.find('.afeb-edit-advanced-menu-field-icon'));
                 checkbox.prop("checked", true);
                 $(this).parent().removeClass('afeb-edit-advanced-sub-menu-deactive');
                 fields.slideDown();

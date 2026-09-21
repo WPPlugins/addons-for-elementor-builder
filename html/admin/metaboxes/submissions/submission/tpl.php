@@ -208,8 +208,9 @@ wp_nonce_field( 'afeb_submissions_cpt', '_afeb_submissions_nonce' );
                                 return val && val.toString().trim() !== '';
                             });
 
-                            var display = values.join(', ').replace(/\n/g, '<br>');
-                            $cell.html(display).show();
+                            var display = values.join(', ');
+                            var safeDisplay = $('<div>').text(display).html().replace(/\n/g, '<br>');
+                            $cell.html(safeDisplay).show();
                         });
                         $('#afeb-edit-submission').show();
                         $('#afeb-save-submission').hide();

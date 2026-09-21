@@ -69,7 +69,9 @@ class FormBuilderHandler extends Handler
     {
         do_action('afeb/form_builder/before_form_handler', $_POST);
 
-        if (isset($_POST['afeb_form_submit']))
+        $action = isset($_POST['action']) ? sanitize_key(wp_unslash($_POST['action'])) : '';
+
+        if (isset($_POST['afeb_form_submit']) && !('afeb_update_submission' === $action && wp_doing_ajax()))
         {
             $this->form_submit();
         }
@@ -109,14 +111,11 @@ class FormBuilderHandler extends Handler
         }
 
         if (empty($this->err_msg)) {
-            // Skip nonce for admin edit submission
-            if (!(defined('DOING_AJAX') && DOING_AJAX && isset($_POST['action']) && $_POST['action'] === 'afeb_update_submission')) {
-                if (empty($_POST['afeb_form_submit_nonce'])) {
-                    $this->err_msg = esc_html__('The submitted form is not secure, Nonce is not set', 'addons-for-elementor-builder');
-                }
-                if (empty($this->err_msg) && !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['afeb_form_submit_nonce'])), 'afeb_form_submit_action')) {
-                    $this->err_msg = esc_html__('Security token did not match', 'addons-for-elementor-builder');
-                }
+            if (empty($_POST['afeb_form_submit_nonce'])) {
+                $this->err_msg = esc_html__('The submitted form is not secure, Nonce is not set', 'addons-for-elementor-builder');
+            }
+            if (empty($this->err_msg) && !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['afeb_form_submit_nonce'])), 'afeb_form_submit_action')) {
+                $this->err_msg = esc_html__('Security token did not match', 'addons-for-elementor-builder');
             }
         }
 
@@ -214,7 +213,6 @@ class FormBuilderHandler extends Handler
             $validation = \AFEB\Widgets\FormBuilder\Helper::validate_uploaded_files(
                 $normalized,
                 [
-                    'mime_types' => wp_get_mime_types(),
                     'exts'       => $allowed_exts,
                     'max_size'   => !empty($field['max_file_size'])
                         ? (int)$field['max_file_size'] * 1024 * 1024
