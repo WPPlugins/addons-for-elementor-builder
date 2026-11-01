@@ -5,7 +5,7 @@ Tags: elementor, elementor page builder, elementor addons, elementor widget, ele
 Requires at least: 5.0
 Requires PHP: 7.4
 Tested up to: 7.1
-Stable tag: 1.8.0
+Stable tag: 1.9.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -184,6 +184,11 @@ Yes, the free version can be used on unlimited websites. If you're using a premi
 6. Wrapper Link
 
 == Changelog ==
+
+= 1.9.0 =
+* Fixed : Advanced Menus staying hidden while pages load.
+* Fixed : Missing or duplicate submenu arrows in Advanced Menus.
+* Fixed : Advanced Menus toggles becoming interactive before they are ready.
 
 = 1.8.0 =
 * Fixed : Improved security and UI.

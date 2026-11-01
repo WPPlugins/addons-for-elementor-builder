@@ -35,10 +35,10 @@ class Helper
         $context->add_render_attribute('menu-toggle', [
             'aria-label' => esc_attr__('Advanced Menu Toggle', 'addons-for-elementor-builder'),
             'aria-expanded' => 'false',
+            'aria-disabled' => 'true',
             'class' => 'afeb-advanced-menu-toggle',
             'role' => 'button',
-            'style' => 'opacity: 0;position: fixed;z-index: -99999',
-            'tabindex' => '0',
+            'tabindex' => '-1',
         ]);
 ?>
         <div <?php $context->print_render_attribute_string('menu-toggle'); ?>>

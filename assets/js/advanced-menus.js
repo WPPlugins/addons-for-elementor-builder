@@ -27,7 +27,7 @@
 
 				$(this).smartmenus({
 					markCurrentItem: true,
-					subIndicators: true,
+					subIndicators: $(this).attr('data-afeb-sub-indicators') !== 'server',
 					subIndicatorsPos: 'append',
 					subIndicatorsText: indicators,
 					subMenusMaxWidth: '1000px',
@@ -35,6 +35,8 @@
 			});
 
 			$(document).off('click', '.afeb-advanced-menu-toggle').on('click', '.afeb-advanced-menu-toggle', function (e) {
+				if ($(this).attr('aria-disabled') === 'true') return;
+
 				if ($(this).hasClass('afeb-active-toggle')) {
 					$(this).removeClass('afeb-active-toggle');
 				} else {
@@ -63,6 +65,11 @@
 
 					$(this).addClass('afeb-active-toggle');
 				}
+			});
+
+			$scope.find('.afeb-advanced-menu-toggle').attr({
+				'aria-disabled': 'false',
+				'tabindex': '0'
 			});
 		}
 

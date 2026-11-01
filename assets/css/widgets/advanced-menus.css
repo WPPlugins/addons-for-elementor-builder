@@ -314,6 +314,11 @@
 	width: 1em
 }
 
+.afeb-advanced-menu-toggle[aria-disabled="true"] {
+	cursor: wait;
+	pointer-events: none
+}
+
 .afeb-advanced-menu-toggle svg {
 	height: auto;
 	width: 1em;

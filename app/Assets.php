@@ -17,6 +17,9 @@ if (!defined('ABSPATH'))
  */
 class Assets extends Base
 {
+    // Keep menu CSS and JavaScript URLs coordinated with the widget markup.
+    private const ADVANCED_MENUS_ASSET_REVISION = '1';
+
     /**
      * Initialize "Vertex Addons for Elementor" Assets
      *
@@ -946,7 +949,7 @@ class Assets extends Base
     public function advanced_menus_style()
     {
         $handle = 'afeb-advanced-menus-style';
-        wp_register_style($handle, $this->assets_url('css/widgets/advanced-menus.min.css'), [], AFEB_VERSION);
+        wp_register_style($handle, $this->assets_url('css/widgets/advanced-menus.min.css'), [], AFEB_VERSION . '-menu-' . self::ADVANCED_MENUS_ASSET_REVISION);
     }
 
     /**
@@ -957,7 +960,7 @@ class Assets extends Base
     public function advanced_menus_script()
     {
         $handle = 'afeb-advanced-menus-script';
-        wp_register_script($handle, $this->assets_url('js/advanced-menus.min.js'), ['jquery', 'afeb-smart-menus-pkg-script'], AFEB_VERSION, [], true);
+        wp_register_script($handle, $this->assets_url('js/advanced-menus.min.js'), ['jquery', 'afeb-smart-menus-pkg-script'], AFEB_VERSION . '-menu-' . self::ADVANCED_MENUS_ASSET_REVISION, [], true);
     }
 
     /**

@@ -1045,6 +1045,8 @@ class AdvancedMenus extends Widget_Base
             'menu' => $settings['menu'],
             'menu_class' => "afeb-advanced-menu {$menu_icon}",
             'menu_id' => 'menu-' . $this->menu_helper->get_nav_menu_index() . '-' . $wid,
+            'items_wrap' => '<ul id="%1$s" class="%2$s" data-afeb-sub-indicators="server">%3$s</ul>',
+            'afeb_submenu_icon' => $settings['submenu_icon']['value'] ?? '',
             'fallback_cb' => '__return_empty_string',
             'container' => '',
             'walker' => new AdvancedMenuWalker,
@@ -1083,8 +1085,7 @@ class AdvancedMenus extends Widget_Base
                 $this->add_render_attribute('main-menu', 'class', "afeb-advanced-menu-{$pointer}-pointer");
             endif;
 ?>
-            <nav <?php $this->print_render_attribute_string('main-menu'); ?>
-                style="opacity: 0;position: fixed;z-index: -99999">
+            <nav <?php $this->print_render_attribute_string('main-menu'); ?>>
                 <?php echo $menu_html; ?>
             </nav>
         <?php
@@ -1092,8 +1093,7 @@ class AdvancedMenus extends Widget_Base
 
         $this->menu_helper->render_toggle_menu($this);
         ?>
-        <nav class="afeb-advanced-menu-dropdown afeb-advanced-menu-toggle-dropdown afeb-advanced-menu-container"
-            style="opacity: 0;position: fixed;z-index: -99999" aria-hidden="true">
+        <nav class="afeb-advanced-menu-dropdown afeb-advanced-menu-toggle-dropdown afeb-advanced-menu-container" aria-hidden="true">
             <?php echo $dropdown_menu_html; ?>
         </nav>
 <?php

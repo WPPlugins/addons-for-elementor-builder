@@ -89,10 +89,19 @@ class AdvancedMenuWalker extends  Walker_Nav_Menu
         $item_output = $args->before;
         $item_output .= '<a' . $attributes . '>';
         $item_output .= $args->link_before . '<span>' . $title . '</span>' . $args->link_after;
+        $has_custom_menu = !empty($menu_item_settings['afeb_advanced_menu'][0])
+            && $menu_item_settings['afeb_advanced_menu'][0] == 'custom'
+            && !empty($menu_item_settings['afeb_advanced_menu_template_id'][0]);
+
+        if (isset($args->afeb_submenu_icon) && ($this->has_children || $has_custom_menu))
+        {
+            $item_output .= '<span class="sub-arrow" aria-hidden="true">';
+            if ($args->afeb_submenu_icon !== '') $item_output .= '<i class="' . esc_attr($args->afeb_submenu_icon) . '"></i>';
+            $item_output .= '</span>';
+        }
+
         $item_output .= '</a>';
-        $item_output .= (!empty($menu_item_settings['afeb_advanced_menu'][0]) &&
-            $menu_item_settings['afeb_advanced_menu'][0] == 'custom' &&
-            !empty($menu_item_settings['afeb_advanced_menu_template_id'][0])) ?
+        $item_output .= $has_custom_menu ?
             '<ul class="sub-menu">' .
             Helper::get_page_as_element($menu_item_settings['afeb_advanced_menu_template_id'][0]) .
             '</ul>' : '';
