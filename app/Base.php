@@ -192,12 +192,12 @@ class Base
 
             foreach ($dom_doc_object->getElementsByTagName('item') as $node) {
                 $item = [
-                    'title' => $node->getElementsByTagName('title')->item(0)->nodeValue,
-                    'link' => $node->getElementsByTagName('link')->item(0)->nodeValue,
-                    'pubDate' => $node->getElementsByTagName('pubDate')->item(0)->nodeValue,
-                    'guid' => $node->getElementsByTagName('guid')->item(0)->nodeValue,
-                    'description' => $node->getElementsByTagName('description')->item(0)->nodeValue,
-                    'content' => $node->getElementsByTagName('encoded')->item(0)->nodeValue
+                    'title' => $node->getElementsByTagName('title')->item(0)->nodeValue ?? null,
+                    'link' => $node->getElementsByTagName('link')->item(0)->nodeValue ?? null,
+                    'pubDate' => $node->getElementsByTagName('pubDate')->item(0)->nodeValue ?? null,
+                    'guid' => $node->getElementsByTagName('guid')->item(0)->nodeValue ?? null,
+                    'description' => $node->getElementsByTagName('description')->item(0)->nodeValue ?? null,
+                    'content' => $node->getElementsByTagName('encoded')->item(0)->nodeValue ?? null
                 ];
 
                 array_push($feed, $item);

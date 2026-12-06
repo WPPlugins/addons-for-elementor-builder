@@ -11,7 +11,7 @@ class ProductContent extends WooProductTag
 
     public function get_title()
     {
-        return esc_html__('Product Content', 'elementor-pro');
+        return esc_html__('Product Content', 'addons-for-elementor-builder');
     }
 
     public function render()

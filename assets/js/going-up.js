@@ -48,13 +48,13 @@ jQuery(document).ready(function ($) {
 		}
 	});
 
-	$(window).scroll(function () {
+	$(window).on('scroll', function () {
 		let top_pos = $(this).scrollTop();
 		if (top_pos > 100) $(gup).css("opacity", "1");
 		else $(gup).css("opacity", "0");
 	});
 
-	$(gup).click(function () {
+	$(gup).on('click', function () {
 		$('html, body').animate({
 			scrollTop: 0
 		}, 800);

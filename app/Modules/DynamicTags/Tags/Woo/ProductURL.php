@@ -32,7 +32,7 @@ class ProductURL extends Data_Tag
 
         global $product;
 
-        if ($product && is_a($product, '\\WC_Product')) return $product;
+        if ($product instanceof \WC_Product) return $product;
 
         $id = get_queried_object_id();
 

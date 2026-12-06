@@ -55,6 +55,15 @@ $system = new System();
 
                 <div class="afeb-changelog-list-box">
                     <div class="afeb-changelog-date">
+                        <?php esc_html_e('December 6, 2026', 'addons-for-elementor-builder'); ?>
+                        <span class="afeb-changelog-version"><?php esc_html_e('Version 2.0.0', 'addons-for-elementor-builder'); ?></span>
+                    </div>
+                    <ul class="afeb-changelog-list">
+                        <li><?php esc_html_e('Added : Bundled translations for 23 locales.', 'addons-for-elementor-builder'); ?></li>
+                        <li><?php esc_html_e('Improved : Prepared Scroll to Top and Sound Player for the jQuery changes in WordPress 7.2.', 'addons-for-elementor-builder'); ?></li>
+                        <li><?php esc_html_e('Fixed : WooCommerce product links and dynamic tags now handle pages without a valid current product.', 'addons-for-elementor-builder'); ?></li>
+                    </ul>
+                    <div class="afeb-changelog-date">
                         <?php esc_html_e('November 1, 2026', 'addons-for-elementor-builder'); ?>
                         <span class="afeb-changelog-version"><?php esc_html_e('Version 1.9.0', 'addons-for-elementor-builder'); ?></span>
                     </div>

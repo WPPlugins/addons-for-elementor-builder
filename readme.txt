@@ -5,7 +5,7 @@ Tags: elementor, elementor page builder, elementor addons, elementor widget, ele
 Requires at least: 5.0
 Requires PHP: 7.4
 Tested up to: 7.1
-Stable tag: 1.9.0
+Stable tag: 2.0.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -184,6 +184,11 @@ Yes, the free version can be used on unlimited websites. If you're using a premi
 6. Wrapper Link
 
 == Changelog ==
+
+= 2.0.0 =
+* Added : Bundled translations for 23 locales.
+* Improved : Prepared Scroll to Top and Sound Player for the jQuery changes in WordPress 7.2.
+* Fixed : WooCommerce product links and dynamic tags now handle pages without a valid current product.
 
 = 1.9.0 =
 * Fixed : Advanced Menus staying hidden while pages load.

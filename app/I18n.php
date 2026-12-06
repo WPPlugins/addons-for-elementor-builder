@@ -10,6 +10,8 @@ namespace AFEB;
  */
 class I18n extends Base
 {
+    private const DOMAIN = 'addons-for-elementor-builder';
+
     /**
      * Initialize "Vertex Addons for Elementor" I18N
      *
@@ -17,7 +19,8 @@ class I18n extends Base
      */
     public function init()
     {
-        add_action('init', [$this, 'load_languages']);
+        add_filter('override_load_textdomain', [$this, 'load_language_override'], 10, 4);
+        add_action('init', [$this, 'load_languages'], 0);
     }
 
     /**
@@ -27,19 +30,37 @@ class I18n extends Base
      */
     public function load_languages()
     {
-        /**
-         * Getting current locale
-         * Filter the locale of the blog
-         */
-        $locale = apply_filters('afeb/i18n/locale', get_locale(), 'addons-for-elementor-builder');
+        load_plugin_textdomain(self::DOMAIN, false, dirname(AFEB_BASENAME) . '/i18n/languages');
 
-        // WordPress' language directory /wp-content/languages/addons-for-elementor-builder-en_US.mo
-        $language_file_path = WP_LANG_DIR . '/addons-for-elementor-builder-' . $locale . '.mo';
-
-        // If language file exists on WordPress language directory use it
-        if (file_exists($language_file_path))
+        $override = $this->get_language_override(determine_locale());
+        if (is_readable($override))
         {
-            load_textdomain('addons-for-elementor-builder', $language_file_path);
+            load_textdomain(self::DOMAIN, $override);
         }
+    }
+
+    /**
+     * Honor the legacy override if WordPress loads its language pack before init.
+     */
+    public function load_language_override($loaded, $domain, $mofile, $locale = null)
+    {
+        if ($loaded || $domain !== self::DOMAIN)
+        {
+            return $loaded;
+        }
+
+        $override = $this->get_language_override($locale ?: determine_locale());
+        if (wp_normalize_path($mofile) !== wp_normalize_path($override) && is_readable($override))
+        {
+            return load_textdomain($domain, $override, $locale);
+        }
+
+        return $loaded;
+    }
+
+    private function get_language_override($locale)
+    {
+        $locale = apply_filters('afeb/i18n/locale', $locale, self::DOMAIN);
+        return WP_LANG_DIR . '/' . self::DOMAIN . '-' . $locale . '.mo';
     }
 }

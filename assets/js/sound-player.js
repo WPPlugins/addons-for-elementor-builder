@@ -57,7 +57,7 @@ jQuery(document).ready(function ($) {
         audioPlayer.stop();
     }
 
-    $(window).bind('beforeunload', function () {
+    $(window).on('beforeunload', function () {
         adebDeleteCookie('audio_src');
         adebDeleteCookie('audio_hash');
     });
@@ -243,7 +243,7 @@ jQuery(document).ready(function ($) {
                         let playbtn = player.find('.afeb-sound-btn-play');
 
                         if (player.length == 0) audioPlayer.stop();
-                        if (playbtn.length > 0 && player.find('.afeb-sound-timer-down').text().trim() == '00:00') playbtn.click();
+                        if (playbtn.length > 0 && player.find('.afeb-sound-timer-down').text().trim() == '00:00') playbtn.trigger('click');
                         audioDur = afebGetCookie(`player_${playerID}_audio_duration_` + btn.data('hash'));
                         if (afeb_players_timer_countdowns && afeb_players_timer_countdowns !== undefined) {
                             if (afeb_players_timer_countdowns['audio_' + playerID] !== undefined) {

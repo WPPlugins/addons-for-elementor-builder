@@ -207,14 +207,14 @@ class Checkout extends Widget_Base
 
         // STYLE TAB - Forms Section
         $this->controls->tab_style_section('section_forms_style', [
-            'label' => esc_html__('Forms', 'elementor-pro'),
+            'label' => esc_html__('Forms', 'addons-for-elementor-builder'),
         ], function () {
             $this->controls->heading('forms_label_title', [
-                'label' => esc_html__('Labels', 'elementor-pro'),
+                'label' => esc_html__('Labels', 'addons-for-elementor-builder'),
             ]);
 
             $this->controls->color('forms_label_color', [
-                'label' => esc_html__('Color', 'elementor-pro'),
+                'label' => esc_html__('Color', 'addons-for-elementor-builder'),
                 'selectors' => [
                     '{{WRAPPER}}' => '--forms-labels-color: {{VALUE}};',
                 ],
@@ -227,7 +227,7 @@ class Checkout extends Widget_Base
             ]);
 
             $this->controls->responsive()->slider('forms_label_spacing', [
-                'label' => esc_html__('Spacing', 'elementor-pro'),
+                'label' => esc_html__('Spacing', 'addons-for-elementor-builder'),
                 'size_units' => ['px', 'em', 'rem'],
                 'range' => [
                     'px' => ['max' => 100],
@@ -240,7 +240,7 @@ class Checkout extends Widget_Base
             ]);
 
             $this->controls->heading('forms_field_title', [
-                'label' => esc_html__('Fields', 'elementor-pro'),
+                'label' => esc_html__('Fields', 'addons-for-elementor-builder'),
             ]);
 
             $this->controls->typography_important([
@@ -274,14 +274,14 @@ class Checkout extends Widget_Base
                         ]);
 
                         $this->controls->color('forms_fields_border_color', [
-                            'label' => esc_html__('Border Color', 'elementor-pro'),
+                            'label' => esc_html__('Border Color', 'addons-for-elementor-builder'),
                             'selectors' => [
                                 '{{WRAPPER}}' => '--forms-fields-border-color: {{VALUE}};',
                             ],
                         ]);
 
                         $this->controls->responsive()->border_radius('forms_fields_border_radius', [
-                            'label' => esc_html__('Border Radius', 'elementor-pro'),
+                            'label' => esc_html__('Border Radius', 'addons-for-elementor-builder'),
                             'size_units' => ['px', '%', 'em'],
                             'selectors' => [
                                 '{{WRAPPER}}' => '--forms-fields-border-radius: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
@@ -289,7 +289,7 @@ class Checkout extends Widget_Base
                         ]);
 
                         $this->controls->responsive()->dimensions('forms_fields_padding', [
-                            'label' => esc_html__('Padding', 'elementor-pro'),
+                            'label' => esc_html__('Padding', 'addons-for-elementor-builder'),
                             'size_units' => ['px', 'em', 'rem'],
                             'selectors' => [
                                 '{{WRAPPER}}' => '--forms-fields-padding: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
@@ -322,10 +322,10 @@ class Checkout extends Widget_Base
 
         // STYLE TAB - Order Table Section
         $this->controls->tab_style_section('section_order_table_style', [
-                'label' => esc_html__('Order Table', 'elementor-pro'),
+                'label' => esc_html__('Order Table', 'addons-for-elementor-builder'),
         ], function () {
             $this->controls->responsive()->dimensions('order_table_cell_padding', [
-                'label' => esc_html__('Cell Padding', 'elementor-pro'),
+                'label' => esc_html__('Cell Padding', 'addons-for-elementor-builder'),
                 'size_units' => ['px', 'em', 'rem'],
                 'selectors' => [
                     '{{WRAPPER}}' => '--order-table-cell-padding: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
@@ -333,36 +333,36 @@ class Checkout extends Widget_Base
             ]);
 
             $this->controls->heading('order_table_header_title', [
-                'label' => esc_html__('Table Header', 'elementor-pro'),
+                'label' => esc_html__('Table Header', 'addons-for-elementor-builder'),
             ]);
 
             $this->controls->color('order_table_header_bg', [
-                'label' => esc_html__('Background Color', 'elementor-pro'),
+                'label' => esc_html__('Background Color', 'addons-for-elementor-builder'),
                 'selectors' => [
                     '{{WRAPPER}}' => '--order-table-header-bg: {{VALUE}};',
                 ],
             ]);
 
             $this->controls->color('order_table_header_color', [
-                'label' => esc_html__('Text Color', 'elementor-pro'),
+                'label' => esc_html__('Text Color', 'addons-for-elementor-builder'),
                 'selectors' => [
                     '{{WRAPPER}}' => '--order-table-header-color: {{VALUE}};',
                 ],
             ]);
 
             $this->controls->heading('order_table_footer_title', [
-                'label' => esc_html__('Table Footer', 'elementor-pro'),
+                'label' => esc_html__('Table Footer', 'addons-for-elementor-builder'),
             ]);
 
             $this->controls->color('order_table_footer_bg', [
-                'label' => esc_html__('Background Color', 'elementor-pro'),
+                'label' => esc_html__('Background Color', 'addons-for-elementor-builder'),
                 'selectors' => [
                     '{{WRAPPER}}' => '--order-table-footer-bg: {{VALUE}};',
                 ],
             ]);
 
             $this->controls->color('order_table_footer_color', [
-                'label' => esc_html__('Text Color', 'elementor-pro'),
+                'label' => esc_html__('Text Color', 'addons-for-elementor-builder'),
                 'selectors' => [
                     '{{WRAPPER}}' => '--order-table-footer-color: {{VALUE}};',
                 ],
@@ -371,7 +371,7 @@ class Checkout extends Widget_Base
 
         // STYLE TAB - Payment Methods Section
         $this->controls->tab_style_section('section_payment_methods_style', [
-                'label' => esc_html__('Payment Methods', 'elementor-pro'),
+                'label' => esc_html__('Payment Methods', 'addons-for-elementor-builder'),
         ], function () {
             $this->controls->color('payment_background_color', [
                 'label' => esc_html__('Background Color', 'addons-for-elementor-builder'),
@@ -403,7 +403,7 @@ class Checkout extends Widget_Base
             ]);
 
             $this->controls->responsive()->dimensions('payment_border_width', [
-                'label' => esc_html__('Border Width', 'elementor-pro'),
+                'label' => esc_html__('Border Width', 'addons-for-elementor-builder'),
                 'size_units' => ['px', '%', 'em', 'rem'],
                 'selectors' => [
                     '{{WRAPPER}} .woocommerce-checkout #payment .payment_methods li' => 'border-style: solid; border-width: {{SIZE}}{{UNIT}} !important;',
@@ -411,7 +411,7 @@ class Checkout extends Widget_Base
             ]);
 
             $this->controls->responsive()->border_radius('payment_border_radius', [
-                'label' => esc_html__('Border Radius', 'elementor-pro'),
+                'label' => esc_html__('Border Radius', 'addons-for-elementor-builder'),
                 'size_units' => ['px', '%', 'em', 'rem'],
                 'selectors' => [
                     '{{WRAPPER}}' => '--payment-border-radius: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
@@ -421,7 +421,7 @@ class Checkout extends Widget_Base
 
         // STYLE TAB - Buttons Section
         $this->controls->tab_style_section('section_buttons_style', [
-                'label' => esc_html__('Buttons', 'elementor-pro'),
+                'label' => esc_html__('Buttons', 'addons-for-elementor-builder'),
         ], function () {
             $this->controls->tabs('buttons_style_tab', [
                 'buttons_normal_tab' => [
@@ -478,7 +478,7 @@ class Checkout extends Widget_Base
 
 
                         $this->controls->responsive()->border_radius('button_border_radius', [
-                                'label' => esc_html__('Border Radius', 'elementor-pro'),
+                                'label' => esc_html__('Border Radius', 'addons-for-elementor-builder'),
                                 'size_units' => ['px', '%', 'em', 'rem'],
                                 'selectors' => [
                                         '{{WRAPPER}}' => '--button-border-radius: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
@@ -486,7 +486,7 @@ class Checkout extends Widget_Base
                         ]);
 
                         $this->controls->responsive()->dimensions('button_padding', [
-                                'label' => esc_html__('Padding', 'elementor-pro'),
+                                'label' => esc_html__('Padding', 'addons-for-elementor-builder'),
                                 'size_units' => ['px', 'em', 'rem'],
                                 'selectors' => [
                                         '{{WRAPPER}} .woocommerce #place_order' => 'padding: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}} !important;',
@@ -522,7 +522,7 @@ class Checkout extends Widget_Base
                         ]);
 
                         $this->controls->slider('button_transition_duration', [
-                            'label' => esc_html__('Transition Duration', 'elementor-pro') . ' (ms)',
+                            'label' => esc_html__('Transition Duration', 'addons-for-elementor-builder') . ' (ms)',
                             'size_units' => ['px'],
                             'range' => [
                                 'px' => [
